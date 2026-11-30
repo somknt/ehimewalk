@@ -1,17 +1,20 @@
-import { useState, type ReactNode } from 'react'
+import { useEffect, useState, type ReactNode } from 'react'
 import { Link } from 'react-router'
 import { api, ApiError, type GachaDrawResult } from '../api'
+import { playSound, type SoundName } from '../features/sound/sound'
 import { CoinIcon } from '../components/CoinBadge'
 import { ActionError, Card, CardTitle, ComingSoon, ErrorMessage, LoadingCards, PageTitle, RarityBadge } from '../components/ui'
 import { GACHA_DUPLICATE_COINS, getItem, NORMAL_GACHA_POOL, NORMAL_GACHA_RATES, RARITY_LABELS } from '../data/items'
 import { RARITY_ORDER } from '../domain/gacha'
 import { GACHA_COST, pointsShortForGacha, STEPS_PER_POINT } from '../domain/points'
-import type { Character } from '../domain/types'
+import type { Character, Rarity } from '../domain/types'
 import { GachaResultCard, GachaReveal } from '../features/gacha/GachaResultView'
 import { GachaTabs } from '../features/gacha/GachaTabs'
 import { useAsyncData } from '../hooks/useAsyncData'
 import { balanceStore, useBalance } from '../hooks/useBalance'
 import { useSession } from '../session/sessionContext'
+
+const RARITY_SOUNDS: Record<Rarity, SoundName> = { N: 'gachaN', R: 'gachaR', SR: 'gachaSR', SSR: 'gachaSSR' }
 
 async function loadGachaPage(): Promise<{ character: Character }> {
   return { character: await api.getCharacter() }
@@ -38,6 +41,13 @@ export function GachaPage() {
   const [phase, setPhase] = useState<Phase>({ kind: 'idle' })
   const [error, setError] = useState<string | null>(null)
   const [equipping, setEquipping] = useState(false)
+
+  // 結果が出たら、レア度に合わせた音を鳴らす
+  useEffect(() => {
+    if (phase.kind !== 'result') return
+    const rarity = getItem(phase.result.itemId)?.rarity ?? 'N'
+    playSound(RARITY_SOUNDS[rarity])
+  }, [phase])
 
   if (state.status === 'loading' || balanceState.status === 'loading') {
     return (
@@ -75,6 +85,7 @@ export function GachaPage() {
       setPhase(reduceGachaEffects || prefersReducedMotion() ? { kind: 'result', result } : { kind: 'revealing', result })
     } catch (e) {
       setError(toMessage(e, 'ガチャを引けませんでした。もう一度お試しください。'))
+      playSound('error')
       setPhase({ kind: 'idle' })
       // 残高の表示がずれないよう、失敗時は読み直す
       void balanceStore.refresh()
@@ -92,8 +103,10 @@ export function GachaPage() {
     try {
       const next = await api.equipItem(resultItem.category, resultItem.itemId)
       update((data) => ({ ...data, character: next }))
+      playSound('equip')
     } catch (e) {
       setError(toMessage(e, '装備できませんでした。もう一度お試しください。'))
+      playSound('error')
     } finally {
       setEquipping(false)
     }

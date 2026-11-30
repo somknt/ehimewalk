@@ -8,6 +8,8 @@ import type { Appearance, Character } from '../domain/types'
 import { AppearanceFields } from '../features/character/AppearanceFields'
 import { CharacterAvatar } from '../features/character/CharacterAvatar'
 import { pedometer } from '../features/pedometer/pedometer'
+import { playSound } from '../features/sound/sound'
+import { SoundToggleButton } from '../features/sound/SoundControls'
 import { isDemoUsername, tourStore } from '../features/tour/tourStore'
 import { useAction } from '../hooks/useAction'
 import { useSession } from '../session/sessionContext'
@@ -64,6 +66,7 @@ export function WelcomePage() {
     // ユーザー名「デモ」で始めた人（審査・お試し）には、操作ガイドを出す
     if (api.demo !== null && isDemoUsername(username)) tourStore.start()
     else tourStore.stop()
+    playSound('start')
     setSession(next)
     navigate('/', { replace: true })
   })
@@ -90,9 +93,10 @@ export function WelcomePage() {
 
   return (
     <div className="min-h-dvh bg-cream">
-      <header className="border-b-[3px] border-ink bg-mikan-500 px-4 py-4 text-center">
-        <h1 className="font-pixel text-2xl text-white [text-shadow:2px_2px_0_var(--color-ink)]">えひめウォーククエスト</h1>
-        <p className="mt-1 font-pixel text-white [text-shadow:1px_1px_0_var(--color-ink)]">
+      <header className="relative border-b-[3px] border-ink bg-mikan-500 px-12 py-4 text-center">
+        <SoundToggleButton className="absolute top-3 right-3" />
+        <h1 className="font-pixel text-xl text-white [text-shadow:2px_2px_0_var(--color-ink)] min-[420px]:text-2xl">えひめウォーククエスト</h1>
+        <p className="mt-1 font-pixel text-sm text-white [text-shadow:1px_1px_0_var(--color-ink)] min-[420px]:text-base">
           歩く楽しさが、健康と愛媛の未来をつくる。
         </p>
       </header>

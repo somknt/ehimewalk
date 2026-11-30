@@ -7,6 +7,7 @@ import type { Character, EquipSlot, Rarity } from '../domain/types'
 import { CharacterAvatar } from '../features/character/CharacterAvatar'
 import { ItemThumbnail } from '../features/character/ItemThumbnail'
 import { GachaTabs } from '../features/gacha/GachaTabs'
+import { playSound } from '../features/sound/sound'
 import { SLOT_LABELS, WARDROBE_SLOTS } from '../features/wardrobe/slots'
 import { useAsyncData } from '../hooks/useAsyncData'
 
@@ -61,8 +62,10 @@ export function WardrobePage() {
       const next = await api.equipItem(target, itemId)
       update((data) => ({ ...data, character: next }))
       setMessage(itemId ? `${getItem(itemId)?.name}を装備しました（保存済み）` : `${SLOT_LABELS[target]}の装備を外しました（保存済み）`)
+      playSound('equip')
     } catch (e) {
       setError(e instanceof ApiError ? e.userMessage : '着せ替えできませんでした。もう一度お試しください。')
+      playSound('error')
     } finally {
       setSaving(null)
     }

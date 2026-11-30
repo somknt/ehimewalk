@@ -4,6 +4,7 @@ import { api, type FriendCandidate, type FriendEntry, type FriendsData } from '.
 import { Badge, Card, CardTitle, ErrorMessage, LoadingCards, PageTitle } from '../components/ui'
 import { CharacterAvatar } from '../features/character/CharacterAvatar'
 import { CheerButtons } from '../features/friends/CheerButtons'
+import { playSound } from '../features/sound/sound'
 import { useAction } from '../hooks/useAction'
 import { useAsyncData } from '../hooks/useAsyncData'
 
@@ -90,6 +91,7 @@ function AddFriendCard({ data, onChange }: { data: FriendsData; onChange: (data:
     const next = await api.sendFriendRequest(code)
     onChange(next)
     const becameFriend = next.friends.some((f) => f.userId === candidate?.userId)
+    playSound('friend')
     setMessage(becameFriend ? 'フレンドになりました！' : 'フレンド申請を送りました。相手が承認するとフレンドになります。')
     setCandidate(undefined)
     setCode('')
@@ -195,7 +197,10 @@ function AddFriendCard({ data, onChange }: { data: FriendsData; onChange: (data:
 }
 
 function RequestsCard({ data, onChange }: { data: FriendsData; onChange: (data: FriendsData) => void }) {
-  const respond = useAction(async (userId: string, accept: boolean) => onChange(await api.respondFriendRequest(userId, accept)))
+  const respond = useAction(async (userId: string, accept: boolean) => {
+    onChange(await api.respondFriendRequest(userId, accept))
+    if (accept) playSound('friend')
+  })
   const cancel = useAction(async (userId: string) => onChange(await api.removeFriend(userId)))
   if (data.incoming.length === 0 && data.outgoing.length === 0) return null
   const error = respond.error ?? cancel.error

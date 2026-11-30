@@ -9,6 +9,7 @@ import { googleMapsWalkingUrl } from '../domain/questPlanner'
 import type { TouristSpot, Visit } from '../domain/types'
 import { ItemThumbnail } from '../features/character/ItemThumbnail'
 import { getCurrentPosition } from '../features/geo/getCurrentPosition'
+import { playSound } from '../features/sound/sound'
 import { useAction } from '../hooks/useAction'
 import { useAsyncData } from '../hooks/useAsyncData'
 import { NotFoundPage } from './NotFoundPage'
@@ -66,6 +67,8 @@ function CheckInCard({
     const position = demoLocation ? { latitude: 0, longitude: 0, accuracyM: 0 } : await getCurrentPosition()
     const res = await api.checkIn({ spotId: spot.spotId, ...position, via, questId, demoLocation })
     setResult(res)
+    // はじめての訪問はファンファーレ、2 回目以降は短い音、範囲の外などは失敗の音
+    playSound(res.status === 'success' ? (res.firstVisit ? 'fanfare' : 'success') : 'error')
     if (res.status === 'success') onVisited(res.visit)
   })
 

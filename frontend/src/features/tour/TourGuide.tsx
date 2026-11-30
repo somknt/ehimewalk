@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useLocation, useNavigate } from 'react-router'
 import { api } from '../../api'
+import { playSound } from '../sound/sound'
 import { isOnStepPage, TOUR_STEPS, type TourStep } from './tourSteps'
 import { tourStore, useTour } from './tourStore'
 
@@ -80,10 +81,16 @@ function TourPanel({ index, step }: { index: number; step: TourStep }) {
   const onPage = isOnStepPage(step, location)
   const last = index === TOUR_STEPS.length - 1
 
+  // ガイドが次の説明に進んだ音
+  useEffect(() => {
+    if (index > 0) playSound('guide')
+  }, [index])
+
   const goTo = useCallback(
     (next: number) => {
       if (next >= TOUR_STEPS.length) {
         tourStore.stop()
+        playSound('fanfare')
         return
       }
       tourStore.goTo(next)

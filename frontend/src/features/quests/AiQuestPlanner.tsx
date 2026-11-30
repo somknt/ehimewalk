@@ -16,6 +16,7 @@ import { getItem } from '../../data/items'
 import { getSpot, QUEST_GENRES, SPOTS } from '../../data/spots'
 import { useAction } from '../../hooks/useAction'
 import { getCurrentPosition } from '../geo/getCurrentPosition'
+import { playSound } from '../sound/sound'
 import { aiQuestHistory, MAX_FAVORITE_QUESTS, MAX_RECENT_QUESTS } from './aiQuestHistory'
 
 type Minutes = (typeof AI_QUEST_MINUTES)[number]
@@ -77,8 +78,10 @@ export function AiQuestPlanner() {
         setSelectedId(res.quest.questId)
         setJustGenerated({ questId: res.quest.questId, cached: res.cached })
         setNoSpots(null)
+        playSound('ai')
       } else {
         setNoSpots(res)
+        playSound('error')
       }
     } catch (error) {
       if (error instanceof AiQuestError && error.remainingToday !== undefined) setRemaining(error.remainingToday)

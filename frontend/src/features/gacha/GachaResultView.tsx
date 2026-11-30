@@ -3,6 +3,7 @@ import type { GachaDrawResult } from '../../api'
 import { RarityBadge } from '../../components/ui'
 import { getItem, RARITY_LABELS } from '../../data/items'
 import { ItemThumbnail } from '../character/ItemThumbnail'
+import { playSound } from '../sound/sound'
 import { SLOT_LABELS } from '../wardrobe/slots'
 
 /** 演出の長さ。短く、いつでもスキップできる */
@@ -18,7 +19,12 @@ export function GachaReveal({ result, onDone }: { result: GachaDrawResult; onDon
   }, [onDone])
   useEffect(() => {
     const timer = window.setTimeout(() => doneRef.current(), REVEAL_MS)
-    return () => window.clearTimeout(timer)
+    // カプセルが揺れる音（スキップしたら止める）
+    const stop = playSound('gachaShake')
+    return () => {
+      window.clearTimeout(timer)
+      stop()
+    }
   }, [])
 
   const rarity = getItem(result.itemId)?.rarity ?? 'N'

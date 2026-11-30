@@ -2,6 +2,7 @@ import { Link } from 'react-router'
 import { api, type WeeklyMission } from '../../api'
 import { Badge, Card, CardTitle } from '../../components/ui'
 import { useAction } from '../../hooks/useAction'
+import { playSound } from '../sound/sound'
 import { useSession } from '../../session/sessionContext'
 
 /**
@@ -12,6 +13,7 @@ export function MissionCard({ mission, onAccepted }: { mission: WeeklyMission; o
   const { session, setSession } = useSession()
   const accept = useAction(async () => {
     setSession(await api.updateProfile({ dailyGoal: mission.targetSteps }))
+    playSound('success')
     onAccepted?.()
   })
   const alreadySet = session.profile.dailyGoal === mission.targetSteps

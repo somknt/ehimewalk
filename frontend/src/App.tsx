@@ -1,5 +1,6 @@
 import { Route, Routes } from 'react-router'
 import { AppLayout } from './components/AppLayout'
+import { useGameSounds } from './features/sound/useGameSounds'
 import { AdventurePage } from './pages/AdventurePage'
 import { FriendsPage } from './pages/FriendsPage'
 import { GachaPage } from './pages/GachaPage'
@@ -13,6 +14,8 @@ import { WelcomePage } from './pages/WelcomePage'
 import { SessionProvider } from './session/SessionProvider'
 
 export default function App() {
+  // 効果音と BGM
+  useGameSounds()
   return (
     <SessionProvider>
       <Routes>

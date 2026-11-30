@@ -2,6 +2,7 @@ import { useEffect } from 'react'
 import { Link, Navigate, Outlet, useLocation } from 'react-router'
 import { api } from '../api'
 import { PedometerController } from '../features/pedometer/PedometerController'
+import { SoundToggleButton } from '../features/sound/SoundControls'
 import { TourGuide } from '../features/tour/TourGuide'
 import { useTour } from '../features/tour/tourStore'
 import { useSession } from '../session/sessionContext'
@@ -43,11 +44,12 @@ export function AppLayout() {
           >
             えひめウォーククエスト
           </Link>
-          <div className="flex shrink-0 items-center gap-4">
+          <div className="flex shrink-0 items-center gap-2 lg:gap-4">
             <p className="hidden font-pixel text-white [text-shadow:1px_1px_0_var(--color-ink)] lg:block">
               歩く楽しさが、健康と愛媛の未来をつくる。
             </p>
             <CoinBadge />
+            <SoundToggleButton />
           </div>
         </div>
         {api.mode === 'mock' && api.persistent && (

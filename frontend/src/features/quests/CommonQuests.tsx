@@ -7,6 +7,7 @@ import { getSpot } from '../../data/spots'
 import { formatMonthDay } from '../../domain/date'
 import { useAction } from '../../hooks/useAction'
 import { useAsyncData } from '../../hooks/useAsyncData'
+import { playSound } from '../sound/sound'
 
 const loadQuests = () => api.getCommonQuests()
 
@@ -94,6 +95,7 @@ export function CommonQuests() {
   const claim = useAction(async (questId: string) => {
     const result = await api.claimCommonQuest(questId)
     update(() => result.quests)
+    playSound('success')
     return result.reward
   })
   const onClaim = useCallback((questId: string) => void claim.run(questId), [claim])

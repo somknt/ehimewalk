@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { api, type CheerReaction } from '../../api'
 import { useAction } from '../../hooks/useAction'
+import { playSound } from '../sound/sound'
 
 /** 応援は決まった種類だけ（自由文による嫌がらせを防ぐ） */
 const CHEERS: { id: CheerReaction; label: string }[] = [
@@ -14,6 +15,7 @@ export function CheerButtons({ userId, onSent }: { userId: string; onSent?: () =
   const [sent, setSent] = useState<CheerReaction | null>(null)
   const send = useAction(async (reaction: CheerReaction) => {
     await api.sendCheer(userId, reaction)
+    playSound('cheer')
     setSent(reaction)
     onSent?.()
   })

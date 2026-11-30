@@ -12,6 +12,7 @@ import { CharacterAvatar } from '../features/character/CharacterAvatar'
 import { ShowcaseCard } from '../features/demo/ShowcaseCard'
 import { pedometer } from '../features/pedometer/pedometer'
 import { aiQuestHistory } from '../features/quests/aiQuestHistory'
+import { SoundSettingsCard } from '../features/sound/SoundControls'
 import { TourReplayCard } from '../features/tour/TourReplayCard'
 import { useAction } from '../hooks/useAction'
 import { useAsyncData } from '../hooks/useAsyncData'
@@ -379,6 +380,7 @@ export function MyPage() {
           <ProfileCard />
           <GoalCard />
           <SettingsCard />
+          <SoundSettingsCard />
           <TitlesCard />
         </div>
         <div className="space-y-4">
