@@ -45,6 +45,9 @@ import {
   type RankingResult,
   type RankingScope,
   type SessionData,
+  type SmallSpotCheckInRequest,
+  type SmallSpotCheckInResult,
+  type SmallSpotStatus,
   type SpotGuide,
   type StepSyncResult,
   type WeeklyMission,
@@ -332,9 +335,9 @@ export class SupabaseGameApi implements GameApi {
     return rows.map(toVisit)
   }
 
-  checkIn(request: CheckInRequest): Promise<CheckInResult> {
+  async checkIn(request: CheckInRequest): Promise<CheckInResult> {
     // 座標は判定のためだけに送る。サーバーは保存しない
-    return this.rpc<CheckInResult>('check_in', {
+    const result = await this.rpc<CheckInResult & { balance?: PointBalance }>('check_in', {
       p_spot_id: request.spotId,
       p_latitude: Number.isFinite(request.latitude) ? request.latitude : null,
       p_longitude: Number.isFinite(request.longitude) ? request.longitude : null,
@@ -343,6 +346,30 @@ export class SupabaseGameApi implements GameApi {
       p_quest_id: request.questId ?? null,
       p_demo_location: request.demoLocation === true,
     })
+    if (result.status !== 'success') return result
+    const { balance, ...rest } = result
+    if (balance && rest.rewardCoins > 0) this.notifyBalance(balance)
+    return { ...rest, tier: rest.tier ?? getSpot(request.spotId)?.tier ?? 'large', rewardCoins: rest.rewardCoins ?? 0 }
+  }
+
+  async checkInSmallSpot(request: SmallSpotCheckInRequest): Promise<SmallSpotCheckInResult> {
+    // お店の場所はサーバーのデータ（small_spots）で判定する。現在地は判定のためだけに送り、サーバーは保存しない
+    const finite = (v: number) => (Number.isFinite(v) ? v : null)
+    const result = await this.rpc<SmallSpotCheckInResult & { balance?: PointBalance }>('check_in_small_spot', {
+      p_osm_id: request.spot.osmId,
+      p_latitude: finite(request.latitude),
+      p_longitude: finite(request.longitude),
+      p_accuracy_m: finite(request.accuracyM),
+      p_demo_location: request.demoLocation === true,
+    })
+    if (result.status !== 'success') return result
+    const { balance, ...rest } = result
+    if (balance && rest.rewardCoins > 0) this.notifyBalance(balance)
+    return rest
+  }
+
+  getSmallSpotStatus(): Promise<SmallSpotStatus> {
+    return this.rpc<SmallSpotStatus>('get_small_spot_status')
   }
 
   async getSpotGuide(spotId: string): Promise<SpotGuide> {

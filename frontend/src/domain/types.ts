@@ -41,6 +41,8 @@ export type PointReason =
   | 'admin_adjustment'
   /** みんな共通のクエストの報酬 */
   | 'quest_reward'
+  /** スポット（大・中・小）に着いたときの報酬 */
+  | 'spot_reward'
 
 export interface PointTransaction {
   transactionId: string
@@ -123,6 +125,13 @@ export interface SourceRef {
 
 export type SpotKind = 'landmark' | 'shopping_street' | 'culture' | 'shop'
 
+/**
+ * スポットの大きさ（報酬の多さ）。
+ * large：愛媛を代表する観光地（限定アイテム＋多めのコイン）/ medium：それなりに大きく知られた場所（中くらいのコイン）
+ * / small：近くのコンビニやお店（OpenStreetMap から探す。少しのコイン）
+ */
+export type SpotTier = 'large' | 'medium' | 'small'
+
 export interface TouristSpot {
   spotId: string
   name: string
@@ -136,6 +145,8 @@ export interface TouristSpot {
   longitude: number
   /** チェックイン判定の半径（m） */
   checkinRadiusM: number
+  /** 登録スポットは大か中（小スポットは登録せず、近くのお店から探す） */
+  tier: Exclude<SpotTier, 'small'>
   kind: SpotKind
   tags: string[]
   description: string
@@ -148,7 +159,8 @@ export interface TouristSpot {
     culture?: string
     specialties?: string
   }
-  rewardItemId: string
+  /** はじめての訪問でもらえる限定アイテム（中スポットは無し。コインだけ） */
+  rewardItemId: string | null
   nearbySpotIds: string[]
   sources: SourceRef[]
 }

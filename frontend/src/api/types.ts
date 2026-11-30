@@ -11,6 +11,7 @@ import type {
   StepRecord,
   StepSource,
   UserProfile,
+  SpotTier,
   Visit,
   VisitVia,
   WalkingLoad,
@@ -40,7 +41,8 @@ export interface QuestSpot {
   spotId: string
   name: string
   municipality: string
-  rewardItemId: string
+  /** 限定アイテム（中スポットは null） */
+  rewardItemId: string | null
   /** 登録情報をもとにした紹介文 */
   intro: string
   /** 前の地点からの距離の目安（m）。最初のスポットが出発地点の場合は 0 */
@@ -262,7 +264,44 @@ export type CheckInResult =
       /** 初回訪問で獲得した限定アイテム（2 回目以降は null） */
       rewardItemId: string | null
       firstVisit: boolean
+      /** スポットの大きさ */
+      tier: Exclude<SpotTier, 'small'>
+      /** 今回もらえたコイン（今日の分を受け取り済みなら 0） */
+      rewardCoins: number
     }
+  | { status: 'too_far'; distanceM: number; allowedM: number }
+  | { status: 'low_accuracy'; accuracyM: number }
+
+/** 小スポット（近くのお店）。OpenStreetMap の情報から作る */
+export interface SmallSpot {
+  /** OpenStreetMap の ID（例：node/123456） */
+  osmId: string
+  name: string
+  /** コンビニ・カフェなど */
+  category: string
+  latitude: number
+  longitude: number
+}
+
+export interface SmallSpotCheckInRequest {
+  spot: SmallSpot
+  latitude: number
+  longitude: number
+  accuracyM: number
+  /** デモモードだけ：お店にいなくても着いたものとして試す */
+  demoLocation?: boolean
+}
+
+export interface SmallSpotStatus {
+  /** 今日チェックインしたお店（osmId） */
+  claimedToday: string[]
+  todayCount: number
+  dailyLimit: number
+}
+
+export type SmallSpotCheckInResult =
+  | { status: 'success'; distanceM: number; rewardCoins: number; alreadyToday: boolean; todayCount: number; dailyLimit: number }
+  | { status: 'limit_reached'; todayCount: number; dailyLimit: number }
   | { status: 'too_far'; distanceM: number; allowedM: number }
   | { status: 'low_accuracy'; accuracyM: number }
 
@@ -399,6 +438,9 @@ export interface GameApi {
   getVisits(): Promise<Visit[]>
   /** 位置の判定と限定アイテムの付与はサーバー側で行う。座標は保存しない */
   checkIn(request: CheckInRequest): Promise<CheckInResult>
+  /** 小スポット（近くのお店）に着いた。コインは同じお店で 1 日 1 回、1 日の回数に上限あり。座標は保存しない */
+  checkInSmallSpot(request: SmallSpotCheckInRequest): Promise<SmallSpotCheckInResult>
+  getSmallSpotStatus(): Promise<SmallSpotStatus>
   getSpotGuide(spotId: string): Promise<SpotGuide>
 
   // ---- AI ----

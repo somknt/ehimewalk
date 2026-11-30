@@ -20,6 +20,15 @@
 | 松山城：現存 12 天守の 1 つ、標高 132m の勝山山頂に本丸 | 松山市公式ホームページ、松山城公式サイト | https://www.city.matsuyama.ehime.jp/kanko/kankoguide/shitestukoen/matsuyamajyo/sougouannnai.html / https://www.matsuyamajo.jp/guide/ | 2026-11-11 | スポット説明 |
 | 道後温泉本館：明治 27 年改築、平成 6 年に公衆浴場として初めて国の重要文化財に指定、保存修理工事は令和 6 年 12 月に完了 | 道後温泉公式サイト | https://dogo.jp/ / https://dogo.jp/onsen/honkan | 2026-11-11 | スポット説明 |
 | 今治城：藤堂高虎が築城、海水を堀に引き入れた海岸平城、別名「吹揚城」 | 今治市公式ホームページ | https://www.city.imabari.ehime.jp/museum/imabarijo/about/ / https://www.city.imabari.ehime.jp/kanko/spot/?a=106 | 2026-11-11 | スポット説明 |
+| 中スポット 萬翠荘：大正 11 年に久松定謨伯爵が別邸として建てたフランス風の洋館、平成 23 年に国の重要文化財、設計は木子七郎。所在地 松山市一番町3丁目3-7 | 萬翠荘 公式サイト、文化遺産オンライン | https://bansuisou.org/about/ / https://bansuisou.org/information/ / https://online.bunka.go.jp/heritages/detail/246220 | 2026-11-25 | スポット説明 |
+| 中スポット 石手寺：四国八十八か所 51 番札所、寺伝で神亀 5 年（728 年）創建、文保 2 年（1318 年）建立と伝わる二王門は国宝。所在地 松山市石手2丁目9-21 | 松山市公式ホームページ、愛媛県「えひめの文化財」 | https://www.city.matsuyama.ehime.jp/kanko/kankoguide/rekishibunka/bunkazai/kuni/isiteji_nioumon.html / https://www.pref.ehime.jp/ehimenotakara/01.html | 2026-11-25 | スポット説明 |
+| 中スポット 子規記念博物館：道後公園の中の文学系の博物館、子規関係の収蔵資料は約 7 万点近く。所在地 松山市道後公園1-30 | 松山市立子規記念博物館、松山市公式ホームページ | https://shiki-museum.com/aboutus/overview.php / https://shiki-museum.com/aboutus/greeting.php / https://www.city.matsuyama.ehime.jp/hodo/202601/tubaki2026.html | 2026-11-25 | スポット説明 |
+| 中スポット 大洲城：肱川のほとりの平山城、4 層 4 階の天守を平成 16 年に史料をもとに木造復元、櫓 4 棟が現存。所在地 大洲市大洲903 | 大洲城公式ウェブサイト、大洲市ホームページ | https://ozucastle.jp/ozu_castle/ / https://ozucastle.jp/contact/ / https://www.city.ozu.ehime.jp/site/kanko/1223.html | 2026-11-25 | スポット説明 |
+| 中スポット 内子座：大正 5 年に建てられた芝居小屋、国の重要文化財（平成 27 年指定）、2024 年 9 月から約 4 年間 改修工事で休館。所在地 内子町内子2102 は**二次資料**（まっぷるウェブ） | 内子町ホームページ、文化遺産オンライン、いよ観ネット | https://www.town.uchiko.ehime.jp/site/uchikoza/ / https://online.bunka.go.jp/heritages/detail/280463 / https://www.iyokannet.jp/spot/615 | 2026-11-25 | スポット説明 |
+| 中スポット 糸山公園：しまなみ海道今治側の拠点、来島海峡大橋（世界初の三連つり橋）と来島海峡を一望、展望館で村上海賊を紹介。番地は**未確認** | 今治市、いよ観ネット | https://www.city.imabari.ehime.jp/kanko/spot/?a=95 / https://www.iyokannet.jp/spot/178 | 2026-11-25 | スポット説明 |
+| 中スポット マイントピア別子：別子銅山の跡地を活用し平成 3 年に開業、道の駅、端出場エリアの観光坑道、東平は「東洋のマチュピチュ」。所在地 新居浜市立川町707-3 | マイントピア別子、新居浜市、国土交通省 四国地方整備局 | https://besshi.com/ / https://besshi.com/hadeba/mine-train/ / https://www.city.niihama.lg.jp/map/maintopia-hadeba.html | 2026-11-25 | スポット説明 |
+| 中スポット 砥部焼伝統産業会館：砥部焼の歴史的資料・作品を展示、約 80 軒の窯元の作品を展示販売。所在地 砥部町大南335 は**二次資料**（駅探） | 砥部町、愛媛県 | https://www.town.tobe.ehime.jp/soshikikarasagasu/shoukoukannkouka/kankou/9/552.html / https://www.pref.ehime.jp/site/chuyo/4724.html | 2026-11-25 | スポット説明 |
+| 中スポットの座標：OpenStreetMap（Nominatim）で検索した建物・敷地の位置。現地での確認は**未実施** | OpenStreetMap Nominatim | https://nominatim.openstreetmap.org/ | 2026-11-25 | チェックイン判定 |
 | 愛媛県は「観光客数とその消費額」を昭和 44 年から毎年調査しており、令和 7 年分が公表されている | 愛媛県 観光振興課「令和7年観光客数とその消費額」 | https://www.pref.ehime.jp/page/65193.html | 2026-11-12 | 観光地別の入込状況の確認先。**数値は掲載の PDF で要確認** |
 | 愛媛県の旅行者の約 95% は国内観光客で、旅行費用の高騰などで頭打ちが懸念されている | 愛媛県「令和7年度観光ブランド発信事業業務委託企画提案公募」の事業目的 | https://www.pref.ehime.jp/site/nyusatsu/107593.html | 2026-11-12 | 県内の人が県内を歩いて巡る「近場の観光」を促す根拠 |
 | 愛媛県は観光振興基本計画の KGI として、令和 9 年までに観光消費額を年間 1,350 億円にする目標を掲げ、旅行者が「いつどこで何をしているか」を分析する観光データ基盤を運用している | 愛媛県「令和8年度愛媛県観光マーケティング機能強化業務委託企画提案公募」 | https://www.pref.ehime.jp/page/101888.html | 2026-11-12 | AI 提案経由の訪問・チェックインの記録（効果検証機能）が、県の観光データ分析の方向性と合うことの根拠 |
@@ -30,6 +39,7 @@
 | 内容 | 出典 | URL | 確認日 | アプリでの使い方 |
 |---|---|---|---|---|
 | OpenStreetMap の地図タイルは、出典の表示などの利用規約を守れば利用できる。大量の利用は禁止されており、利用者が増えたら別の地図サービスに切り替える | OpenStreetMap Foundation「Tile Usage Policy」、「Copyright and License」 | https://operations.osmfoundation.org/policies/tiles/ / https://www.openstreetmap.org/copyright | 2026-11-12 | 冒険画面の観光マップ（出典を地図に表示） |
+| 小スポット（近くのお店）は、愛媛県内の名前のあるお店（shop、カフェ・飲食店など）1,931 件を OpenStreetMap から 1 回だけ取得し、アプリ（frontend/public/data/ehime-small-spots.json）とサーバー（supabase/migrations/007）に同梱した。データは ODbL で、出典「© OpenStreetMap contributors」を画面に表示する。作り直しは frontend/scripts/build-small-spots.mjs。公開の Overpass API（overpass-api.de）はこの開発環境から 406 で使えなかったため、別の公開サーバー（maps.mail.ru）から取得した | OpenStreetMap「Copyright and License」、OpenStreetMap Wiki「Overpass API」 | https://www.openstreetmap.org/copyright / https://wiki.openstreetmap.org/wiki/Overpass_API | 2026-11-25 | 冒険画面の「近くの小スポット」（実行中は外部に問い合わせず、現在地を外に送らない） |
 
 ## 今後調べること
 

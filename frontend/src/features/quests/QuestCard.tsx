@@ -3,6 +3,8 @@ import { Link } from 'react-router'
 import type { QuestSuggestion } from '../../api'
 import { Badge, Card, CardTitle } from '../../components/ui'
 import { getItem } from '../../data/items'
+import { getSpot } from '../../data/spots'
+import { spotRewardLabel } from '../../domain/spotTiers'
 import { questSpotLink } from './links'
 
 const formatKm = (meters: number) => (meters / 1000).toFixed(1)
@@ -64,7 +66,9 @@ export function QuestCard({
                   {spot.name}
                   <span className="ml-2 text-sm font-normal text-ink-soft">{spot.municipality}</span>
                 </span>
-                <span className="block text-sm text-mikan-800">限定アイテム：{getItem(spot.rewardItemId)?.name ?? '―'}</span>
+                <span className="block text-sm text-mikan-800">
+                  {spotRewardLabel(getSpot(spot.spotId)?.tier ?? 'large', getItem(spot.rewardItemId)?.name)}
+                </span>
                 {showIntro && <span className="mt-1 block text-sm text-ink-soft">{spot.intro}</span>}
               </span>
             </Link>

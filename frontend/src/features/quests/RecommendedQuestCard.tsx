@@ -2,6 +2,8 @@ import { Link } from 'react-router'
 import type { QuestSuggestion } from '../../api'
 import { Badge, Card, CardTitle, ProgressBar } from '../../components/ui'
 import { getItem } from '../../data/items'
+import { getSpot } from '../../data/spots'
+import { spotRewardLabel } from '../../domain/spotTiers'
 
 /** クエストの進行状況（今日の歩数と、クエストの目安歩数の比較） */
 function QuestProgress({
@@ -81,7 +83,7 @@ export function RecommendedQuestCard({
                 {spot.name}
                 <span className="ml-2 text-sm font-normal text-ink-soft">{spot.municipality}</span>
               </p>
-              <p className="text-sm text-mikan-800">限定アイテム：{getItem(spot.rewardItemId)?.name ?? '―'}</p>
+              <p className="text-sm text-mikan-800">{spotRewardLabel(getSpot(spot.spotId)?.tier ?? 'large', getItem(spot.rewardItemId)?.name)}</p>
             </div>
           </li>
         ))}

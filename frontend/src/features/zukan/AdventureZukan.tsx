@@ -4,6 +4,7 @@ import { Card, ProgressBar } from '../../components/ui'
 import { getItem } from '../../data/items'
 import { SPOTS } from '../../data/spots'
 import type { TouristSpot, Visit } from '../../domain/types'
+import { SPOT_TIERS, TIER_STYLES } from '../../domain/spotTiers'
 import { ItemThumbnail } from '../character/ItemThumbnail'
 import { SPOT_OBJECT_SIZE, spotObject } from '../map/spotObjects'
 
@@ -49,7 +50,12 @@ function ZukanCard({ spot, no, visit }: { spot: TouristSpot; no: number; visit: 
         }`}
       >
         {visit && <Stamp verified={visit.verified} />}
-        <p className="font-pixel text-sm text-ink-soft">No.{String(no).padStart(3, '0')}</p>
+        <p className="flex items-center gap-1.5 font-pixel text-sm text-ink-soft">
+          No.{String(no).padStart(3, '0')}
+          <span className={`rounded-full border-2 px-1.5 font-sans text-[0.65rem] font-bold ${TIER_STYLES[spot.tier].badge}`}>
+            {spot.tier === 'large' ? '大' : '中'}
+          </span>
+        </p>
         <div
           className={`mx-auto mt-1 flex size-24 items-center justify-center rounded-2xl ${visit ? 'bg-seto-50' : 'bg-white/60'}`}
           style={visit ? undefined : SILHOUETTE}
@@ -66,7 +72,7 @@ function ZukanCard({ spot, no, visit }: { spot: TouristSpot; no: number; visit: 
             <div className="mt-1 flex items-center gap-2">
               {reward && <ItemThumbnail item={reward} size={36} />}
               <span>
-                獲得：<span className="font-bold text-mikan-800">{reward?.name}</span>
+                獲得：<span className="font-bold text-mikan-800">{reward ? reward.name : `${SPOT_TIERS[spot.tier].firstCoins}コイン`}</span>
               </span>
             </div>
           </div>
@@ -74,8 +80,8 @@ function ZukanCard({ spot, no, visit }: { spot: TouristSpot; no: number; visit: 
           <div className="mt-2 rounded-xl bg-white/70 p-2 text-sm text-ink-soft">
             <p>ヒント：{spot.tags.join('・')}</p>
             <div className="mt-1 flex items-center gap-2">
-              <span style={SILHOUETTE}>{reward && <ItemThumbnail item={reward} size={36} />}</span>
-              <span>限定アイテムあり</span>
+              {reward && <span style={SILHOUETTE}><ItemThumbnail item={reward} size={36} /></span>}
+              <span>{reward ? '限定アイテムあり' : `${SPOT_TIERS[spot.tier].firstCoins}コイン`}</span>
             </div>
           </div>
         )}

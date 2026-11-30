@@ -14,6 +14,7 @@ import { ChoiceGroup } from '../../components/forms'
 import { Badge, Card, CardTitle } from '../../components/ui'
 import { getItem } from '../../data/items'
 import { getSpot, QUEST_GENRES, SPOTS } from '../../data/spots'
+import { spotRewardLabel } from '../../domain/spotTiers'
 import { useAction } from '../../hooks/useAction'
 import { getCurrentPosition } from '../geo/getCurrentPosition'
 import { playSound } from '../sound/sound'
@@ -401,7 +402,7 @@ function AiQuestCard({
                 </span>
                 <span className="mt-0.5 block text-sm">{spot.description}</span>
                 <span className="mt-0.5 block text-xs text-mikan-800">
-                  限定アイテム：{getItem(getSpot(spot.spotId)?.rewardItemId)?.name ?? '―'}
+                  {spotRewardLabel(getSpot(spot.spotId)?.tier ?? 'large', getItem(getSpot(spot.spotId)?.rewardItemId)?.name)}
                 </span>
               </span>
             </Link>

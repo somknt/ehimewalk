@@ -462,7 +462,7 @@ const items: ItemMaster[] = [
 
 export const ITEMS: ReadonlyMap<string, ItemMaster> = new Map(items.map((item) => [item.itemId, item]))
 
-export function getItem(itemId: string | undefined): ItemMaster | undefined {
+export function getItem(itemId: string | null | undefined): ItemMaster | undefined {
   return itemId ? ITEMS.get(itemId) : undefined
 }
 

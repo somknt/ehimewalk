@@ -118,6 +118,19 @@ select public.admin_set_demo_account('<ユーザーの UUID>', true);
 - SQL Editor から指定することもできる：`select public.admin_make_demo_account('いまのフレンドID');`
 - 合言葉を変えたいときは、`private.demo_usernames()`（デモモード）・`private.presenter_usernames()`（発表用）の中身を書き換えて実行し直す（画面の案内とガイドの開始は `frontend/src/features/tour/tourStore.ts` の `DEMO_USERNAMES`）
 
+### 大・中・小スポット（006）
+
+`006_spot_tiers.sql` → `007_small_spots_data.sql` の順に実行すると、スポットに大きさ（大・中）とコインの報酬が付き、中スポット 8 か所と小スポット（愛媛県内のお店 1,931 件）のチェックインが使えるようになる。動作確認は `tests/006_spot_tiers_test.sql`。007 は `frontend/scripts/build-small-spots.mjs` が作る（OpenStreetMap のデータ、ODbL）。
+
+| 大きさ | 場所 | 報酬 |
+|---|---|---|
+| 大スポット | 愛媛を代表する観光地 5 か所 | はじめて限定アイテム＋100 コイン、2 回目から 1 日 1 回 20 コイン |
+| 中スポット | それなりに知られた場所 8 か所（萬翠荘・石手寺・子規記念博物館・大洲城・内子座・糸山公園・マイントピア別子・砥部焼伝統産業会館） | はじめて 50 コイン、2 回目から 1 日 1 回 10 コイン |
+| 小スポット | 近くのコンビニやお店（OpenStreetMap） | 同じお店は 1 日 1 回 5 コイン、1 日 10 か所まで |
+
+- 受け取った報酬は `spot_rewards` に記録する（座標は持たない。小スポットはお店の ID と名前だけ）
+- 小スポットのお店の場所は、サーバーの `small_spots` で判定する（登録されていないお店ではチェックインできない）
+
 匿名のアカウントは、そのブラウザに保存されたログイン情報で続いています。ブラウザのデータ（サイトデータ）を消すと別のアカウントになるので、もう一度作ってください。
 
 ## 注意

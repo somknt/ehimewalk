@@ -15,9 +15,16 @@ describe('スポットデータ', () => {
       expect(Number.isFinite(spot.latitude) && Number.isFinite(spot.longitude)).toBe(true)
       expect(spot.tags.length).toBeGreaterThan(0)
       expect(spot.sources.length).toBeGreaterThan(0)
-      // 報酬アイテムが存在する
-      expect(ITEMS.get(spot.rewardItemId)?.acquisitionType).toBe('spot')
+      // 大スポットには限定アイテムがあり、中スポットには無い（コインだけ）
+      if (spot.tier === 'large') expect(ITEMS.get(spot.rewardItemId ?? '')?.acquisitionType).toBe('spot')
+      else expect(spot.rewardItemId).toBeNull()
     }
+  })
+
+  it('大スポット5か所と、中スポット（それなりに知られた場所）がある', () => {
+    expect(SPOTS.filter((s) => s.tier === 'large')).toHaveLength(5)
+    expect(SPOTS.filter((s) => s.tier === 'medium').length).toBeGreaterThanOrEqual(8)
+    expect(new Set(SPOTS.map((s) => s.spotId)).size).toBe(SPOTS.length)
   })
 
   it('ジャンルは観光・歴史・自然・グルメ・おまかせ', () => {
@@ -40,7 +47,8 @@ describe('AIに渡す候補の絞り込み', () => {
 
   it('歩く距離の上限でも絞り込む', () => {
     const ids = selectQuestCandidates({ ...base, minutes: 60, maxDistanceM: 1000, maxCandidates: 5 }).map((x) => x.spot.spotId)
-    expect(ids).toEqual(['matsuyama_castle'])
+    // 1km 以内は、松山城と、城山のふもとの萬翠荘（中スポット）だけ
+    expect(ids).toEqual(['matsuyama_castle', 'bansuisou'])
   })
 
   it('ジャンルに合うものを先に並べる', () => {

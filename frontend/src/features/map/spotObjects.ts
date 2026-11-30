@@ -87,14 +87,75 @@ const OBJECTS = {
       palette: { B: OUTLINE, R: '#f39800', G: '#4caf50' },
     },
   },
+  temple: {
+    label: 'お寺',
+    layer: {
+      rows: [
+        '.....YY.....',
+        '....KKKK....',
+        '..KKKKKKKK..',
+        'KKKKKKKKKKKK',
+        '..RRWWWWRR..',
+        '..RRWBBWRR..',
+        '..RRWBBWRR..',
+        '..RRWBBWRR..',
+        '..RRWBBWRR..',
+        '.SSSSSSSSSS.',
+        'SSSSSSSSSSSS',
+        '............',
+      ],
+      palette: { Y: '#e9b949', K: '#3a3f58', R: '#c8453b', W: '#f5f0e6', B: OUTLINE, S: '#9a8f86' },
+    },
+  },
+  building: {
+    label: '建物',
+    layer: {
+      rows: [
+        '.....RR.....',
+        '....RRRR....',
+        '...RRRRRR...',
+        '..RRRRRRRR..',
+        '..WWWWWWWW..',
+        '..WAWWWWAW..',
+        '..WWWWWWWW..',
+        '..WAWWWWAW..',
+        '..WWWBBWWW..',
+        '..WWWBBWWW..',
+        '.SSSSSSSSSS.',
+        'SSSSSSSSSSSS',
+      ],
+      palette: { R: '#2aa5bd', W: '#f5f0e6', A: '#4cc3d9', B: OUTLINE, S: '#9a8f86' },
+    },
+  },
 } satisfies Record<string, { label: string; layer: PixelLayer }>
+
+/** 小スポット（近くのお店）のドット絵 */
+export const SHOP_OBJECT: PixelLayer = {
+  rows: [
+    '............',
+    'GWGWGWGWGWGW',
+    'GWGWGWGWGWGW',
+    '.OOOOOOOOOO.',
+    '.OAAOOOOAAO.',
+    '.OAAOWWOAAO.',
+    '.OOOOWWOOOO.',
+    '.OOOOWWOOOO.',
+    'SSSSSSSSSSSS',
+    '............',
+    '............',
+    '............',
+  ],
+  palette: { G: '#4caf50', W: '#ffffff', O: '#f5f0e6', A: '#4cc3d9', S: '#9a8f86' },
+}
 
 export type SpotObjectKind = keyof typeof OBJECTS
 
 export function spotObjectKind(spot: TouristSpot): SpotObjectKind {
   if (spot.tags.includes('城')) return 'castle'
   if (spot.tags.includes('温泉')) return 'onsen'
+  if (spot.tags.includes('寺')) return 'temple'
   if (spot.tags.includes('海')) return 'seaview'
+  if (spot.kind === 'culture') return 'building'
   return 'landmark'
 }
 

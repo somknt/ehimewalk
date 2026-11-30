@@ -8,6 +8,7 @@ import { drawItem, secureRandom, type RandomSource } from '../domain/gacha'
 import { proposeWeeklyGoal } from '../domain/mission'
 import { GACHA_COST, pointsShortForGacha, pointsToAward } from '../domain/points'
 import { googleMapsWalkingUrl, planQuest, type QuestPlan } from '../domain/questPlanner'
+import { SMALL_SPOT_DAILY_LIMIT, SPOT_TIERS, judgeSmallSpot } from '../domain/spotTiers'
 import { clampDailyGoal, DEFAULT_DAILY_GOAL, MAX_DAILY_GOAL, MIN_DAILY_GOAL, summarizeSteps } from '../domain/steps'
 import { DEFAULT_TITLE_ID, evaluateTitles, TITLES, titleIdFromName, titleName } from '../domain/titles'
 import type {
@@ -80,6 +81,9 @@ import {
   type RankingResult,
   type RankingScope,
   type SessionData,
+  type SmallSpotCheckInRequest,
+  type SmallSpotCheckInResult,
+  type SmallSpotStatus,
   type SpotGuide,
   type StepSyncResult,
   type WeeklyMission,
@@ -112,7 +116,10 @@ const POINT_REASONS: readonly PointReason[] = [
   'demo_grant',
   'admin_adjustment',
   'quest_reward',
+  'spot_reward',
 ]
+/** OpenStreetMap の ID（小スポット） */
+const OSM_ID_PATTERN = /^(node|way)\/\d{1,12}$/
 /** デモ操作の履歴として残す件数 */
 const MAX_DEMO_HISTORY = 200
 /** ログインボーナスのコイン（1 日 1 回） */
@@ -1286,9 +1293,26 @@ export class MockGameApi implements GameApi {
       if (judgement.status !== 'success') return judgement
 
       const db = this.loadDb()
+      const nowIso = this.now().toISOString()
+      // スポットのコインは 1 日 1 回（はじめての日は多め）
+      const rewardKey = `spot:${spot.spotId}:${toJstDateKey(this.now())}`
+      const tierInfo = SPOT_TIERS[spot.tier]
       const existing = db.visits[spot.spotId]
       if (existing) {
-        return { status: 'success', distanceM: judgement.distanceM, visit: existing, rewardItemId: null, firstVisit: false }
+        const rewardCoins = db.transactions.some((t) => t.reason === 'spot_reward' && t.refKey === rewardKey) ? 0 : tierInfo.repeatCoins
+        if (rewardCoins > 0) {
+          addTransaction(db, rewardCoins, 'spot_reward', nowIso, rewardKey)
+          this.commit(db, true)
+        }
+        return {
+          status: 'success',
+          distanceM: judgement.distanceM,
+          visit: existing,
+          rewardItemId: null,
+          firstVisit: false,
+          tier: spot.tier,
+          rewardCoins,
+        }
       }
       // AI 経由かどうかは、サーバーが提案したクエストに含まれるスポットかで判定する（クライアントの申告を信用しない）
       const quest = request.questId ? db.quests[request.questId] : undefined
@@ -1302,10 +1326,65 @@ export class MockGameApi implements GameApi {
         verified: !request.demoLocation,
       }
       db.visits[spot.spotId] = visit
-      // 限定アイテムは初回の訪問でだけ付与する
-      db.inventory[spot.rewardItemId] ??= { acquiredAt: visitedAt }
-      this.saveDb(db)
-      return { status: 'success', distanceM: judgement.distanceM, visit, rewardItemId: spot.rewardItemId, firstVisit: true }
+      // 限定アイテムは初回の訪問でだけ付与する（大スポットだけ）
+      if (spot.rewardItemId) db.inventory[spot.rewardItemId] ??= { acquiredAt: visitedAt }
+      addTransaction(db, tierInfo.firstCoins, 'spot_reward', nowIso, rewardKey)
+      this.commit(db, true)
+      return {
+        status: 'success',
+        distanceM: judgement.distanceM,
+        visit,
+        rewardItemId: spot.rewardItemId,
+        firstVisit: true,
+        tier: spot.tier,
+        rewardCoins: tierInfo.firstCoins,
+      }
+    })
+  }
+
+  private smallSpotStatus(db: MockDb): SmallSpotStatus {
+    const suffix = `:${toJstDateKey(this.now())}`
+    const claimedToday = db.transactions
+      .filter((t) => t.reason === 'spot_reward' && t.refKey?.startsWith('small:') && t.refKey.endsWith(suffix))
+      .map((t) => t.refKey!.slice('small:'.length, -suffix.length))
+    return { claimedToday, todayCount: claimedToday.length, dailyLimit: SMALL_SPOT_DAILY_LIMIT }
+  }
+
+  getSmallSpotStatus(): Promise<SmallSpotStatus> {
+    return this.simulateNetwork(() => this.smallSpotStatus(this.loadDb()))
+  }
+
+  checkInSmallSpot(request: SmallSpotCheckInRequest): Promise<SmallSpotCheckInResult> {
+    return this.simulateNetwork(() => {
+      const { spot } = request
+      if (!isString(spot.osmId) || !OSM_ID_PATTERN.test(spot.osmId) || !isValidLatLng(spot)) {
+        throw invalid('お店の情報が正しくありません。')
+      }
+      // デモでは、お店の場所にいるものとして判定する（現地確認なし）
+      const position = request.demoLocation
+        ? { latitude: spot.latitude, longitude: spot.longitude, accuracyM: 10 }
+        : { latitude: request.latitude, longitude: request.longitude, accuracyM: request.accuracyM }
+      if (!isValidLatLng(position)) throw invalid('位置情報が正しくありません。')
+      const judgement = judgeSmallSpot(spot, position)
+      if (judgement.status !== 'success') return judgement
+
+      const db = this.loadDb()
+      const status = this.smallSpotStatus(db)
+      if (status.claimedToday.includes(spot.osmId)) {
+        return { status: 'success', distanceM: judgement.distanceM, rewardCoins: 0, alreadyToday: true, todayCount: status.todayCount, dailyLimit: status.dailyLimit }
+      }
+      if (status.todayCount >= status.dailyLimit) return { status: 'limit_reached', todayCount: status.todayCount, dailyLimit: status.dailyLimit }
+      const coins = SPOT_TIERS.small.firstCoins
+      addTransaction(db, coins, 'spot_reward', this.now().toISOString(), `small:${spot.osmId}:${toJstDateKey(this.now())}`)
+      this.commit(db, true)
+      return {
+        status: 'success',
+        distanceM: judgement.distanceM,
+        rewardCoins: coins,
+        alreadyToday: false,
+        todayCount: status.todayCount + 1,
+        dailyLimit: status.dailyLimit,
+      }
     })
   }
 
@@ -1590,7 +1669,8 @@ export class MockGameApi implements GameApi {
             via: 'list',
             verified: false,
           }
-          db.inventory[getSpot(SHOWCASE.visitedSpotId)!.rewardItemId] = { acquiredAt: createdAt }
+          const showcaseItem = getSpot(SHOWCASE.visitedSpotId)?.rewardItemId
+          if (showcaseItem) db.inventory[showcaseItem] = { acquiredAt: createdAt }
           db.activeDates = dateRange(windowStart, today)
           // フレンド 3 人と、届いている申請 1 件
           db.friendships = {

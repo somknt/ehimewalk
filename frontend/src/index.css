@@ -121,6 +121,21 @@
   }
 }
 
+/* スポットに到着したときの知らせ */
+@keyframes arrive {
+  0% {
+    transform: translateY(-10px) scale(0.96);
+    opacity: 0;
+  }
+  70% {
+    transform: translateY(2px) scale(1.01);
+    opacity: 1;
+  }
+  100% {
+    transform: none;
+  }
+}
+
 /* ガチャ演出（短く、スキップできる） */
 @keyframes gacha-shake {
   0%,

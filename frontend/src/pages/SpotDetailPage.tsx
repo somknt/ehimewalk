@@ -5,6 +5,7 @@ import { Badge, Card, CardTitle, ErrorMessage, LoadingCards } from '../component
 import { getItem } from '../data/items'
 import { getSpot } from '../data/spots'
 import { MAX_ACCEPTABLE_ACCURACY_M } from '../domain/checkin'
+import { SPOT_TIERS, TIER_STYLES, tierRewardText } from '../domain/spotTiers'
 import { googleMapsWalkingUrl } from '../domain/questPlanner'
 import type { TouristSpot, Visit } from '../domain/types'
 import { ItemThumbnail } from '../features/character/ItemThumbnail'
@@ -19,18 +20,23 @@ const formatKm = (m: number) => (m >= 1000 ? `${(m / 1000).toFixed(1)}km` : `${m
 function CheckInResultMessage({ result }: { result: CheckInResult }) {
   if (result.status === 'success') {
     const reward = result.rewardItemId ? getItem(result.rewardItemId) : undefined
+    const label = SPOT_TIERS[result.tier].label
     return result.firstVisit ? (
       <div role="status" className="rounded-xl border-[3px] border-leaf-600 bg-leaf-50 p-3">
-        <p className="font-pixel text-xl text-leaf-700">チェックイン成功！</p>
+        <p className="font-pixel text-xl text-leaf-700">{label}に到着！ チェックイン成功！</p>
+        <p className="mt-1 font-bold">+{result.rewardCoins}コイン</p>
         {reward && <p className="mt-1">限定アイテム「{reward.name}」を手に入れました。</p>}
         {result.visit.via === 'ai_quest' && <p className="mt-1 text-sm">AIクエストからの訪問として記録しました。</p>}
-        <Link to="/gacha/wardrobe" className="mt-2 inline-block font-bold text-seto-700 underline">
-          着せ替えで身につける
-        </Link>
+        {reward && (
+          <Link to="/gacha/wardrobe" className="mt-2 inline-block font-bold text-seto-700 underline">
+            着せ替えで身につける
+          </Link>
+        )}
       </div>
     ) : (
       <p role="status" className="rounded-xl bg-leaf-50 p-3 font-bold text-leaf-700">
-        また来てくれたね！限定アイテムは初回の訪問でだけもらえます。
+        {label}に到着！ また来てくれたね！
+        {result.rewardCoins > 0 ? ` 今日の分の +${result.rewardCoins}コインを受け取りました。` : ' 今日の分のコインは受け取り済みです（また明日）。'}
       </p>
     )
   }
@@ -78,15 +84,20 @@ function CheckInCard({
       {via === 'ai_quest' && (
         <p className="mb-3 rounded-lg bg-seto-50 px-3 py-2 text-sm">AIクエストから来ました。チェックインするとAI経由の訪問として記録します。</p>
       )}
-      <div className="flex items-center gap-3">
-        <div className="flex size-24 shrink-0 items-center justify-center rounded-lg border-2 border-ink/20 bg-mikan-50">
-          {reward && <ItemThumbnail item={reward} size={80} />}
+      {reward ? (
+        <div className="flex items-center gap-3">
+          <div className="flex size-24 shrink-0 items-center justify-center rounded-lg border-2 border-ink/20 bg-mikan-50">
+            <ItemThumbnail item={reward} size={80} />
+          </div>
+          <div>
+            <p className="text-sm text-ink-soft">はじめて訪れるともらえる限定アイテム</p>
+            <p className="font-pixel text-xl text-mikan-800">{reward.name}</p>
+          </div>
         </div>
-        <div>
-          <p className="text-sm text-ink-soft">はじめて訪れるともらえる限定アイテム</p>
-          <p className="font-pixel text-xl text-mikan-800">{reward?.name}</p>
-        </div>
-      </div>
+      ) : (
+        <p className="rounded-lg bg-seto-50 px-3 py-2 font-bold text-seto-700">中スポットは限定アイテムのかわりに、コインがもらえます。</p>
+      )}
+      <p className="mt-2 rounded-lg bg-mikan-50 px-3 py-2 text-sm font-bold text-mikan-800">{tierRewardText(spot.tier)}</p>
       <p className="mt-3 text-sm">
         スポットから約{spot.checkinRadiusM}m以内（GPSの誤差を少し考慮します）でチェックインできます。
       </p>
@@ -199,7 +210,10 @@ export function SpotDetailPage() {
               <p className="mb-3 rounded-lg bg-white/80 px-3 py-1 text-sm text-ink-soft">写真は権利を確認してから掲載します</p>
             </div>
             <div className="p-4">
-              <p className="text-sm text-ink-soft">{spot.municipality}</p>
+              <p className="flex items-center gap-2 text-sm text-ink-soft">
+                <span className={`rounded-full border-2 px-2 text-xs font-bold ${TIER_STYLES[spot.tier].badge}`}>{SPOT_TIERS[spot.tier].label}</span>
+                {spot.municipality}
+              </p>
               <h1 className="font-pixel text-2xl">{spot.name}</h1>
               <div className="mt-2 flex flex-wrap gap-1.5">
                 {spot.tags.map((tag) => (

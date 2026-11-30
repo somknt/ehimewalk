@@ -15,7 +15,12 @@ import { SPOT_OBJECT_SIZE, spotObject } from '../features/map/spotObjects'
 import { AiQuestPlanner } from '../features/quests/AiQuestPlanner'
 import { CommonQuests } from '../features/quests/CommonQuests'
 import { QuestPlanner } from '../features/quests/QuestPlanner'
+import { arrivalKey, findArrival, type ArrivalTarget } from '../features/smallSpots/arrival'
+import { ArrivalBanner } from '../features/smallSpots/ArrivalBanner'
+import { SmallSpotList } from '../features/smallSpots/SmallSpotList'
+import { useSmallSpots } from '../features/smallSpots/useSmallSpots'
 import { AdventureZukan } from '../features/zukan/AdventureZukan'
+import { SPOT_TIERS, spotRewardLabel, TIER_STYLES } from '../domain/spotTiers'
 import { useAsyncData } from '../hooks/useAsyncData'
 import { useSession } from '../session/sessionContext'
 
@@ -36,6 +41,9 @@ const toTab = (value: string | null): TabId =>
 const loadVisits = () => api.getVisits()
 
 const formatDistance = (m: number) => (m >= 1000 ? `${(m / 1000).toFixed(1)}km` : `${Math.round(m)}m`)
+/** デモモードで現在地が無いときに、近くのお店を探す場所（松山市の中心部・大街道のあたり） */
+const DEMO_SMALL_SPOT_CENTER = { latitude: 33.8435, longitude: 132.7705 }
+const NO_SMALL_SPOTS: never[] = []
 
 function SpotList({
   visits,
@@ -62,16 +70,19 @@ function SpotList({
               </div>
               <div className="min-w-0 flex-1">
                 <div className="flex items-start justify-between gap-2">
-                  <h2 className="font-pixel text-xl">{spot.name}</h2>
+                  <div className="min-w-0">
+                    <span className={`inline-block rounded-full border-2 px-2 text-xs font-bold ${TIER_STYLES[spot.tier].badge}`}>
+                      {SPOT_TIERS[spot.tier].label}
+                    </span>
+                    <h2 className="font-pixel text-xl">{spot.name}</h2>
+                  </div>
                   {visited.has(spot.spotId) ? <Badge tone="leaf">訪問済み</Badge> : <Badge tone="gray">未訪問</Badge>}
                 </div>
                 <p className="text-sm text-ink-soft">
                   {spot.municipality}
                   {distance !== null && `・現在地から約${formatDistance(distance)}（直線）`}
                 </p>
-                <p className="mt-1 text-sm">
-                  訪問で獲得：<span className="font-bold text-mikan-800">{getItem(spot.rewardItemId)?.name}</span>
-                </p>
+                <p className="mt-1 text-sm font-bold text-mikan-800">{spotRewardLabel(spot.tier, getItem(spot.rewardItemId)?.name)}</p>
               </div>
             </div>
             <p className="mt-2 flex-1 text-sm">{spot.description}</p>
@@ -126,7 +137,7 @@ function LocationPrompt({ permission, onAllow, onDecline }: { permission: Locati
         </h2>
         <p className="mt-2">あなたのキャラクターが、地図の上を現在地に合わせて歩きます。近いスポットも分かるようになります。</p>
         <p className="mt-2 text-sm text-ink-soft">
-          位置情報は、冒険画面を開いている間だけ使います。外部に送ったり保存したりしません（チェックインのときだけ、判定に使います）。
+          位置情報は、冒険画面を開いている間だけ使います。外部に送ったり保存したりしません（チェックインのときだけ、判定に使います）。近くのお店（小スポット）も、アプリの中のデータから探します。
         </p>
         <button
           type="button"
@@ -153,16 +164,62 @@ export function AdventurePage() {
   const [params, setParams] = useSearchParams()
   const tab = toTab(params.get('tab'))
   const { session } = useSession()
-  const { state, reload } = useAsyncData(loadVisits)
+  const { state, reload, refresh } = useAsyncData(loadVisits)
   const location = useLocationPermission()
   const [position, setPosition] = useState<MapPosition | null>(null)
   const [focus, setFocus] = useState<{ spotId: string; at: number } | undefined>()
   const showOnMap = useCallback((spotId: string) => setFocus({ spotId, at: Date.now() }), [])
+  const [focusPoint, setFocusPoint] = useState<{ latitude: number; longitude: number; at: number } | undefined>()
   const note = LOCATION_NOTES[location.permission]
+
+  // ---- 小スポット（近くのお店）と到着の知らせ ----
+  const demoMode = api.demo !== null
+  // 現在地があればそのまわり、なければデモモードのときだけ松山市の中心部のまわりを探す
+  const smallCenter = position ?? (demoMode ? DEMO_SMALL_SPOT_CENTER : null)
+  const smallSpots = useSmallSpots(smallCenter)
+  const [claimedToday, setClaimedToday] = useState<string[]>([])
+  const reloadSmallStatus = useCallback(() => {
+    api.getSmallSpotStatus().then(
+      (s) => setClaimedToday(s.claimedToday),
+      () => undefined,
+    )
+  }, [])
+  useEffect(() => reloadSmallStatus(), [reloadSmallStatus])
+  // 閉じた・チェックインした知らせは、この画面を開いている間は出し直さない
+  const [dismissed, setDismissed] = useState<ReadonlySet<string>>(new Set())
+  const [demoArrival, setDemoArrival] = useState<ArrivalTarget | null>(null)
+  // チェックインした知らせは、結果を読めるよう、閉じるまで出したままにする
+  const [pinnedArrival, setPinnedArrival] = useState<ArrivalTarget | null>(null)
+  const readySmallSpots = smallSpots.status === 'ready' ? smallSpots.spots : NO_SMALL_SPOTS
+  const skip = new Set([...dismissed, ...claimedToday.map((id) => `small:${id}`)])
+  const realArrival = position ? findArrival(position, readySmallSpots, skip) : null
+  const arrival = demoArrival ?? pinnedArrival ?? realArrival
+  const closeArrival = () => {
+    if (arrival) setDismissed((prev) => new Set(prev).add(arrivalKey(arrival)))
+    setDemoArrival(null)
+    setPinnedArrival(null)
+  }
 
   return (
     <div className="space-y-4">
-      <PageTitle lead="地図を見ながら愛媛の観光スポットを歩いてめぐろう。訪れると限定アイテムがもらえます。">冒険</PageTitle>
+      <PageTitle lead="地図を見ながら愛媛のスポットを歩いてめぐろう。大スポット・中スポット・近くのお店（小スポット）に着くとコインがもらえます。">
+        冒険
+      </PageTitle>
+
+      {arrival && (
+        <ArrivalBanner
+          key={arrivalKey(arrival) + (demoArrival ? ':demo' : '')}
+          target={arrival}
+          position={demoArrival ? null : position}
+          onClose={closeArrival}
+          onCheckedIn={() => {
+            if (!demoArrival) setPinnedArrival(arrival)
+            reloadSmallStatus()
+            // 大・中スポットの訪問を地図と図鑑に反映する（読み込み中の表示には戻さない）
+            if (arrival.tier !== 'small') void refresh()
+          }}
+        />
+      )}
 
       {state.status === 'error' ? (
         <ErrorMessage message={state.message} onRetry={reload} />
@@ -177,6 +234,10 @@ export function AdventurePage() {
                 focusSpotId={focus}
                 onPosition={setPosition}
                 onLocationError={location.onError}
+                smallSpots={readySmallSpots}
+                claimedSmallSpotIds={claimedToday}
+                onSmallSpotDemo={demoMode ? (spot) => setDemoArrival({ tier: 'small', spot }) : undefined}
+                focusPoint={focusPoint}
               />
             </Suspense>
           ) : (
@@ -206,6 +267,25 @@ export function AdventurePage() {
         {tab === 'ai' && <QuestTab />}
         {tab === 'quests' && <CommonQuests />}
         {(tab === 'spots' || tab === 'zukan') && state.status === 'loading' && <LoadingCards count={2} />}
+        {tab === 'spots' && (
+          <div className="mb-4">
+            <SmallSpotList
+              state={smallSpots}
+              usingDemoCenter={!position && demoMode}
+              locationReady={location.permission === 'granted'}
+              claimedToday={claimedToday}
+              onShowOnMap={(spot) => setFocusPoint({ latitude: spot.latitude, longitude: spot.longitude, at: Date.now() })}
+              onDemoArrive={
+                demoMode
+                  ? (spot) => {
+                      setDemoArrival({ tier: 'small', spot })
+                      window.scrollTo({ top: 0, behavior: 'smooth' })
+                    }
+                  : undefined
+              }
+            />
+          </div>
+        )}
         {tab === 'spots' && state.status === 'ready' && <SpotList visits={state.data} position={position} onShowOnMap={showOnMap} />}
         {tab === 'zukan' && state.status === 'ready' && <AdventureZukan visits={state.data} />}
       </Tabs>

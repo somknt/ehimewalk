@@ -16,6 +16,7 @@ export const SPOTS: readonly TouristSpot[] = [
     latitude: 33.8456,
     longitude: 132.7656,
     checkinRadiusM: 150,
+    tier: 'large',
     kind: 'landmark',
     tags: ['歴史', '城', '絶景'],
     description:
@@ -25,7 +26,7 @@ export const SPOTS: readonly TouristSpot[] = [
       culture: '天守は親藩の松平家が建てたもので、現存12天守の中で唯一、瓦に「葵の御紋」が付いています。',
     },
     rewardItemId: 'head_castle_kabuto',
-    nearbySpotIds: ['dogo_onsen_honkan'],
+    nearbySpotIds: ['dogo_onsen_honkan', 'bansuisou'],
     sources: [
       {
         label: '松山市公式ホームページ「松山城総合案内」',
@@ -46,6 +47,7 @@ export const SPOTS: readonly TouristSpot[] = [
     latitude: 33.852,
     longitude: 132.7864,
     checkinRadiusM: 100,
+    tier: 'large',
     kind: 'culture',
     tags: ['温泉', '歴史', '文化'],
     description:
@@ -56,7 +58,7 @@ export const SPOTS: readonly TouristSpot[] = [
       culture: '夏目漱石の小説『坊っちゃん』に登場する温泉としても知られています。',
     },
     rewardItemId: 'top_onsen_yukata',
-    nearbySpotIds: ['matsuyama_castle'],
+    nearbySpotIds: ['matsuyama_castle', 'shiki_museum', 'ishiteji'],
     sources: [
       { label: '道後温泉 公式サイト', url: 'https://dogo.jp/' },
       { label: '道後温泉 公式サイト「道後温泉本館」', url: 'https://dogo.jp/onsen/honkan' },
@@ -73,6 +75,7 @@ export const SPOTS: readonly TouristSpot[] = [
     latitude: 34.0656,
     longitude: 133.0054,
     checkinRadiusM: 150,
+    tier: 'large',
     kind: 'landmark',
     tags: ['歴史', '城', '海'],
     description:
@@ -99,6 +102,7 @@ export const SPOTS: readonly TouristSpot[] = [
     latitude: 33.65523,
     longitude: 132.58933,
     checkinRadiusM: 100,
+    tier: 'large',
     kind: 'landmark',
     tags: ['絶景', '海'],
     description:
@@ -124,6 +128,7 @@ export const SPOTS: readonly TouristSpot[] = [
     latitude: 33.21948,
     longitude: 132.56524,
     checkinRadiusM: 150,
+    tier: 'large',
     kind: 'landmark',
     tags: ['歴史', '城', '絶景'],
     description:
@@ -139,13 +144,227 @@ export const SPOTS: readonly TouristSpot[] = [
       { label: '愛媛県「えひめの文化財」', url: 'https://www.pref.ehime.jp/ehimenotakara/16.html' },
     ],
   },
+
+  // ---- 中スポット（大スポットほどの知名度はないが、それなりに大きく知られた場所。限定アイテムはなく、コインがもらえる） ----
+  // 座標は OpenStreetMap（Nominatim）で調べた建物・敷地の位置（docs/evidence.md）。現地での確認は未実施
+  {
+    spotId: 'bansuisou',
+    name: '萬翠荘',
+    prefectureCode: EHIME_PREFECTURE_CODE,
+    municipalityCode: '38201',
+    municipality: '松山市',
+    address: '愛媛県松山市一番町3丁目3-7',
+    latitude: 33.84247,
+    longitude: 132.7682,
+    checkinRadiusM: 80,
+    tier: 'medium',
+    kind: 'culture',
+    tags: ['歴史', '文化', '建築'],
+    description:
+      '大正11年（1922年）に、旧松山藩主の子孫・久松定謨（さだこと）伯爵が別邸として建てたフランス風の洋館です。松山城の城山の南のふもとにあり、平成23年に国の重要文化財に指定されました。',
+    guide: {
+      history: '設計は建築家の木子七郎で、当時活躍していた木彫家・洋画家・装飾ガラス作家なども建設に参加しました。',
+    },
+    rewardItemId: null,
+    nearbySpotIds: ['matsuyama_castle'],
+    sources: [
+      { label: '萬翠荘 公式サイト「萬翠荘について」', url: 'https://bansuisou.org/about/' },
+      { label: '萬翠荘 公式サイト「来館案内・アクセス」', url: 'https://bansuisou.org/information/' },
+      { label: '文化遺産オンライン「萬翠荘（旧久松家別邸）」', url: 'https://online.bunka.go.jp/heritages/detail/246220' },
+    ],
+  },
+  {
+    spotId: 'ishiteji',
+    name: '石手寺',
+    prefectureCode: EHIME_PREFECTURE_CODE,
+    municipalityCode: '38201',
+    municipality: '松山市',
+    address: '愛媛県松山市石手2丁目9-21',
+    latitude: 33.84677,
+    longitude: 132.79639,
+    checkinRadiusM: 100,
+    tier: 'medium',
+    kind: 'culture',
+    tags: ['歴史', '寺', '文化'],
+    description:
+      '四国八十八か所の第51番札所です。寺伝では神亀5年（728年）に伽藍が建てられたとされ、文保2年（1318年）に建てられたと伝わる二王門は国宝です。',
+    guide: {
+      culture: '二王門は全国の楼門の中でも屈指の作品とされ、門の左右には重要文化財の木造金剛力士立像が安置されています。',
+    },
+    rewardItemId: null,
+    nearbySpotIds: ['dogo_onsen_honkan'],
+    sources: [
+      {
+        label: '松山市公式ホームページ「石手寺二王門」',
+        url: 'https://www.city.matsuyama.ehime.jp/kanko/kankoguide/rekishibunka/bunkazai/kuni/isiteji_nioumon.html',
+      },
+      { label: '愛媛県「えひめの文化財（石手寺）」', url: 'https://www.pref.ehime.jp/ehimenotakara/01.html' },
+    ],
+  },
+  {
+    spotId: 'shiki_museum',
+    name: '松山市立子規記念博物館',
+    prefectureCode: EHIME_PREFECTURE_CODE,
+    municipalityCode: '38201',
+    municipality: '松山市',
+    address: '愛媛県松山市道後公園1-30',
+    latitude: 33.8497,
+    longitude: 132.78705,
+    checkinRadiusM: 80,
+    tier: 'medium',
+    kind: 'culture',
+    tags: ['文化', '歴史', '文学'],
+    description: '道後公園の中にある、正岡子規について学べる文学の博物館です。子規に関係する資料を7万点近く収蔵しています。',
+    guide: {},
+    rewardItemId: null,
+    nearbySpotIds: ['dogo_onsen_honkan'],
+    sources: [
+      { label: '松山市立子規記念博物館「施設概要」', url: 'https://shiki-museum.com/aboutus/overview.php' },
+      { label: '松山市立子規記念博物館「館長あいさつ」', url: 'https://shiki-museum.com/aboutus/greeting.php' },
+      {
+        label: '松山市公式ホームページ「子規記念博物館 キッズページ」',
+        url: 'https://www.city.matsuyama.ehime.jp/shisetsu/bunka/sikihaku/kidssikihaku/kids_shikihaku_HP.html',
+      },
+    ],
+  },
+  {
+    spotId: 'ozu_castle',
+    name: '大洲城',
+    prefectureCode: EHIME_PREFECTURE_CODE,
+    municipalityCode: '38207',
+    municipality: '大洲市',
+    address: '愛媛県大洲市大洲903',
+    latitude: 33.50955,
+    longitude: 132.54113,
+    checkinRadiusM: 120,
+    tier: 'medium',
+    kind: 'landmark',
+    tags: ['歴史', '城'],
+    description:
+      '肱川のほとりの小高い丘に築かれた平山城です。4層4階の天守は、明治期の古写真や江戸期の木組の模型（天守雛形）などをもとに、平成16年（2004年）に木造で復元されました。',
+    guide: {
+      history: '天守の復元は、大洲城を愛する地元の人たちの保護活動と、市民などからの寄付によって実現しました。',
+      culture: '江戸時代から残る櫓が4棟あり、台所櫓と高欄櫓は渡櫓で天守とつながっています。',
+    },
+    rewardItemId: null,
+    nearbySpotIds: [],
+    sources: [
+      { label: '大洲城公式ウェブサイト「大洲城について」', url: 'https://ozucastle.jp/ozu_castle/' },
+      { label: '大洲城公式ウェブサイト「お問い合わせ」（所在地）', url: 'https://ozucastle.jp/contact/' },
+      { label: '大洲市ホームページ「大洲城」', url: 'https://www.city.ozu.ehime.jp/site/kanko/1223.html' },
+    ],
+  },
+  {
+    spotId: 'uchikoza',
+    name: '内子座',
+    prefectureCode: EHIME_PREFECTURE_CODE,
+    municipalityCode: '38422',
+    municipality: '内子町',
+    address: '愛媛県喜多郡内子町内子2102',
+    latitude: 33.55144,
+    longitude: 132.65017,
+    checkinRadiusM: 80,
+    tier: 'medium',
+    kind: 'culture',
+    tags: ['歴史', '文化'],
+    description:
+      '木蝋や生糸の生産で栄えた大正5年（1916年）に建てられた芝居小屋で、国の重要文化財です。2024年9月から、耐震補強を含む改修工事のため約4年間休館しています（外観は周りの道から見られます）。',
+    guide: {},
+    rewardItemId: null,
+    nearbySpotIds: [],
+    sources: [
+      { label: '内子町ホームページ「内子座」', url: 'https://www.town.uchiko.ehime.jp/site/uchikoza/' },
+      { label: '文化遺産オンライン「内子座」', url: 'https://online.bunka.go.jp/heritages/detail/280463' },
+      { label: 'いよ観ネット「内子座」（休館の案内）', url: 'https://www.iyokannet.jp/spot/615' },
+    ],
+  },
+  {
+    spotId: 'itoyama_park',
+    name: '糸山公園（来島海峡展望館）',
+    prefectureCode: EHIME_PREFECTURE_CODE,
+    municipalityCode: '38202',
+    municipality: '今治市',
+    address: '愛媛県今治市（しまなみ海道 今治側の糸山）',
+    latitude: 34.11442,
+    longitude: 132.97632,
+    checkinRadiusM: 150,
+    tier: 'medium',
+    kind: 'landmark',
+    tags: ['絶景', '海', '自然'],
+    description:
+      'しまなみ海道の今治側の拠点にある公園です。世界初の三連つり橋・来島海峡大橋と、日本三大急潮の一つの来島海峡を一望できます。',
+    guide: {
+      culture: '来島海峡展望館では、三連つり橋の仕組みや、この海域で活躍した村上海賊を紹介するパネルを展示しています。',
+    },
+    rewardItemId: null,
+    nearbySpotIds: ['imabari_castle'],
+    sources: [
+      { label: '今治市 観光スポット「来島海峡展望館」', url: 'https://www.city.imabari.ehime.jp/kanko/spot/?a=95' },
+      { label: 'いよ観ネット「糸山公園（来島海峡展望館）」', url: 'https://www.iyokannet.jp/spot/178' },
+    ],
+  },
+  {
+    spotId: 'maintopia_besshi',
+    name: 'マイントピア別子（端出場エリア）',
+    prefectureCode: EHIME_PREFECTURE_CODE,
+    municipalityCode: '38205',
+    municipality: '新居浜市',
+    address: '愛媛県新居浜市立川町707-3',
+    latitude: 33.9005,
+    longitude: 133.30935,
+    checkinRadiusM: 150,
+    tier: 'medium',
+    kind: 'culture',
+    tags: ['歴史', '産業遺産', '自然'],
+    description:
+      '別子銅山の跡地を活用して平成3年（1991年）にオープンした観光施設で、道の駅でもあります。端出場（はでば）エリアでは、トロッコ列車に乗って観光坑道を見学できます。',
+    guide: {
+      history:
+        '山の中の東平（とうなる）エリアには、大正から昭和初期に別子銅山の採鉱本部が置かれた町の跡が残り、「東洋のマチュピチュ」と呼ばれています。',
+    },
+    rewardItemId: null,
+    nearbySpotIds: [],
+    sources: [
+      { label: 'マイントピア別子 公式サイト', url: 'https://besshi.com/' },
+      { label: 'マイントピア別子「端出場エリア」', url: 'https://besshi.com/hadeba/mine-train/' },
+      { label: '新居浜市ホームページ「マイントピア別子 端出場ゾーン」', url: 'https://www.city.niihama.lg.jp/map/maintopia-hadeba.html' },
+      { label: '国土交通省 四国地方整備局「東洋のマチュピチュ」', url: 'https://www.skr.mlit.go.jp/kikaku/88-kei/scenery/65_ehime.html' },
+    ],
+  },
+  {
+    spotId: 'tobeyaki_kaikan',
+    name: '砥部焼伝統産業会館',
+    prefectureCode: EHIME_PREFECTURE_CODE,
+    municipalityCode: '38402',
+    municipality: '砥部町',
+    address: '愛媛県伊予郡砥部町大南335',
+    latitude: 33.73909,
+    longitude: 132.79193,
+    checkinRadiusM: 80,
+    tier: 'medium',
+    kind: 'culture',
+    tags: ['文化', '特産品'],
+    description: '砥部焼の歴史的な資料や貴重な焼き物、現代の作品を展示している、砥部焼の宝庫です。',
+    guide: {
+      specialties: '館内では、約80軒の窯元の作品を展示・販売しています。',
+    },
+    rewardItemId: null,
+    nearbySpotIds: [],
+    sources: [
+      {
+        label: '砥部町公式ホームページ「砥部焼伝統産業会館」',
+        url: 'https://www.town.tobe.ehime.jp/soshikikarasagasu/shoukoukannkouka/kankou/9/552.html',
+      },
+      { label: '愛媛県「砥部焼伝統産業会館」', url: 'https://www.pref.ehime.jp/site/chuyo/4724.html' },
+    ],
+  },
 ]
 
 /**
  * スポットデータの版。AI クエストのキャッシュのキーに含め、スポットを追加・修正したら上げる
  * （古いデータで作った提案を使い回さないため）
  */
-export const SPOT_DATA_VERSION = '2026-11-12.1'
+export const SPOT_DATA_VERSION = '2026-11-25.1'
 
 /** AI 散策クエストで選べるジャンル。tags は、そのジャンルに合うスポットのタグ（空はすべてのスポット） */
 export const QUEST_GENRES = [

@@ -24,6 +24,7 @@ export type SoundName =
   | 'error'
   | 'start'
   | 'guide'
+  | 'arrive'
 
 type Wave = OscillatorType | 'pulse25' | 'pulse12'
 
@@ -240,6 +241,13 @@ const RECIPES: Record<SoundName, Recipe> = {
     arpeggio(e, ['G4', 'C5', 'E5', 'G5', 'E5', 'G5'], t, 0.09, 0.12, { vol: 0.12 })
     tone(e, noteFreq('C6'), t + 0.54, 0.5, { vol: 0.13, sustain: 0.5 })
     tone(e, noteFreq('C3'), t + 0.54, 0.5, { vol: 0.14, wave: 'triangle' })
+  },
+  // スポットに着いた（ピンポン♪）
+  arrive: (e, t) => {
+    tone(e, noteFreq('G5'), t, 0.14, { vol: 0.12, wave: 'triangle', sustain: 0.4 })
+    tone(e, noteFreq('C6'), t + 0.12, 0.14, { vol: 0.12, wave: 'triangle', sustain: 0.4 })
+    tone(e, noteFreq('E6'), t + 0.24, 0.35, { vol: 0.12, wave: 'triangle', sustain: 0.3 })
+    sparkle(e, t + 0.3, 5, 0.3, 0.05)
   },
   // 操作ガイドが次へ進んだ
   guide: (e, t) => {
