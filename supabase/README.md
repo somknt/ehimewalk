@@ -1,6 +1,6 @@
 # Supabase（オンライン化）
 
-えひめウォーククエストを Supabase でオンライン化するための SQL です。いまはフェーズ1・2（調査・設計と SQL の作成）まで終わっています。画面はまだモック API（localStorage）で動いていて、Supabase にはつながっていません。
+EhimeWalk を Supabase でオンライン化するための SQL です。いまはフェーズ1・2（調査・設計と SQL の作成）まで終わっています。画面はまだモック API（localStorage）で動いていて、Supabase にはつながっていません。
 
 | ファイル | 内容 |
 |---|---|

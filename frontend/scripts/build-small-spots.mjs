@@ -81,7 +81,7 @@ const rows = spots.map(([id, name, category, lat, lng]) => `(${q('node/' + id)},
 const chunks = []
 for (let i = 0; i < rows.length; i += 400) chunks.push(rows.slice(i, i + 400))
 const sql = `-- =============================================================================
--- えひめウォーククエスト：007 小スポット（愛媛県内のお店）のデータ。006 のあとに実行する。何回実行してもよい
+-- EhimeWalk：007 小スポット（愛媛県内のお店）のデータ。006 のあとに実行する。何回実行してもよい
 -- frontend/scripts/build-small-spots.mjs が作ったファイル（手で直さない）。${spots.length} 件
 -- データ：© OpenStreetMap contributors（ODbL） https://www.openstreetmap.org/copyright
 -- OpenStreetMap のデータの日時：${data.osmBase ?? '不明'}

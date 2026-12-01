@@ -45,7 +45,7 @@ export function AppLayout() {
             to="/"
             className="min-w-0 truncate font-pixel text-base text-white [text-shadow:2px_2px_0_var(--color-ink)] min-[400px]:text-lg lg:text-2xl"
           >
-            えひめウォーククエスト
+            EhimeWalk
           </Link>
           <div className="flex shrink-0 items-center gap-2 lg:gap-4">
             <p className="hidden font-pixel text-white [text-shadow:1px_1px_0_var(--color-ink)] lg:block">

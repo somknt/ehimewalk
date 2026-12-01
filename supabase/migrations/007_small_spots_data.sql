@@ -1,5 +1,5 @@
 -- =============================================================================
--- えひめウォーククエスト：007 小スポット（愛媛県内のお店）のデータ。006 のあとに実行する。何回実行してもよい
+-- EhimeWalk：007 小スポット（愛媛県内のお店）のデータ。006 のあとに実行する。何回実行してもよい
 -- frontend/scripts/build-small-spots.mjs が作ったファイル（手で直さない）。1931 件
 -- データ：© OpenStreetMap contributors（ODbL） https://www.openstreetmap.org/copyright
 -- OpenStreetMap のデータの日時：2026-11-30T17:01:48Z

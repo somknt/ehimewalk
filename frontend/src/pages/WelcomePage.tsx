@@ -95,7 +95,7 @@ export function WelcomePage() {
     <div className="min-h-dvh bg-cream">
       <header className="relative border-b-[3px] border-ink bg-mikan-500 px-12 py-4 text-center">
         <SoundToggleButton className="absolute top-3 right-3" />
-        <h1 className="font-pixel text-xl text-white [text-shadow:2px_2px_0_var(--color-ink)] min-[420px]:text-2xl">えひめウォーククエスト</h1>
+        <h1 className="font-pixel text-xl text-white [text-shadow:2px_2px_0_var(--color-ink)] min-[420px]:text-2xl">EhimeWalk</h1>
         <p className="mt-1 font-pixel text-sm text-white [text-shadow:1px_1px_0_var(--color-ink)] min-[420px]:text-base">
           歩く楽しさが、健康と愛媛の未来をつくる。
         </p>

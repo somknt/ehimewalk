@@ -63,7 +63,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
   if (state.status === 'loading') {
     return (
       <div role="status" className="flex min-h-dvh flex-col items-center justify-center gap-3 bg-mikan-500">
-        <p className="font-pixel text-2xl text-white [text-shadow:2px_2px_0_var(--color-ink)]">えひめウォーククエスト</p>
+        <p className="font-pixel text-2xl text-white [text-shadow:2px_2px_0_var(--color-ink)]">EhimeWalk</p>
         <p className="font-pixel text-white">よみこみ中…</p>
       </div>
     )

@@ -1,4 +1,4 @@
-# 設計書：えひめウォーククエスト
+# 設計書：EhimeWalk
 
 要件は [requirements.md](./requirements.md)、実装順序は [tasks.md](./tasks.md) を参照。
 

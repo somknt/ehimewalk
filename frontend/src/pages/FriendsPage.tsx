@@ -51,7 +51,7 @@ function MyCodeCard({ code }: { code: string }) {
   }
   const share = async () => {
     try {
-      await navigator.share({ title: 'えひめウォーククエスト', text: `えひめウォーククエストでフレンドになろう！フレンドID：${code}` })
+      await navigator.share({ title: 'EhimeWalk', text: `EhimeWalk でフレンドになろう！フレンドID：${code}` })
     } catch {
       // 共有を取りやめた場合など
     }

@@ -1,6 +1,6 @@
 {
-  "name": "えひめウォーククエスト",
-  "short_name": "ウォーククエスト",
+  "name": "EhimeWalk",
+  "short_name": "EhimeWalk",
   "description": "歩く楽しさが、健康と愛媛の未来をつくる。AI ウォーキング × 観光クエストアプリ",
   "lang": "ja",
   "start_url": "./",
