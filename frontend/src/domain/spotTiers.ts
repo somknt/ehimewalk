@@ -40,6 +40,12 @@ export function tierRewardText(tier: SpotTier): string {
   return `はじめて ${t.firstCoins}コイン${t.hasItem ? '＋限定アイテム' : ''}・2回目から1日1回 ${t.repeatCoins}コイン`
 }
 
+/** 中スポットに出す軽い説明（説明文の最初の 1 文） */
+export function shortDescription(spot: { description: string }): string {
+  const end = spot.description.indexOf('。')
+  return end === -1 ? spot.description : spot.description.slice(0, end + 1)
+}
+
 /** 一覧などに出す報酬の短い説明（大：限定アイテム名、中：コイン） */
 export function spotRewardLabel(tier: SpotTier, itemName: string | undefined): string {
   if (tier === 'large') return `限定アイテム：${itemName ?? '―'}＋${SPOT_TIERS.large.firstCoins}コイン`

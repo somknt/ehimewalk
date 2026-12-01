@@ -4,7 +4,7 @@ import { api, ApiError, type CheckInResult, type SmallSpotCheckInResult } from '
 import { PixelArt } from '../../components/PixelArt'
 import { getItem } from '../../data/items'
 import type { PositionReading } from '../../domain/checkin'
-import { SMALL_SPOT_DAILY_LIMIT, SPOT_TIERS, TIER_STYLES, tierRewardText } from '../../domain/spotTiers'
+import { SPOT_TIERS, TIER_STYLES, tierRewardText } from '../../domain/spotTiers'
 import { SHOP_OBJECT, SPOT_OBJECT_SIZE, spotObject } from '../map/spotObjects'
 import { playSound } from '../sound/sound'
 import type { ArrivalTarget } from './arrival'
@@ -101,7 +101,6 @@ export function ArrivalBanner({
           </p>
           <p className="truncate font-bold [text-shadow:1px_1px_0_var(--color-ink)]">
             {target.spot.name}
-            {target.tier === 'small' && <span className="ml-2 text-sm">（{target.spot.category}）</span>}
           </p>
         </div>
         <button type="button" onClick={onClose} aria-label="閉じる" className="size-10 shrink-0 rounded-full text-2xl font-bold [text-shadow:1px_1px_0_var(--color-ink)]">
@@ -110,11 +109,6 @@ export function ArrivalBanner({
       </div>
       <div className="space-y-2 p-4">
         <p className="text-sm">{tierRewardText(target.tier)}</p>
-        {target.tier === 'small' && (
-          <p className="text-xs text-ink-soft">
-            小スポットは OpenStreetMap に登録されている近くのお店です（同じお店は1日1回、1日{SMALL_SPOT_DAILY_LIMIT}か所まで）。お店の中に入らなくてもチェックインできます。
-          </p>
-        )}
         {demo && <p className="text-xs font-bold text-seto-700">デモモード：お店にいるものとしてチェックインします（現地確認なしの記録になります）</p>}
         {outcome ? (
           <p

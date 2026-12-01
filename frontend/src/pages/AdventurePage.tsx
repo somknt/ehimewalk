@@ -20,7 +20,7 @@ import { ArrivalBanner } from '../features/smallSpots/ArrivalBanner'
 import { SmallSpotList } from '../features/smallSpots/SmallSpotList'
 import { useSmallSpots } from '../features/smallSpots/useSmallSpots'
 import { AdventureZukan } from '../features/zukan/AdventureZukan'
-import { SPOT_TIERS, spotRewardLabel, TIER_STYLES } from '../domain/spotTiers'
+import { shortDescription, SPOT_TIERS, spotRewardLabel, TIER_STYLES } from '../domain/spotTiers'
 import { useAsyncData } from '../hooks/useAsyncData'
 import { useSession } from '../session/sessionContext'
 
@@ -85,7 +85,8 @@ function SpotList({
                 <p className="mt-1 text-sm font-bold text-mikan-800">{spotRewardLabel(spot.tier, getItem(spot.rewardItemId)?.name)}</p>
               </div>
             </div>
-            <p className="mt-2 flex-1 text-sm">{spot.description}</p>
+            {/* 大スポットはくわしい説明、中スポットは軽い説明（最初の 1 文） */}
+            <p className="mt-2 flex-1 text-sm">{spot.tier === 'large' ? spot.description : shortDescription(spot)}</p>
             <div className="mt-3 grid grid-cols-2 gap-2">
               <button type="button" onClick={() => onShowOnMap(spot.spotId)} className="rpg-button bg-white px-2 text-base">
                 地図で見る

@@ -6,8 +6,8 @@ import { SHOP_OBJECT, SPOT_OBJECT_SIZE } from '../map/spotObjects'
 import type { SmallSpotsState } from './useSmallSpots'
 
 const formatM = (m: number) => (m >= 1000 ? `${(m / 1000).toFixed(1)}km` : `${m}m`)
-/** 一覧に出す数 */
-const LIST_SIZE = 8
+/** 一覧に出す数（小スポットは地図で分かれば十分なので、近い数件だけ） */
+const LIST_SIZE = 5
 
 /** 近くのお店（小スポット）の一覧 */
 export function SmallSpotList({
@@ -39,10 +39,7 @@ export function SmallSpotList({
       >
         近くの小スポット
       </CardTitle>
-      <p className="text-sm">
-        近くのコンビニやお店が<span className="font-bold">小スポット</span>になります。着くと「小スポットに到着！」と出て、
-        {SPOT_TIERS.small.firstCoins}コインもらえます（同じお店は1日1回）。
-      </p>
+      <p className="text-sm">近くのお店に着くと {SPOT_TIERS.small.firstCoins}コイン（同じお店は1日1回）。</p>
       {usingDemoCenter && (
         <p className="mt-2 rounded-lg bg-white px-3 py-2 text-xs font-bold text-seto-700">
           デモモード：現在地の代わりに、松山市の中心部のまわりのお店を表示しています。
@@ -75,7 +72,7 @@ export function SmallSpotList({
                 <span className="min-w-0 flex-1">
                   <span className="block font-bold leading-snug break-words">{spot.name}</span>
                   <span className="block text-xs text-ink-soft">
-                    {spot.category}・約{formatM(spot.distanceM)}（直線）
+                    約{formatM(spot.distanceM)}
                     {done && <span className="ml-1 font-bold text-leaf-700">今日チェックイン済み</span>}
                   </span>
                 </span>
@@ -99,9 +96,7 @@ export function SmallSpotList({
           })}
         </ul>
       )}
-      <p className="mt-2 text-xs text-ink-soft">
-        お店の情報：© OpenStreetMap contributors（2026年11月時点。愛媛県内の名前のあるお店）。近くのお店はアプリの中で探すので、現在地は外に送りません。お店に迷惑をかけないようにしましょう。
-      </p>
+      <p className="mt-2 text-xs text-ink-soft">お店の情報：© OpenStreetMap contributors（2026年11月時点）。現在地は外に送りません。</p>
     </Card>
   )
 }
