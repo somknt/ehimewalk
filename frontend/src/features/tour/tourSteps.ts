@@ -114,22 +114,31 @@ export const TOUR_STEPS: readonly TourStep[] = [
   },
   {
     id: 'map',
-    path: '/adventure?tab=spots',
+    path: '/adventure',
     target: 'adventure-map',
-    title: '冒険マップ',
+    title: '冒険マップ（画面いっぱい）',
     body: '「大」は愛媛を代表する大スポット（限定アイテム＋100コイン）、「中」はそれなりに知られた中スポット（50コイン）です。拡大すると、近くのお店（小スポット・5コイン）も出ます。現在地を許可すると、自分のキャラクターが地図の上を歩きます。',
   },
   {
+    id: 'open-list',
+    path: '/adventure',
+    target: 'adventure-sheet-toggle',
+    tap: '「スポット一覧」をタップ',
+    title: 'スポット一覧',
+    body: '画面の下から、スポットの一覧を引き出せます。もう一度タップすると地図にもどります。',
+  },
+  {
     id: 'small-spots',
-    path: '/adventure?tab=spots',
+    path: '/adventure?sheet=spots',
     target: 'small-demo-arrive',
     tap: '「デモ：着いた」をタップ',
     title: '近くのお店が小スポットに',
-    body: '近くのコンビニやお店（OpenStreetMap の情報）が小スポットになります。デモでは、お店に着いたことにして試せます。',
+    body: '近くのコンビニやお店が小スポットになります。デモでは、お店に着いたことにして試せます。',
   },
   {
     id: 'arrival',
-    path: '/adventure?tab=spots',
+    path: '/adventure',
+    match: ({ pathname }) => pathname === '/adventure',
     target: 'arrival-checkin',
     tap: 'タップしてコインを受け取る',
     advance: 'next',
@@ -138,11 +147,11 @@ export const TOUR_STEPS: readonly TourStep[] = [
   },
   {
     id: 'spot',
-    path: '/adventure?tab=spots',
+    path: '/adventure?sheet=spots',
     target: 'spot-detail',
     tap: '「くわしく・チェックイン」をタップ',
     title: 'スポットを選ぶ',
-    body: '地図の下の一覧から、スポットのくわしい説明とチェックインの画面を開きます。',
+    body: 'スポット一覧から、スポットのくわしい説明とチェックインの画面を開きます。',
   },
   {
     id: 'checkin',
@@ -155,8 +164,32 @@ export const TOUR_STEPS: readonly TourStep[] = [
     body: '本来は現地（スポットから約100〜150m以内）でチェックインします。デモでは「現地にいるもの」としてチェックインでき、そのスポットだけの限定アイテムがもらえます。結果を見たら「次へ」。',
   },
   {
+    id: 'nav-quests',
+    path: `/adventure/spots/${firstSpot.spotId}`,
+    match: ({ pathname }) => pathname.startsWith('/adventure/spots/'),
+    target: 'nav-/quests',
+    tap: '「クエスト」をタップ',
+    title: 'クエストへ',
+    body: '下のメニューの「クエスト」には、みんなで挑戦するクエストと、AIが作る散策クエストがあります。',
+  },
+  {
+    id: 'quests',
+    path: '/quests',
+    target: 'quests-tab',
+    title: 'みんなのクエスト',
+    body: '利用者全員が同じクエストに挑戦します。「みんなで愛媛50万歩」のように、全員の歩数を合わせる目標もあります。達成したら報酬を受け取れます。',
+  },
+  {
+    id: 'ai-tab',
+    path: '/quests',
+    target: 'quests-tab-ai',
+    tap: '「AIクエスト」をタップ',
+    title: 'AIクエスト',
+    body: 'AIが、あなたの条件に合わせて散策コースを作ります。',
+  },
+  {
     id: 'ai',
-    path: '/adventure?tab=ai',
+    path: '/quests?tab=ai',
     target: 'ai-submit',
     tap: '条件を選んで、ここをタップ',
     advance: 'next',
@@ -164,29 +197,9 @@ export const TOUR_STEPS: readonly TourStep[] = [
     body: '出発地点・時間・ジャンルを選ぶと、Amazon Bedrock の AI が、登録スポットの中から巡る順番と紹介文を作ります（数秒〜20秒・1日5回まで）。提案を見たら「次へ」。',
   },
   {
-    id: 'quests',
-    path: '/adventure',
-    match: ({ pathname }) => pathname === '/adventure',
-    target: 'adventure-tab-quests',
-    tap: '「クエスト」をタップ',
-    advance: 'next',
-    title: 'みんなのクエスト',
-    body: '利用者全員が同じクエストに挑戦します。「みんなで愛媛50万歩」のように、全員の歩数を合わせる目標もあります。達成したら報酬を受け取れます。',
-  },
-  {
-    id: 'zukan',
-    path: '/adventure',
-    match: ({ pathname }) => pathname === '/adventure',
-    target: 'adventure-tab-zukan',
-    tap: '「図鑑」をタップ',
-    advance: 'next',
-    title: '愛媛冒険図鑑',
-    body: '訪れたスポットが、市町ごとに図鑑に載ります。まだのスポットはシルエットとヒントだけが見えます。',
-  },
-  {
     id: 'nav-friends',
-    path: '/adventure',
-    match: ({ pathname }) => pathname === '/adventure',
+    path: '/quests',
+    match: ({ pathname }) => pathname === '/quests',
     target: 'nav-/friends',
     tap: '「フレンド」をタップ',
     title: 'フレンド',
@@ -223,14 +236,37 @@ export const TOUR_STEPS: readonly TourStep[] = [
     target: 'nav-/mypage',
     tap: '「マイページ」をタップ',
     title: 'マイページ',
-    body: '名前・見た目・1日の目標・称号などを変えられます。',
+    body: '名前・見た目・1日の目標・称号などを変えられます。図鑑と設定も、ここから開きます。',
+  },
+  {
+    id: 'mypage-zukan',
+    path: '/mypage',
+    target: 'mypage-menu-zukan',
+    tap: '「図鑑」をタップ',
+    title: '図鑑を開く',
+    body: 'マイページのメニューから、図鑑を開けます。',
+  },
+  {
+    id: 'zukan',
+    path: '/mypage/zukan',
+    target: 'zukan-summary',
+    title: '愛媛冒険図鑑',
+    body: '訪れた大スポット・中スポットが、市町ごとに図鑑に載ります。まだのスポットはシルエットとヒントだけが見えます。',
+  },
+  {
+    id: 'settings',
+    path: '/mypage',
+    target: 'mypage-settings',
+    tap: '歯車をタップ',
+    title: '設定',
+    body: '右上の歯車から、音・ランキングへの参加・データの削除などの設定を開きます。',
   },
   {
     id: 'mypage',
-    path: '/mypage',
+    path: '/mypage/settings',
     target: 'tour-replay',
     title: 'ガイドはいつでも見られます',
-    body: 'このガイドは、マイページの「操作ガイドを最初から見る」から、もう一度見られます。「発表用デモ」では、途中まで遊んだ状態のデータでも試せます。',
+    body: 'このガイドは、設定の「操作ガイドを最初から見る」から、もう一度見られます。「発表用デモ」では、途中まで遊んだ状態のデータでも試せます。',
   },
   {
     id: 'finish',
@@ -247,8 +283,7 @@ export function isOnStepPage(step: TourStep, location: { pathname: string; searc
   if (url.pathname !== location.pathname) return false
   const current = new URLSearchParams(location.search)
   for (const [key, value] of url.searchParams) {
-    // タブを指定していない URL は、最初のタブ（spots）を開いている
-    const actual = current.get(key) ?? (key === 'tab' ? 'spots' : null)
+    const actual = current.get(key)
     if (actual !== value) return false
   }
   return true

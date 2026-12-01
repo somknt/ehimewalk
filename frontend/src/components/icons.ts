@@ -10,6 +10,12 @@ export const NAV_ICONS = {
   friends: icon(['.XX..XX.', '.XX..XX.', '.XX..XX.', '........', 'XXXX.XXX', 'XXXX.XXX', 'XXXX.XXX', 'XXXX.XXX']),
   ranking: icon(['XXXXXXXX', 'X.XXXX.X', '.XXXXXX.', '..XXXX..', '...XX...', '...XX...', '..XXXX..', '.XXXXXX.']),
   mypage: icon(['..XXXX..', '..XXXX..', '..XXXX..', '...XX...', '.XXXXXX.', 'XXXXXXXX', 'XXXXXXXX', 'XXXXXXXX']),
+  // クエスト：巻物（依頼書）に「！」
+  quest: icon(['XXXXXXX.', 'X..X..XX', 'X..X..X.', 'X..X..X.', 'X.....X.', 'X..X..X.', 'XX.....X', '.XXXXXXX']),
+  // 図鑑：開いた本
+  zukan: icon(['.XX..XX.', 'X..XX..X', 'X.X..X.X', 'X..XX..X', 'X.X..X.X', 'X..XX..X', 'XXXXXXXX', '...XX...']),
+  // 設定：歯車
+  settings: icon(['..X..X..', '.XXXXXX.', 'XXX..XXX', '.X....X.', '.X....X.', 'XXX..XXX', '.XXXXXX.', '..X..X..']),
 } as const
 
 export type NavIconName = keyof typeof NAV_ICONS

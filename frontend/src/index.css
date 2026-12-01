@@ -121,6 +121,11 @@
   }
 }
 
+/* 冒険の画面いっぱいの地図：下の「スポット一覧」のバーに、地図の出典が隠れないよう上げる */
+.map-fullscreen .leaflet-bottom {
+  margin-bottom: var(--sheet-bar, 3.5rem);
+}
+
 /* スポットに到着したときの知らせ */
 @keyframes arrive {
   0% {

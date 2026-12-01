@@ -10,6 +10,7 @@ export interface NavItem {
 export const NAV_ITEMS: readonly NavItem[] = [
   { to: '/', label: 'ホーム', icon: 'home' },
   { to: '/adventure', label: '冒険', icon: 'adventure' },
+  { to: '/quests', label: 'クエスト', icon: 'quest' },
   { to: '/gacha', label: 'ガチャ', icon: 'gacha' },
   { to: '/friends', label: 'フレンド', icon: 'friends' },
   { to: '/ranking', label: 'ランキング', icon: 'ranking' },

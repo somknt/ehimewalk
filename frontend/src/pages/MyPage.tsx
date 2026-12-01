@@ -1,8 +1,11 @@
 import { useCallback, useState, type FormEvent } from 'react'
+import { Link } from 'react-router'
 import { api, type ActivitySummary } from '../api'
 import { TextField, Toggle } from '../components/forms'
+import { NAV_ICONS, type NavIconName } from '../components/icons'
+import { PixelArt } from '../components/PixelArt'
 import { Badge, Card, CardTitle, ErrorMessage, LoadingCards, PageTitle } from '../components/ui'
-import { getSpot } from '../data/spots'
+import { getSpot, SPOTS } from '../data/spots'
 import { addDays, formatMonthDay, toJstDateKey, weekdayLabel } from '../domain/date'
 import { MAX_DAILY_GOAL, MIN_DAILY_GOAL } from '../domain/steps'
 import { titleName } from '../domain/titles'
@@ -371,16 +374,42 @@ export function MyPage() {
     return { records, visits, activity }
   }, [setSession])
   const { state, reload } = useAsyncData(loader)
+  const visitedCount = state.status === 'ready' ? SPOTS.filter((s) => state.data.visits.some((v) => v.spotId === s.spotId)).length : null
 
   return (
     <div className="space-y-4">
-      <PageTitle>マイページ</PageTitle>
+      <div className="flex items-start justify-between gap-3">
+        <PageTitle>マイページ</PageTitle>
+        <Link
+          to="/mypage/settings"
+          aria-label="設定"
+          title="設定"
+          data-tour="mypage-settings"
+          className="rpg-button size-12 shrink-0 bg-white p-0 text-ink"
+        >
+          <PixelArt width={8} height={8} layers={[NAV_ICONS.settings]} style={{ width: 26, height: 26 }} />
+        </Link>
+      </div>
+
+      {/* メニュー */}
+      <nav aria-label="マイページのメニュー">
+        <ul className="grid grid-cols-2 gap-3 md:grid-cols-3">
+          <MenuItem
+            to="/mypage/zukan"
+            icon="zukan"
+            label="図鑑"
+            detail={visitedCount === null ? '訪れたスポット' : `${visitedCount} / ${SPOTS.length} か所`}
+            tour="mypage-menu-zukan"
+            tone="bg-mikan-50"
+          />
+          <MenuItem to="/mypage/settings" icon="settings" label="設定" detail="音・ランキング・データ" tone="bg-seto-50" />
+        </ul>
+      </nav>
+
       <div className="grid gap-4 md:grid-cols-2 md:items-start">
         <div className="space-y-4">
           <ProfileCard />
           <GoalCard />
-          <SettingsCard />
-          <SoundSettingsCard />
           <TitlesCard />
         </div>
         <div className="space-y-4">
@@ -393,6 +422,62 @@ export function MyPage() {
               <VisitHistoryCard visits={state.data.visits} />
             </>
           )}
+        </div>
+      </div>
+    </div>
+  )
+}
+
+/** マイページのメニューの 1 つ（アイコン・名前・説明） */
+function MenuItem({
+  to,
+  icon,
+  label,
+  detail,
+  tour,
+  tone,
+}: {
+  to: string
+  icon: NavIconName
+  label: string
+  detail: string
+  tour?: string
+  tone: string
+}) {
+  return (
+    <li>
+      <Link to={to} data-tour={tour} className={`rpg-card flex items-center gap-3 p-3 hover:-translate-y-0.5 ${tone}`}>
+        <span className="flex size-12 shrink-0 items-center justify-center rounded-xl border-2 border-ink bg-white text-mikan-700">
+          <PixelArt width={8} height={8} layers={[NAV_ICONS[icon]]} style={{ width: 30, height: 30 }} />
+        </span>
+        <span className="min-w-0">
+          <span className="block font-pixel text-lg">{label}</span>
+          <span className="block text-xs text-ink-soft">{detail}</span>
+        </span>
+      </Link>
+    </li>
+  )
+}
+
+/** 設定（マイページの歯車から開く） */
+export function MySettingsPage() {
+  return (
+    <div className="space-y-4">
+      <Link to="/mypage" className="inline-block font-bold text-seto-700 underline">
+        ← マイページへもどる
+      </Link>
+      <div className="flex items-center gap-3">
+        <span className="flex size-12 shrink-0 items-center justify-center rounded-xl border-2 border-ink bg-white">
+          <PixelArt width={8} height={8} layers={[NAV_ICONS.settings]} style={{ width: 30, height: 30 }} />
+        </span>
+        <PageTitle>設定</PageTitle>
+      </div>
+      <div className="grid gap-4 md:grid-cols-2 md:items-start">
+        <div className="space-y-4">
+          <SoundSettingsCard />
+          <SettingsCard />
+        </div>
+        <div className="space-y-4">
           <TourReplayCard />
           <ShowcaseCard />
           <DangerZone />

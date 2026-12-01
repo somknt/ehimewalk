@@ -108,7 +108,13 @@ export function SpotMap({
   claimedSmallSpotIds = [],
   onSmallSpotDemo,
   focusPoint,
+  fullScreen = false,
+  hideLegend = false,
 }: {
+  /** 画面いっぱいに出す（冒険の画面）。下の「スポット一覧」のぶん、ボタンと出典を上げる */
+  fullScreen?: boolean
+  /** 凡例を隠す（到着の知らせを上に出している間など） */
+  hideLegend?: boolean
   /** この場所に地図を寄せる（値が変わるたびに動く） */
   focusPoint?: { latitude: number; longitude: number; at: number }
   visits: readonly Visit[]
@@ -155,6 +161,9 @@ export function SpotMap({
     centeredOnMe.current = false
     m.on('popupopen', () => setPopupOpen(true))
     m.on('popupclose', () => setPopupOpen(false))
+    // 画面の大きさが変わったら（スマホのアドレスバーの出入りなど）、地図の大きさを合わせ直す
+    const resize = new ResizeObserver(() => m.invalidateSize())
+    resize.observe(container.current)
     L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
       maxZoom: 19,
       attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
@@ -208,6 +217,7 @@ export function SpotMap({
     }
 
     return () => {
+      resize.disconnect()
       m.remove()
       map.current = null
       walker.current = null
@@ -339,18 +349,24 @@ export function SpotMap({
   }
 
   return (
-    <div className="relative">
+    <div className={fullScreen ? 'relative h-full' : 'relative'}>
       <div
         ref={container}
         role="region"
         aria-label="愛媛県の観光スポットの地図"
-        className="relative z-0 h-[52vh] min-h-72 overflow-hidden rounded-2xl border-[3px] border-ink lg:h-[60vh]"
+        className={
+          fullScreen
+            ? 'map-fullscreen relative z-0 h-full overflow-hidden lg:rounded-2xl lg:border-[3px] lg:border-ink'
+            : 'relative z-0 h-[52vh] min-h-72 overflow-hidden rounded-2xl border-[3px] border-ink lg:h-[60vh]'
+        }
       />
       {/* 凡例：大・中・小の見分け方（スポットの情報を開いている間は隠す） */}
       <div
         aria-label="地図の見方"
-        hidden={popupOpen}
-        className="pointer-events-none absolute bottom-7 left-2 z-[500] rounded-xl border-2 border-ink bg-white/95 px-2 py-1 text-[0.68rem] leading-tight font-bold shadow-[0_2px_0_0_var(--color-ink)]"
+        hidden={popupOpen || hideLegend}
+        className={`pointer-events-none absolute z-[500] rounded-xl border-2 border-ink bg-white/95 px-2 py-1 text-[0.68rem] leading-tight font-bold shadow-[0_2px_0_0_var(--color-ink)] ${
+          fullScreen ? 'top-2 right-2' : 'bottom-7 left-2'
+        }`}
       >
         {LEGEND.map((row) => (
           <p key={row.tier} className="flex items-center gap-1.5 py-0.5">
@@ -368,7 +384,9 @@ export function SpotMap({
           </p>
         ))}
       </div>
-      <div className="pointer-events-none absolute right-2 bottom-8 z-[500] flex flex-col gap-2">
+      <div
+        className={`pointer-events-none absolute right-2 z-[500] flex flex-col gap-2 ${fullScreen ? 'bottom-[calc(var(--sheet-bar,3.5rem)+1.75rem)]' : 'bottom-8'}`}
+      >
         {hasPosition && (
           <button
             type="button"

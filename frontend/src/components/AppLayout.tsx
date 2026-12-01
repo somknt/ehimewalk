@@ -28,6 +28,9 @@ export function AppLayout() {
   useScrollToTopOnNavigate()
   const { session } = useSession()
   const tour = useTour()
+  const { pathname } = useLocation()
+  // 冒険の画面は、地図を画面いっぱいに出す（ページはスクロールしない）
+  const fullScreen = pathname === '/adventure'
   // 操作ガイドを出している間は、ページの最後までガイドに隠れずに見えるよう下を空ける
   const guiding = tour.active && api.demo !== null
 
@@ -35,8 +38,8 @@ export function AppLayout() {
   if (!session.profile.onboarded) return <Navigate to="/welcome" replace />
 
   return (
-    <div className="min-h-dvh">
-      <header className="sticky top-0 z-30 border-b-[3px] border-ink bg-mikan-500">
+    <div className={fullScreen ? 'flex h-dvh flex-col overflow-hidden' : 'min-h-dvh'}>
+      <header className="sticky top-0 z-30 shrink-0 border-b-[3px] border-ink bg-mikan-500">
         <div className="mx-auto flex max-w-md items-center justify-between gap-2 px-4 py-2 md:max-w-3xl lg:max-w-6xl lg:px-6 lg:py-3">
           <Link
             to="/"
@@ -64,12 +67,22 @@ export function AppLayout() {
         )}
       </header>
 
-      <div className="mx-auto max-w-md md:max-w-3xl lg:flex lg:max-w-6xl lg:gap-6 lg:px-6 lg:pt-6">
-        <SideNav />
-        <main className={`min-w-0 px-4 pt-4 lg:flex-1 lg:px-0 lg:pt-0 ${guiding ? 'pb-[22rem] lg:pb-80' : 'pb-28 lg:pb-10'}`}>
-          <Outlet />
-        </main>
-      </div>
+      {fullScreen ? (
+        // 地図は、ヘッダーと下のメニューの間をすべて使う（パソコンでは左のメニューの横）
+        <div className="flex min-h-0 w-full flex-1 lg:mx-auto lg:max-w-6xl lg:gap-6 lg:px-6 lg:py-6">
+          <SideNav />
+          <main className="relative min-h-0 min-w-0 flex-1 pb-[calc(4.4rem+3px+env(safe-area-inset-bottom))] lg:pb-0">
+            <Outlet />
+          </main>
+        </div>
+      ) : (
+        <div className="mx-auto max-w-md md:max-w-3xl lg:flex lg:max-w-6xl lg:gap-6 lg:px-6 lg:pt-6">
+          <SideNav />
+          <main className={`min-w-0 px-4 pt-4 lg:flex-1 lg:px-0 lg:pt-0 ${guiding ? 'pb-[22rem] lg:pb-80' : 'pb-28 lg:pb-10'}`}>
+            <Outlet />
+          </main>
+        </div>
+      )}
 
       <BottomNav />
       {/* アプリを開いたら歩数の計測を自動で始める（どの画面でも計測・同期を続ける） */}

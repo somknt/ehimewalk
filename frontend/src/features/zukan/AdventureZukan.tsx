@@ -98,7 +98,7 @@ export function AdventureZukan({ visits }: { visits: readonly Visit[] }) {
 
   return (
     <div className="space-y-4">
-      <Card className={complete ? 'bg-leaf-50' : 'bg-mikan-50'}>
+      <Card className={complete ? 'bg-leaf-50' : 'bg-mikan-50'} tour="zukan-summary">
         <div className="flex items-end justify-between gap-2">
           <h2 className="font-pixel text-xl">愛媛冒険図鑑</h2>
           <p className="font-pixel text-2xl">
@@ -112,7 +112,7 @@ export function AdventureZukan({ visits }: { visits: readonly Visit[] }) {
         <p className="mt-2 text-sm">
           {complete
             ? 'すべてのスポットを訪れました！ 新しいスポットの追加をお楽しみに。'
-            : `あと ${SPOTS.length - visitedCount} か所で図鑑が完成します。「クエスト」のスポットめぐりも進めてみよう。`}
+            : `あと ${SPOTS.length - visitedCount} か所で図鑑が完成します。「冒険」の地図でスポットをめぐってみよう。`}
         </p>
       </Card>
 

@@ -19,8 +19,8 @@ export function BottomNav() {
               data-tour={`nav-${item.to}`}
               className={({ isActive }) =>
                 [
-                  // 6 項目でも、幅 360px の端末で「ランキング」「マイページ」が 1 行に収まる文字サイズにしている
-                  'mx-px my-1.5 flex min-h-14 flex-col items-center justify-center gap-0.5 rounded-xl border-2 text-[0.64rem] leading-tight tracking-tighter whitespace-nowrap min-[400px]:text-xs min-[400px]:tracking-normal',
+                  // 7 項目でも、幅 360px の端末で「ランキング」「マイページ」が 1 行に収まる文字サイズにしている
+                  'mx-px my-1.5 flex min-h-14 flex-col items-center justify-center gap-0.5 rounded-xl border-2 text-[0.56rem] leading-tight tracking-tighter whitespace-nowrap min-[400px]:text-[0.62rem] sm:text-xs sm:tracking-normal',
                   isActive
                     ? 'border-ink bg-mikan-100 font-bold text-mikan-800'
                     : 'border-transparent text-ink-soft hover:bg-cream',
@@ -34,7 +34,7 @@ export function BottomNav() {
                     height={8}
                     layers={[NAV_ICONS[item.icon]]}
                     className={isActive ? 'text-mikan-600' : 'text-ink-soft'}
-                    style={{ width: 24, height: 24 }}
+                    style={{ width: 22, height: 22 }}
                   />
                   <span>{item.label}</span>
                 </>

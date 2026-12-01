@@ -1,43 +1,35 @@
 import { lazy, Suspense, useCallback, useEffect, useState } from 'react'
-import { Link, useSearchParams } from 'react-router'
-import { api } from '../api'
+import { Link, Navigate, useSearchParams } from 'react-router'
+import { api, type SmallSpot } from '../api'
 import { PixelArt } from '../components/PixelArt'
-import { Tabs } from '../components/Tabs'
-import { Badge, Card, ErrorMessage, LoadingCards, PageTitle } from '../components/ui'
+import { Badge, Card, ErrorMessage } from '../components/ui'
 import { getItem } from '../data/items'
 import { SPOTS } from '../data/spots'
 import { distanceMeters } from '../domain/geo'
+import { shortDescription, SPOT_TIERS, spotRewardLabel, TIER_STYLES } from '../domain/spotTiers'
 import type { Visit } from '../domain/types'
-import { checkAiQuestApi } from '../api/aiQuestClient'
 import { useLocationPermission, type LocationPermission } from '../features/geo/useLocationPermission'
 import type { MapPosition } from '../features/map/SpotMap'
 import { SPOT_OBJECT_SIZE, spotObject } from '../features/map/spotObjects'
-import { AiQuestPlanner } from '../features/quests/AiQuestPlanner'
-import { CommonQuests } from '../features/quests/CommonQuests'
-import { QuestPlanner } from '../features/quests/QuestPlanner'
 import { arrivalKey, findArrival, type ArrivalTarget } from '../features/smallSpots/arrival'
 import { ArrivalBanner } from '../features/smallSpots/ArrivalBanner'
 import { SmallSpotList } from '../features/smallSpots/SmallSpotList'
 import { useSmallSpots } from '../features/smallSpots/useSmallSpots'
-import { AdventureZukan } from '../features/zukan/AdventureZukan'
-import { shortDescription, SPOT_TIERS, spotRewardLabel, TIER_STYLES } from '../domain/spotTiers'
 import { useAsyncData } from '../hooks/useAsyncData'
 import { useSession } from '../session/sessionContext'
 
 // 地図のライブラリは大きいため、冒険画面を開いたときにだけ読み込む
 const SpotMap = lazy(() => import('../features/map/SpotMap').then((m) => ({ default: m.SpotMap })))
 
-const TABS = [
-  { id: 'spots', label: 'スポット' },
-  { id: 'quests', label: 'クエスト' },
-  { id: 'ai', label: 'AIクエスト' },
-  { id: 'zukan', label: '図鑑' },
-] as const
-type TabId = (typeof TABS)[number]['id']
-/** 以前の URL（?tab=quest / ?tab=map）も開けるようにする */
-const LEGACY_TABS: Record<string, TabId> = { quest: 'ai', map: 'spots' }
-const toTab = (value: string | null): TabId =>
-  TABS.some((tab) => tab.id === value) ? (value as TabId) : (value && LEGACY_TABS[value]) || 'spots'
+/** 以前の冒険画面のタブ（?tab=…）は、移った先の画面を開く */
+const LEGACY_TABS: Record<string, string> = {
+  quests: '/quests',
+  ai: '/quests?tab=ai',
+  quest: '/quests?tab=ai',
+  zukan: '/mypage/zukan',
+  spots: '/adventure?sheet=spots',
+  map: '/adventure',
+}
 const loadVisits = () => api.getVisits()
 
 const formatDistance = (m: number) => (m >= 1000 ? `${(m / 1000).toFixed(1)}km` : `${Math.round(m)}m`)
@@ -55,9 +47,9 @@ function SpotList({
   onShowOnMap: (spotId: string) => void
 }) {
   const visited = new Set(visits.map((v) => v.spotId))
-  // 現在地が分かれば、近い順に並べる
+  // 現在地が分かれば近い順。分からなければ大スポット → 中スポットの順
   const spots = SPOTS.map((spot) => ({ spot, distance: position ? distanceMeters(position, spot) : null })).sort(
-    (a, b) => (a.distance ?? 0) - (b.distance ?? 0),
+    (a, b) => (a.distance ?? 0) - (b.distance ?? 0) || Number(b.spot.tier === 'large') - Number(a.spot.tier === 'large'),
   )
   return (
     <ul className="grid gap-3 md:grid-cols-2" aria-label="観光スポット一覧">
@@ -65,8 +57,17 @@ function SpotList({
         <li key={spot.spotId}>
           <Card className="flex h-full flex-col p-3">
             <div className="flex gap-3">
-              <div className="flex size-16 shrink-0 items-center justify-center rounded-xl border-2 border-ink/20 bg-seto-50">
-                <PixelArt width={SPOT_OBJECT_SIZE} height={SPOT_OBJECT_SIZE} layers={[spotObject(spot).layer]} style={{ width: 48, height: 48 }} />
+              <div
+                className={`flex shrink-0 items-center justify-center rounded-xl border-2 bg-seto-50 ${TIER_STYLES[spot.tier].ring} ${
+                  spot.tier === 'large' ? 'size-16' : 'size-12'
+                }`}
+              >
+                <PixelArt
+                  width={SPOT_OBJECT_SIZE}
+                  height={SPOT_OBJECT_SIZE}
+                  layers={[spotObject(spot).layer]}
+                  style={spot.tier === 'large' ? { width: 48, height: 48 } : { width: 34, height: 34 }}
+                />
               </div>
               <div className="min-w-0 flex-1">
                 <div className="flex items-start justify-between gap-2">
@@ -74,7 +75,7 @@ function SpotList({
                     <span className={`inline-block rounded-full border-2 px-2 text-xs font-bold ${TIER_STYLES[spot.tier].badge}`}>
                       {SPOT_TIERS[spot.tier].label}
                     </span>
-                    <h2 className="font-pixel text-xl">{spot.name}</h2>
+                    <h2 className={`font-pixel ${spot.tier === 'large' ? 'text-xl' : 'text-lg'}`}>{spot.name}</h2>
                   </div>
                   {visited.has(spot.spotId) ? <Badge tone="leaf">訪問済み</Badge> : <Badge tone="gray">未訪問</Badge>}
                 </div>
@@ -106,22 +107,6 @@ function SpotList({
   )
 }
 
-/** AI の API（backend）が使える環境では Bedrock 経由の提案、使えない環境では従来のブラウザ内の提案 */
-function QuestTab() {
-  const [aiAvailable, setAiAvailable] = useState<boolean | null>(null)
-  useEffect(() => {
-    let ignore = false
-    void checkAiQuestApi().then((available) => {
-      if (!ignore) setAiAvailable(available)
-    })
-    return () => {
-      ignore = true
-    }
-  }, [])
-  if (aiAvailable === null) return <LoadingCards count={1} />
-  return aiAvailable ? <AiQuestPlanner /> : <QuestPlanner />
-}
-
 /** 地図を表示する前に、現在地を使ってよいかを聞く */
 function LocationPrompt({ permission, onAllow, onDecline }: { permission: LocationPermission; onAllow: () => void; onDecline: () => void }) {
   if (permission !== 'ask') return null
@@ -130,7 +115,7 @@ function LocationPrompt({ permission, onAllow, onDecline }: { permission: Locati
       role="dialog"
       aria-modal="true"
       aria-labelledby="location-prompt-title"
-      className="absolute inset-0 z-[600] flex items-center justify-center rounded-2xl bg-ink/55 p-4"
+      className="absolute inset-0 z-[800] flex items-center justify-center bg-ink/55 p-4 lg:rounded-2xl"
     >
       <div className="w-full max-w-sm rounded-2xl border-[4px] border-ink bg-white p-5 shadow-[0_6px_0_0_var(--color-ink)]">
         <h2 id="location-prompt-title" className="font-pixel text-xl">
@@ -161,15 +146,17 @@ const LOCATION_NOTES: Partial<Record<LocationPermission, string>> = {
   unavailable: 'この端末・ブラウザでは位置情報を使えません。',
 }
 
+/** 冒険：画面いっぱいの地図。スポットの一覧は、下から引き出して見る */
 export function AdventurePage() {
   const [params, setParams] = useSearchParams()
-  const tab = toTab(params.get('tab'))
+  const legacy = params.get('tab')
+  const sheetOpen = params.get('sheet') === 'spots'
+  const setSheetOpen = (open: boolean) => setParams(open ? { sheet: 'spots' } : {}, { replace: true })
   const { session } = useSession()
   const { state, reload, refresh } = useAsyncData(loadVisits)
   const location = useLocationPermission()
   const [position, setPosition] = useState<MapPosition | null>(null)
   const [focus, setFocus] = useState<{ spotId: string; at: number } | undefined>()
-  const showOnMap = useCallback((spotId: string) => setFocus({ spotId, at: Date.now() }), [])
   const [focusPoint, setFocusPoint] = useState<{ latitude: number; longitude: number; at: number } | undefined>()
   const note = LOCATION_NOTES[location.permission]
 
@@ -200,55 +187,69 @@ export function AdventurePage() {
     setDemoArrival(null)
     setPinnedArrival(null)
   }
+  // 一覧から地図に移るときは、一覧を閉じて地図を見せる
+  const showSpotOnMap = (spotId: string) => {
+    setSheetOpen(false)
+    setFocus({ spotId, at: Date.now() })
+  }
+  const demoArrive = (spot: SmallSpot) => {
+    setSheetOpen(false)
+    setDemoArrival({ tier: 'small', spot })
+  }
+
+  if (legacy && LEGACY_TABS[legacy]) return <Navigate to={LEGACY_TABS[legacy]} replace />
 
   return (
-    <div className="space-y-4">
-      <PageTitle lead="地図を見ながら愛媛のスポットを歩いてめぐろう。大スポット・中スポット・近くのお店（小スポット）に着くとコインがもらえます。">
-        冒険
-      </PageTitle>
-
-      {arrival && (
-        <ArrivalBanner
-          key={arrivalKey(arrival) + (demoArrival ? ':demo' : '')}
-          target={arrival}
-          position={demoArrival ? null : position}
-          onClose={closeArrival}
-          onCheckedIn={() => {
-            if (!demoArrival) setPinnedArrival(arrival)
-            reloadSmallStatus()
-            // 大・中スポットの訪問を地図と図鑑に反映する（読み込み中の表示には戻さない）
-            if (arrival.tier !== 'small') void refresh()
-          }}
-        />
-      )}
+    <div className="relative h-full" data-tour="adventure-map">
+      <h1 className="sr-only">冒険</h1>
 
       {state.status === 'error' ? (
-        <ErrorMessage message={state.message} onRetry={reload} />
+        <div className="p-4">
+          <ErrorMessage message={state.message} onRetry={reload} />
+        </div>
+      ) : state.status === 'ready' && location.permission !== 'unknown' ? (
+        <Suspense fallback={<div className="h-full animate-pulse bg-seto-50" />}>
+          <SpotMap
+            fullScreen
+            hideLegend={arrival !== null}
+            visits={state.data}
+            character={session.character}
+            trackLocation={location.permission === 'granted'}
+            focusSpotId={focus}
+            onPosition={setPosition}
+            onLocationError={location.onError}
+            smallSpots={readySmallSpots}
+            claimedSmallSpotIds={claimedToday}
+            onSmallSpotDemo={demoMode ? demoArrive : undefined}
+            focusPoint={focusPoint}
+          />
+        </Suspense>
       ) : (
-        <div className="relative" data-tour="adventure-map">
-          {state.status === 'ready' && location.permission !== 'unknown' ? (
-            <Suspense fallback={<div className="h-[52vh] min-h-72 animate-pulse rounded-2xl border-[3px] border-ink bg-seto-50" />}>
-              <SpotMap
-                visits={state.data}
-                character={session.character}
-                trackLocation={location.permission === 'granted'}
-                focusSpotId={focus}
-                onPosition={setPosition}
-                onLocationError={location.onError}
-                smallSpots={readySmallSpots}
-                claimedSmallSpotIds={claimedToday}
-                onSmallSpotDemo={demoMode ? (spot) => setDemoArrival({ tier: 'small', spot }) : undefined}
-                focusPoint={focusPoint}
-              />
-            </Suspense>
-          ) : (
-            <div className="h-[52vh] min-h-72 animate-pulse rounded-2xl border-[3px] border-ink bg-seto-50" />
-          )}
-          <LocationPrompt permission={location.permission} onAllow={location.allow} onDecline={location.decline} />
+        <div className="h-full animate-pulse bg-seto-50" />
+      )}
+      <LocationPrompt permission={location.permission} onAllow={location.allow} onDecline={location.decline} />
+
+      {/* スポットに着いたときの知らせ（地図の上に重ねる） */}
+      {arrival && (
+        <div className="absolute inset-x-2 top-2 z-[700] mx-auto max-h-[70%] max-w-md overflow-y-auto rounded-2xl">
+          <ArrivalBanner
+            key={arrivalKey(arrival) + (demoArrival ? ':demo' : '')}
+            target={arrival}
+            position={demoArrival ? null : position}
+            onClose={closeArrival}
+            onCheckedIn={() => {
+              if (!demoArrival) setPinnedArrival(arrival)
+              reloadSmallStatus()
+              // 大・中スポットの訪問を地図と図鑑に反映する（読み込み中の表示には戻さない）
+              if (arrival.tier !== 'small') void refresh()
+            }}
+          />
         </div>
       )}
-      {note && (
-        <p className="flex flex-wrap items-center gap-2 text-sm text-ink-soft">
+
+      {/* 現在地を使っていないときの案内 */}
+      {note && !sheetOpen && (
+        <p className="absolute bottom-[calc(var(--sheet-bar,3.5rem)+0.5rem)] left-2 z-[550] flex max-w-[60%] flex-wrap items-center gap-x-2 rounded-xl border-2 border-ink/30 bg-white/95 px-2 py-1 text-xs text-ink-soft">
           {note}
           {location.permission === 'declined' && (
             <button type="button" onClick={location.allow} className="font-bold text-seto-700 underline">
@@ -258,41 +259,45 @@ export function AdventurePage() {
         </p>
       )}
 
-      <Tabs
-        label="冒険の切り替え"
-        tabs={TABS}
-        active={tab}
-        onChange={(id) => setParams({ tab: id }, { replace: true })}
-        tour="adventure-tab"
+      {/* スポット一覧（下から引き出す） */}
+      <section
+        aria-label="スポット一覧"
+        className={`absolute inset-x-0 bottom-0 z-[600] flex flex-col rounded-t-2xl border-t-[3px] border-ink bg-cream shadow-[0_-4px_12px_rgba(61,43,31,0.25)] transition-[height] duration-300 motion-reduce:transition-none lg:rounded-b-2xl lg:border-x-[3px] lg:border-b-[3px] ${
+          sheetOpen ? 'h-[65%]' : 'h-[var(--sheet-bar,3.5rem)]'
+        }`}
       >
-        {tab === 'ai' && <QuestTab />}
-        {tab === 'quests' && <CommonQuests />}
-        {(tab === 'spots' || tab === 'zukan') && state.status === 'loading' && <LoadingCards count={2} />}
-        {tab === 'spots' && (
-          <div className="mb-4">
+        <button
+          type="button"
+          onClick={() => setSheetOpen(!sheetOpen)}
+          aria-expanded={sheetOpen}
+          data-tour="adventure-sheet-toggle"
+          className="flex h-[var(--sheet-bar,3.5rem)] w-full shrink-0 flex-col items-center justify-center gap-0.5"
+        >
+          <span aria-hidden="true" className="h-1.5 w-12 rounded-full bg-ink/30" />
+          <span className="font-pixel text-base">
+            {sheetOpen ? '▼ 地図にもどる' : `▲ スポット一覧（大${SPOTS.filter((s) => s.tier === 'large').length}・中${SPOTS.filter((s) => s.tier === 'medium').length}・近くのお店）`}
+          </span>
+        </button>
+        {sheetOpen && (
+          <div className="min-h-0 flex-1 space-y-4 overflow-y-auto overscroll-contain px-3 pb-4">
             <SmallSpotList
               state={smallSpots}
               usingDemoCenter={!position && demoMode}
               locationReady={location.permission === 'granted'}
               claimedToday={claimedToday}
-              onShowOnMap={(spot) => setFocusPoint({ latitude: spot.latitude, longitude: spot.longitude, at: Date.now() })}
-              onDemoArrive={
-                demoMode
-                  ? (spot) => {
-                      setDemoArrival({ tier: 'small', spot })
-                      window.scrollTo({ top: 0, behavior: 'smooth' })
-                    }
-                  : undefined
-              }
+              onShowOnMap={(spot) => {
+                setSheetOpen(false)
+                setFocusPoint({ latitude: spot.latitude, longitude: spot.longitude, at: Date.now() })
+              }}
+              onDemoArrive={demoMode ? demoArrive : undefined}
             />
+            {state.status === 'ready' && <SpotList visits={state.data} position={position} onShowOnMap={showSpotOnMap} />}
+            <p className="text-xs text-ink-soft">
+              地図：© OpenStreetMap contributors。歩きスマホはやめましょう。立入禁止の場所には入らないでください。
+            </p>
           </div>
         )}
-        {tab === 'spots' && state.status === 'ready' && <SpotList visits={state.data} position={position} onShowOnMap={showOnMap} />}
-        {tab === 'zukan' && state.status === 'ready' && <AdventureZukan visits={state.data} />}
-      </Tabs>
-      <p className="text-xs text-ink-soft">
-        地図：© OpenStreetMap contributors。歩きスマホはやめましょう。立入禁止の場所には入らないでください。
-      </p>
+      </section>
     </div>
   )
 }

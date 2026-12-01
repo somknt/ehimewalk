@@ -30,10 +30,10 @@ function findTarget(target: string): HTMLElement | null {
   return null
 }
 
-/** 画面全体をおおう確認（歩数の計測の許可など）が出ている間は、ガイドを隠す */
+/** 確認（歩数の計測・現在地の許可など）が出ている間は、ガイドを隠す（ガイドが確認のボタンを隠さないように） */
 function hasBlockingDialog() {
   for (const el of document.querySelectorAll<HTMLElement>('[role="dialog"][aria-modal="true"]')) {
-    if (getComputedStyle(el).position === 'fixed') return true
+    if (el.getClientRects().length > 0) return true
   }
   return false
 }
@@ -99,6 +99,11 @@ function TourPanel({ index, step }: { index: number; step: TourStep }) {
     },
     [navigate],
   )
+  // navigate は画面が変わるたびに作り直されるため、タップで画面が変わっても次へ進めるよう、最新の goTo を覚えておく
+  const goToRef = useRef(goTo)
+  useEffect(() => {
+    goToRef.current = goTo
+  }, [goTo])
 
   // 光らせる場所を追いかける（画面の読み込み・スクロール・タブの切り替えに合わせる）
   useEffect(() => {
@@ -146,7 +151,7 @@ function TourPanel({ index, step }: { index: number; step: TourStep }) {
       const el = findTarget(target)
       if (el && event.target instanceof Node && el.contains(event.target)) {
         window.clearTimeout(timer)
-        timer = window.setTimeout(() => goTo(index + 1), 450)
+        timer = window.setTimeout(() => goToRef.current(index + 1), 450)
       }
     }
     document.addEventListener('click', onClick, true)
@@ -154,7 +159,7 @@ function TourPanel({ index, step }: { index: number; step: TourStep }) {
       document.removeEventListener('click', onClick, true)
       window.clearTimeout(timer)
     }
-  }, [step, index, goTo])
+  }, [step, index])
 
   if (blocked) return null
 

@@ -5,7 +5,9 @@ import { AdventurePage } from './pages/AdventurePage'
 import { FriendsPage } from './pages/FriendsPage'
 import { GachaPage } from './pages/GachaPage'
 import { HomePage } from './pages/HomePage'
-import { MyPage } from './pages/MyPage'
+import { MyPage, MySettingsPage } from './pages/MyPage'
+import { QuestsPage } from './pages/QuestsPage'
+import { ZukanPage } from './pages/ZukanPage'
 import { NotFoundPage } from './pages/NotFoundPage'
 import { RankingPage } from './pages/RankingPage'
 import { SpotDetailPage } from './pages/SpotDetailPage'
@@ -29,7 +31,10 @@ export default function App() {
           <Route path="gacha/wardrobe" element={<WardrobePage />} />
           <Route path="friends" element={<FriendsPage />} />
           <Route path="ranking" element={<RankingPage />} />
+          <Route path="quests" element={<QuestsPage />} />
           <Route path="mypage" element={<MyPage />} />
+          <Route path="mypage/zukan" element={<ZukanPage />} />
+          <Route path="mypage/settings" element={<MySettingsPage />} />
           <Route path="*" element={<NotFoundPage />} />
         </Route>
       </Routes>
