@@ -1,0 +1,326 @@
+[
+  {
+    "candidateName": "マイントピア別子",
+    "municipality": "新居浜市",
+    "spot": { "osmId": "way/661626019", "name": "マイントピア別子", "lat": 33.900516, "lon": 133.308285, "osmMunicipality": "新居浜市" },
+    "checkin": { "osmId": "way/661626019", "name": "マイントピア別子", "lat": 33.900516, "lon": 133.308285, "osmMunicipality": "新居浜市", "basis": "端出場ゾーンの施設の地物（theme_park）の中心" },
+    "checkinToSpotM": 0,
+    "confidence": "medium",
+    "note": "マイントピア本館の建物の地物は見つからなかった。中心は別子温泉～天空の湯～（node/6026617980）から118m、観光列車の駅（うちよけ 156m・端出場 162m）に近い。本館前の無料広場で有料区域の外か現地確認が必要。"
+  },
+  {
+    "candidateName": "東平地区",
+    "municipality": "新居浜市",
+    "spot": { "osmId": "way/414414059", "name": "東平歴史資料館", "lat": 33.87661, "lon": 133.314294, "osmMunicipality": "新居浜市" },
+    "checkin": { "osmId": "way/414414059", "name": "東平歴史資料館", "lat": 33.87661, "lon": 133.314294, "osmMunicipality": "新居浜市", "basis": "東平歴史資料館（施設の地物＝入口付近）" },
+    "checkinToSpotM": 0,
+    "confidence": "medium",
+    "note": "東平ゾーン全体の地物はなく、spot にも東平歴史資料館を使った。東平展望台（38m）、貯鉱庫跡（82m）、索道基地跡（95m）が近いため、遺構の縁から離れた資料館前か現地確認が必要。子供広場（way/414418879、97m）もある。駐車場の地物はない。"
+  },
+  {
+    "candidateName": "あかがねミュージアム",
+    "municipality": "新居浜市",
+    "spot": { "osmId": "way/654843283", "name": "あかがねミュージアム", "lat": 33.949384, "lon": 133.295128, "osmMunicipality": "新居浜市" },
+    "checkin": { "osmId": "way/654843283", "name": "あかがねミュージアム", "lat": 33.949384, "lon": 133.295128, "osmMunicipality": "新居浜市", "basis": "施設の地物＝入口付近" },
+    "checkinToSpotM": 0,
+    "confidence": "high",
+    "note": "建物（building=yes）の地物。正面入口前の広場は駅側。"
+  },
+  {
+    "candidateName": "滝の宮公園",
+    "municipality": "新居浜市",
+    "spot": { "osmId": "way/549868619", "name": "滝の宮公園", "lat": 33.944175, "lon": 133.279837, "osmMunicipality": "新居浜市" },
+    "checkin": { "osmId": "way/549868619", "name": "滝の宮公園", "lat": 33.944175, "lon": 133.279837, "osmMunicipality": "新居浜市", "basis": "公園の地物の中心（第1駐車場脇・花見広場かは不明）" },
+    "checkinToSpotM": 0,
+    "confidence": "medium",
+    "note": "駐車場・花見広場・大池の地物は見つからなかった。公園の中心が大池の水際や斜面にならないか現地確認が必要。"
+  },
+  {
+    "candidateName": "山根公園",
+    "municipality": "新居浜市",
+    "spot": { "osmId": "way/549868626", "name": "山根公園", "lat": 33.923008, "lon": 133.311097, "osmMunicipality": "新居浜市" },
+    "checkin": { "osmId": "way/549868626", "name": "山根公園", "lat": 33.923008, "lon": 133.311097, "osmMunicipality": "新居浜市", "basis": "公園の地物の中心（多目的広場かは不明）" },
+    "checkinToSpotM": 0,
+    "confidence": "medium",
+    "note": "多目的広場・観覧席の地物は見つからなかった。中心は山根総合体育館から45m。石積み観覧席の上にならないか現地確認が必要。別子銅山記念館（node/1423731025）が250m と近い。"
+  },
+  {
+    "candidateName": "広瀬歴史記念館",
+    "municipality": "新居浜市",
+    "spot": { "osmId": "way/549868623", "name": "新居浜市広瀬歴史記念館", "lat": 33.918914, "lon": 133.285751, "osmMunicipality": "新居浜市" },
+    "checkin": { "osmId": "way/549868623", "name": "新居浜市広瀬歴史記念館", "lat": 33.918914, "lon": 133.285751, "osmMunicipality": "新居浜市", "basis": "施設の地物＝入口付近" },
+    "checkinToSpotM": 0,
+    "confidence": "high",
+    "note": "建物（building=yes）の地物。広瀬公園（way/549868621）・旧広瀬邸（way/1149382659）も近い。入口前は有料区域の外に置く。"
+  },
+  {
+    "candidateName": "別子銅山記念館",
+    "municipality": "新居浜市",
+    "spot": { "osmId": "node/1423731025", "name": "別子銅山記念館", "lat": 33.92131, "lon": 133.309325, "osmMunicipality": "新居浜市" },
+    "checkin": { "osmId": "node/1423731025", "name": "別子銅山記念館", "lat": 33.92131, "lon": 133.309325, "osmMunicipality": "新居浜市", "basis": "施設の地物＝入口付近" },
+    "checkinToSpotM": 0,
+    "confidence": "high",
+    "note": "山根公園の地物から250m と近い。"
+  },
+  {
+    "candidateName": "新居浜マリーナ",
+    "municipality": "新居浜市",
+    "spot": { "osmId": "way/609910779", "name": "マリンパーク新居浜", "lat": 33.98986, "lon": 133.330441, "osmMunicipality": "新居浜市" },
+    "checkin": { "osmId": "way/609910779", "name": "マリンパーク新居浜", "lat": 33.98986, "lon": 133.330441, "osmMunicipality": "新居浜市", "basis": "公園の地物の中心（陸側の広場かは不明）" },
+    "checkinToSpotM": 0,
+    "confidence": "medium",
+    "note": "イベント広場・多目的広場の地物は見つからなかった。新居浜マリーナ（way/561497023、179m、leisure=marina）とやしの木ビーチ（190m）がある。公園の中心が水際から離れているか現地確認が必要。"
+  },
+  {
+    "candidateName": "瑞應寺",
+    "municipality": "新居浜市",
+    "spot": { "osmId": "way/621516706", "name": "瑞應寺", "lat": 33.919285, "lon": 133.301736, "osmMunicipality": "新居浜市" },
+    "checkin": { "osmId": "way/621516706", "name": "瑞應寺", "lat": 33.919285, "lon": 133.301736, "osmMunicipality": "新居浜市", "basis": "寺の建物の地物（参道入口・山門前かは不明）" },
+    "checkinToSpotM": 0,
+    "confidence": "medium",
+    "note": "山門・参道の地物は見つからなかった。地物は建物で、境内の僧堂や幼稚園に近い可能性がある。山門前に寄せるには現地確認が必要。松山市にも瑞応寺（node/14089069489）があるが別。"
+  },
+  {
+    "candidateName": "愛媛県総合科学博物館",
+    "municipality": "新居浜市",
+    "spot": { "osmId": "way/1149399118", "name": "愛媛県総合科学博物館", "lat": 33.910156, "lon": 133.244764, "osmMunicipality": "新居浜市" },
+    "checkin": { "osmId": "way/1149399118", "name": "愛媛県総合科学博物館", "lat": 33.910156, "lon": 133.244764, "osmMunicipality": "新居浜市", "basis": "施設の地物の中心（エントランスホール棟の入口かは不明）" },
+    "checkinToSpotM": 0,
+    "confidence": "medium",
+    "note": "地物は building タグのない敷地の範囲で、中心が駐車場内や建物の中にならないか現地確認が必要。"
+  },
+  {
+    "candidateName": "森林公園ゆらぎの森",
+    "municipality": "新居浜市",
+    "spot": { "osmId": "way/409064461", "name": "新居浜市森林公園ゆらぎの森", "lat": 33.860518, "lon": 133.425457, "osmMunicipality": "新居浜市" },
+    "checkin": { "osmId": "way/409064461", "name": "新居浜市森林公園ゆらぎの森", "lat": 33.860518, "lon": 133.425457, "osmMunicipality": "新居浜市", "basis": "公園の地物の中心（駐車場脇・施設入口前かは不明）" },
+    "checkinToSpotM": 0,
+    "confidence": "medium",
+    "note": "駐車場・レストラン・工房の地物は見つからなかった（半径500m に他の地物なし）。森の散策路の奥にならないか現地確認が必要。"
+  },
+  {
+    "candidateName": "日暮別邸記念館",
+    "municipality": "新居浜市",
+    "spot": { "osmId": "way/643122211", "name": "日暮別邸記念館", "lat": 33.952425, "lon": 133.265974, "osmMunicipality": "新居浜市" },
+    "checkin": { "osmId": "way/643122211", "name": "日暮別邸記念館", "lat": 33.952425, "lon": 133.265974, "osmMunicipality": "新居浜市", "basis": "施設の地物＝入口付近" },
+    "checkinToSpotM": 0,
+    "confidence": "high",
+    "note": "地物のタグは historic=monument。日暮別邸記念館展望台（way/643120878）が100m 西にある。"
+  },
+  {
+    "candidateName": "石鎚山",
+    "municipality": "西条市",
+    "spot": { "osmId": "node/1851999692", "name": "石鎚山", "lat": 33.76778, "lon": 133.115104, "osmMunicipality": "西条市" },
+    "checkin": { "osmId": "node/2483295948", "name": "下谷駅", "lat": 33.803015, "lon": 133.14812, "osmMunicipality": "西条市", "basis": "石鎚登山ロープウェイ山麓下谷駅の駅舎" },
+    "checkinToSpotM": 4966,
+    "confidence": "high",
+    "note": "spot は山頂（natural=peak）で、チェックインには使わない。下谷駅は aerialway=station の地物。駅舎前で県道12号・駐車場から外れているか現地確認。"
+  },
+  {
+    "candidateName": "石鎚神社",
+    "municipality": "西条市",
+    "spot": { "osmId": "node/2483290088", "name": "石鎚神社", "lat": 33.889409, "lon": 133.154543, "osmMunicipality": "西条市" },
+    "checkin": { "osmId": "node/2483290088", "name": "石鎚神社", "lat": 33.889409, "lon": 133.154543, "osmMunicipality": "西条市", "basis": "本社（口之宮）の地物（社殿前の広場かは不明）" },
+    "checkinToSpotM": 0,
+    "confidence": "medium",
+    "note": "西条市内に同名の石鎚神社が複数ある（頂上社 way/1314145926 は山頂、成就社 node/2483309092 は山中）。JR石鎚山駅（node/9002659764）に近い平地の node を本社とした。社殿・大鳥居の地物はなく、点が社殿前の広場か現地確認が必要。"
+  },
+  {
+    "candidateName": "鉄道歴史パーク in SAIJO",
+    "municipality": "西条市",
+    "spot": { "osmId": "node/8497869290", "name": "鉄道歴史パーク in SAIJO", "lat": 33.912973, "lon": 133.188111, "osmMunicipality": "西条市" },
+    "checkin": { "osmId": "node/2190515527", "name": "西条市観光交流センター", "lat": 33.913158, "lon": 133.188122, "osmMunicipality": "西条市", "basis": "観光交流センター前" },
+    "checkinToSpotM": 21,
+    "confidence": "high",
+    "note": "線路側に寄っていないか現地確認。四国鉄道文化館（北館 way/209018022・南館 way/914802647）、十河信二記念館（way/209018056）も近い。"
+  },
+  {
+    "candidateName": "うちぬき",
+    "municipality": "西条市",
+    "spot": null,
+    "checkin": null,
+    "checkinToSpotM": null,
+    "confidence": "none",
+    "note": "「うちぬき」「打ち抜き」「打抜」「名水」で探したが西条市の地物はなく、うちぬき広場・西条市役所の地物も見つからなかった。"
+  },
+  {
+    "candidateName": "西条市考古歴史館",
+    "municipality": "西条市",
+    "spot": { "osmId": "node/1423743878", "name": "西条市考古歴史館", "lat": 33.899568, "lon": 133.197458, "osmMunicipality": "西条市" },
+    "checkin": { "osmId": "node/1423743878", "name": "西条市考古歴史館", "lat": 33.899568, "lon": 133.197458, "osmMunicipality": "西条市", "basis": "施設の地物＝入口付近" },
+    "checkinToSpotM": 0,
+    "confidence": "high",
+    "note": null
+  },
+  {
+    "candidateName": "石鎚ふれあいの里",
+    "municipality": "西条市",
+    "spot": null,
+    "checkin": null,
+    "checkinToSpotM": null,
+    "confidence": "none",
+    "note": "「ふれあい」「高嶺」「中奥」で西条市を探したが見つからなかった。"
+  },
+  {
+    "candidateName": "加茂川周辺",
+    "municipality": "西条市",
+    "spot": { "osmId": "relation/18776337", "name": "加茂川", "lat": 33.876003, "lon": 133.159701, "osmMunicipality": "西条市" },
+    "checkin": null,
+    "checkinToSpotM": null,
+    "confidence": "low",
+    "note": "spot は川の relation の代表点（水域に近いのでチェックインには使わない）。代表地点の武丈公園の地物は見つからず、checkin は null。西予市にも同名の加茂川がある。"
+  },
+  {
+    "candidateName": "休暇村瀬戸内東予",
+    "municipality": "西条市",
+    "spot": { "osmId": "node/8375023818", "name": "休暇村瀬戸内東予", "lat": 33.982209, "lon": 133.061623, "osmMunicipality": "西条市" },
+    "checkin": { "osmId": "node/8375023818", "name": "休暇村瀬戸内東予", "lat": 33.982209, "lon": 133.061623, "osmMunicipality": "西条市", "basis": "施設の地物＝入口付近" },
+    "checkinToSpotM": 0,
+    "confidence": "high",
+    "note": "隣の休暇村瀬戸内東予シーサイドキャンプ場（node/11533722071）は OSM では今治市と判定される。本館の地物は西条市。宿泊施設のため扱いは要検討（raw の記載どおり）。"
+  },
+  {
+    "candidateName": "道の駅 小松オアシス",
+    "municipality": "西条市",
+    "spot": { "osmId": "way/443586956", "name": "石鎚山ハイウェイオアシス", "lat": 33.884032, "lon": 133.107651, "osmMunicipality": "西条市" },
+    "checkin": { "osmId": "way/443586956", "name": "石鎚山ハイウェイオアシス", "lat": 33.884032, "lon": 133.107651, "osmMunicipality": "西条市", "basis": "道の駅を含む施設の地物の中心（ビジターセンター入口かは不明）" },
+    "checkinToSpotM": 0,
+    "confidence": "medium",
+    "note": "「小松オアシス」「モンベル」「おあしす」の名前の地物はなく、石鎚SA に隣接する石鎚山ハイウェイオアシス（highway=services）を道の駅として使った。名前が一致しないため要確認。休館中の椿交流館（way/443587702）が125m。中心が駐車場の車路にならないか現地確認。"
+  },
+  {
+    "candidateName": "伊曽乃神社",
+    "municipality": "西条市",
+    "spot": null,
+    "checkin": null,
+    "checkinToSpotM": null,
+    "confidence": "none",
+    "note": "「伊曽乃」「伊曾乃」「磯野」で探したが、見つかったのはバス停「伊曽乃」（node/3152603650）だけ。バス停の周り1.5km に神社の地物もない。"
+  },
+  {
+    "candidateName": "愛媛民藝館",
+    "municipality": "西条市",
+    "spot": { "osmId": "node/1423737710", "name": "愛媛民芸館", "lat": 33.919786, "lon": 133.17959, "osmMunicipality": "西条市" },
+    "checkin": { "osmId": "node/1423737710", "name": "愛媛民芸館", "lat": 33.919786, "lon": 133.17959, "osmMunicipality": "西条市", "basis": "施設の地物＝入口付近" },
+    "checkinToSpotM": 0,
+    "confidence": "high",
+    "note": "西条郷土博物館（node/1423743872）と19m しか離れておらず、共通の建物の地物（way/288635340「愛媛民藝館, 西条市立西条強度博物館」）がある。どちらか一方にまとめる検討が必要。堀の縁から離れているか現地確認。"
+  },
+  {
+    "candidateName": "西条郷土博物館",
+    "municipality": "西条市",
+    "spot": { "osmId": "node/1423743872", "name": "西条市立西条郷土博物館", "lat": 33.919617, "lon": 133.179638, "osmMunicipality": "西条市" },
+    "checkin": { "osmId": "node/1423743872", "name": "西条市立西条郷土博物館", "lat": 33.919617, "lon": 133.179638, "osmMunicipality": "西条市", "basis": "施設の地物＝入口付近" },
+    "checkinToSpotM": 0,
+    "confidence": "high",
+    "note": "愛媛民芸館（node/1423737710）と19m。地点の重複に注意。"
+  },
+  {
+    "candidateName": "本谷温泉",
+    "municipality": "西条市",
+    "spot": { "osmId": "way/206994201", "name": "本谷温泉", "lat": 33.929524, "lon": 133.021581, "osmMunicipality": "西条市" },
+    "checkin": { "osmId": "way/206994206", "name": "本谷公園", "lat": 33.929545, "lon": 133.022939, "osmMunicipality": "西条市", "basis": "隣接する本谷公園の園地" },
+    "checkinToSpotM": 125,
+    "confidence": "high",
+    "note": "spot は建物（building=yes）の地物。本谷公園の中心が大明神川の水際にならないか現地確認。"
+  },
+  {
+    "candidateName": "霧の森",
+    "municipality": "四国中央市",
+    "spot": { "osmId": "way/631660762", "name": "道の駅 霧の森", "lat": 33.923955, "lon": 133.640873, "osmMunicipality": "四国中央市" },
+    "checkin": { "osmId": "way/631660762", "name": "道の駅 霧の森", "lat": 33.923955, "lon": 133.640873, "osmMunicipality": "四国中央市", "basis": "道の駅の地物の中心（ふれあい館前の広場かは不明）" },
+    "checkinToSpotM": 0,
+    "confidence": "medium",
+    "note": "霧の森ふれあい館の地物は見つからなかった。コテージ（way/408756188 など）は約230m 北。中心が馬立川の水際や駐車場内にならないか現地確認。"
+  },
+  {
+    "candidateName": "翠波高原",
+    "municipality": "四国中央市",
+    "spot": { "osmId": "way/406699845", "name": "翠波高原", "lat": 33.940364, "lon": 133.537259, "osmMunicipality": "四国中央市" },
+    "checkin": { "osmId": "node/4074921491", "name": "翠波高原展望台", "lat": 33.940407, "lon": 133.534883, "osmMunicipality": "四国中央市", "basis": "展望台のある園地" },
+    "checkinToSpotM": 219,
+    "confidence": "medium",
+    "note": "同名の公園の地物が2つある（way/406699845 と way/406699991）。子供広場・駐車場の地物は見つからなかった。checkin の展望台は翠波峰（山頂 node/7635368296）とは別の地物だが、展望台の縁や斜面から離れた場所か現地確認が必要。"
+  },
+  {
+    "candidateName": "紙のまち資料館",
+    "municipality": "四国中央市",
+    "spot": { "osmId": "way/410047631", "name": "紙のまち資料館", "lat": 34.007972, "lon": 133.573516, "osmMunicipality": "四国中央市" },
+    "checkin": { "osmId": "way/410047631", "name": "紙のまち資料館", "lat": 34.007972, "lon": 133.573516, "osmMunicipality": "四国中央市", "basis": "施設の地物＝入口付近" },
+    "checkinToSpotM": 0,
+    "confidence": "high",
+    "note": "建物（building=yes）の地物。"
+  },
+  {
+    "candidateName": "川之江城",
+    "municipality": "四国中央市",
+    "spot": { "osmId": "way/410680285", "name": "川之江城天守閣", "lat": 34.013016, "lon": 133.567547, "osmMunicipality": "四国中央市" },
+    "checkin": null,
+    "checkinToSpotM": null,
+    "confidence": "low",
+    "note": "三の丸（広場）の地物は見つからなかった。城山公園（way/55973751）の中心は天守閣から29m、城山（山頂 node/7635368321）から43m で、有料の天守の近くの山頂部にあたるため checkin にしていない。"
+  },
+  {
+    "candidateName": "金砂湖",
+    "municipality": "四国中央市",
+    "spot": { "osmId": "relation/6198392", "name": "金砂湖", "lat": 33.924652, "lon": 133.537198, "osmMunicipality": "四国中央市" },
+    "checkin": { "osmId": "way/407848456", "name": "金砂湖畔公園", "lat": 33.929052, "lon": 133.524973, "osmMunicipality": "四国中央市", "basis": "金砂湖畔公園の地物の中心（船型遊具・資料展示館付近かは不明）" },
+    "checkinToSpotM": 1229,
+    "confidence": "medium",
+    "note": "spot は湖（水域）の代表点でチェックインには使わない。金砂湖畔公園は node/4039398889（33.928845,133.524036）もある。船型遊具・資料展示館の地物はなく、湖岸や平野橋から離れているか現地確認が必要。"
+  },
+  {
+    "candidateName": "富郷渓谷",
+    "municipality": "四国中央市",
+    "spot": { "osmId": "way/60567117", "name": "富郷渓谷", "lat": 33.901168, "lon": 133.484498, "osmMunicipality": "四国中央市" },
+    "checkin": { "osmId": "way/417835685", "name": "富郷キャンプ場", "lat": 33.901764, "lon": 133.485347, "osmMunicipality": "四国中央市", "basis": "富郷第1キャンプ場（管理棟付近）に当たると考えたキャンプ場の地物の中心" },
+    "checkinToSpotM": 103,
+    "confidence": "medium",
+    "note": "OSM の名前は「富郷キャンプ場」で「第1」かは不明。中心は富郷沈下橋（way/416627130）から57m と川に近く、管理棟・駐車場の地物もないため、河原・水際から離れているか現地確認が必要。spot の「富郷渓谷」は名前の付いた線の地物（同名が3本）。代替として富郷ダム出会いの広場（way/619013041、33.884458,133.480109、spot から1902m）がある。"
+  },
+  {
+    "candidateName": "三島公園",
+    "municipality": "四国中央市",
+    "spot": { "osmId": "way/55975399", "name": "三島公園", "lat": 33.971932, "lon": 133.559405, "osmMunicipality": "四国中央市" },
+    "checkin": { "osmId": "way/55975399", "name": "三島公園", "lat": 33.971932, "lon": 133.559405, "osmMunicipality": "四国中央市", "basis": "公園の地物の中心（芝生広場・こども広場かは不明）" },
+    "checkinToSpotM": 0,
+    "confidence": "medium",
+    "note": "芝生広場・こども広場・展望スペースの地物は見つからなかった。中心が斜面にならないか現地確認。"
+  },
+  {
+    "candidateName": "具定展望台",
+    "municipality": "四国中央市",
+    "spot": { "osmId": "way/407841226", "name": "具定展望台", "lat": 33.957929, "lon": 133.525247, "osmMunicipality": "四国中央市" },
+    "checkin": { "osmId": "way/407841226", "name": "具定展望台", "lat": 33.957929, "lon": 133.525247, "osmMunicipality": "四国中央市", "basis": "展望台の園地（leisure=park の地物の中心）" },
+    "checkinToSpotM": 0,
+    "confidence": "medium",
+    "note": "地物は展望台の園地の範囲（leisure=park）。中心が柵際・道路の路肩から離れているか現地確認。"
+  },
+  {
+    "candidateName": "由霊山 三角寺",
+    "municipality": "四国中央市",
+    "spot": { "osmId": "node/4839325648", "name": "第65番札所 三角寺", "lat": 33.967373, "lon": 133.586636, "osmMunicipality": "四国中央市" },
+    "checkin": { "osmId": "node/4839325648", "name": "第65番札所 三角寺", "lat": 33.967373, "lon": 133.586636, "osmMunicipality": "四国中央市", "basis": "寺の地物（山門前の境内かは不明）" },
+    "checkinToSpotM": 0,
+    "confidence": "medium",
+    "note": "山門（鐘楼門）の地物は見つからなかった。本堂前の標石（node/14418545967）が69m。点が石段の途中にならないか現地確認が必要。"
+  },
+  {
+    "candidateName": "暁雨館",
+    "municipality": "四国中央市",
+    "spot": null,
+    "checkin": null,
+    "checkinToSpotM": null,
+    "confidence": "none",
+    "note": "「暁雨館」「暁」「資料館」「庁舎」「土居」で探したが見つからなかった。土居庁舎の地物もない。"
+  },
+  {
+    "candidateName": "四国中央市歴史考古博物館（高原ミュージアム）",
+    "municipality": "四国中央市",
+    "spot": null,
+    "checkin": null,
+    "checkinToSpotM": null,
+    "confidence": "none",
+    "note": "「歴史考古」「高原ミュージアム」「博物館」「ミュージアム」で探したが見つからなかった。"
+  }
+]

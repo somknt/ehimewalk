@@ -1,0 +1,308 @@
+[
+  {
+    "candidateName": "松山城",
+    "municipality": "松山市",
+    "spot": { "osmId": "node/611661255", "name": "松山城", "lat": 33.845651, "lon": 132.765746, "osmMunicipality": "松山市" },
+    "checkin": { "osmId": "node/608402837", "name": "東雲口", "lat": 33.844388, "lon": 132.771703, "osmMunicipality": "松山市", "basis": "ふもとの松山城山ロープウェイ東雲口駅舎（aerialway=station）" },
+    "checkinToSpotM": 568,
+    "confidence": "high",
+    "note": "天守（historic=castle）を spot にした。チェックインは checkinPointNote どおり東雲口駅（同名の駅ノード node/2146658121 もあり、8m 離れている）。駅ノードは駅舎の位置で、入口前かどうかは現地確認が必要。無料で入れる本丸広場の地物は OSM になかった（「本丸|広場|本壇」で探して見つかったのは案内板「松山城　本壇　配置図」node/3702804220 だけ）。"
+  },
+  {
+    "candidateName": "道後温泉本館",
+    "municipality": "松山市",
+    "spot": { "osmId": "way/235751036", "name": "道後温泉本館", "lat": 33.852067, "lon": 132.786405, "osmMunicipality": "松山市" },
+    "checkin": { "osmId": "way/235751036", "name": "道後温泉本館", "lat": 33.852067, "lon": 132.786405, "osmMunicipality": "松山市", "basis": "施設の地物＝本館正面前の広場付近（建物の中心）" },
+    "checkinToSpotM": 0,
+    "confidence": "high",
+    "note": "正面前の広場そのものの地物はないため、建物の地物を使った。建物の中心なので、正面前の広場の位置は現地確認が必要。飛鳥乃湯（163m）・道後放生園足湯（174m）と近い。"
+  },
+  {
+    "candidateName": "道後温泉別館 飛鳥乃湯泉",
+    "municipality": "松山市",
+    "spot": { "osmId": "way/1291330158", "name": "飛鳥乃湯", "lat": 33.852343, "lon": 132.784673, "osmMunicipality": "松山市" },
+    "checkin": { "osmId": "way/1291330158", "name": "飛鳥乃湯", "lat": 33.852343, "lon": 132.784673, "osmMunicipality": "松山市", "basis": "施設の地物＝玄関前付近（建物の中心）" },
+    "checkinToSpotM": 0,
+    "confidence": "medium",
+    "note": "OSM の名前は「飛鳥乃湯」で、正式名「飛鳥乃湯泉」と少し違う（位置・種類 amenity=public_bath から同じ施設と判断）。建物の中心なので玄関前の位置は現地確認が必要。道後温泉本館から163m。"
+  },
+  {
+    "candidateName": "坊っちゃん列車",
+    "municipality": "松山市",
+    "spot": null,
+    "checkin": { "osmId": "node/10836417476", "name": "道後放生園足湯", "lat": 33.850677, "lon": 132.785531, "osmMunicipality": "松山市", "basis": "道後温泉駅前の放生園（足湯）" },
+    "checkinToSpotM": null,
+    "confidence": "medium",
+    "note": "動く列車なので spot の地物はない（「坊っちゃん」で見つかったのは「愛媛道後足湯カフェ 坊っちゃん」だけ）。放生園そのものやからくり時計の地物はなく、放生園内の足湯を使った。道後温泉駅（node/3631894947）から50m。道後温泉本館から174m。別案の梅津寺公園には明治の機関車「伊予鉄道 1」（node/14023405761、historic=locomotive）がある。"
+  },
+  {
+    "candidateName": "石手寺",
+    "municipality": "松山市",
+    "spot": { "osmId": "way/1291330157", "name": "第51番札所 石手寺", "lat": 33.847478, "lon": 132.797114, "osmMunicipality": "松山市" },
+    "checkin": { "osmId": "way/1291330157", "name": "第51番札所 石手寺", "lat": 33.847478, "lon": 132.797114, "osmMunicipality": "松山市", "basis": "施設の地物（境内の中心）。二王門の地物はない" },
+    "checkinToSpotM": 0,
+    "confidence": "medium",
+    "note": "「二王門|仁王門」の地物は OSM になかった。境内の中心は二王門ではないので、二王門前の位置は現地確認が必要。"
+  },
+  {
+    "candidateName": "坂の上の雲ミュージアム",
+    "municipality": "松山市",
+    "spot": { "osmId": "way/216404934", "name": "坂の上の雲ミュージアム", "lat": 33.841802, "lon": 132.769197, "osmMunicipality": "松山市" },
+    "checkin": { "osmId": "way/216404934", "name": "坂の上の雲ミュージアム", "lat": 33.841802, "lon": 132.769197, "osmMunicipality": "松山市", "basis": "施設の地物＝入口付近（建物の中心）" },
+    "checkinToSpotM": 0,
+    "confidence": "high",
+    "note": "建物の中心なので、入口前の正確な位置は現地確認が必要。大街道電停から94m、萬翠荘・東雲口駅と近い。"
+  },
+  {
+    "candidateName": "萬翠荘",
+    "municipality": "松山市",
+    "spot": { "osmId": "way/505266693", "name": "萬翠荘", "lat": 33.842452, "lon": 132.768182, "osmMunicipality": "松山市" },
+    "checkin": { "osmId": "way/505266693", "name": "萬翠荘", "lat": 33.842452, "lon": 132.768182, "osmMunicipality": "松山市", "basis": "施設の地物（建物の中心）。敷地入口の地物はない" },
+    "checkinToSpotM": 0,
+    "confidence": "medium",
+    "note": "checkinPointNote は「敷地入口付近（有料の館内には入らない）」だが、建物の中心しかない。敷地入口の位置は現地確認が必要。"
+  },
+  {
+    "candidateName": "子規記念博物館",
+    "municipality": "松山市",
+    "spot": { "osmId": "node/1423739411", "name": "松山市立子規記念博物館", "lat": 33.849701, "lon": 132.787045, "osmMunicipality": "松山市" },
+    "checkin": { "osmId": "node/1423739411", "name": "松山市立子規記念博物館", "lat": 33.849701, "lon": 132.787045, "osmMunicipality": "松山市", "basis": "施設の地物＝正面玄関前付近" },
+    "checkinToSpotM": 0,
+    "confidence": "high",
+    "note": "点の地物で、正面玄関前かどうかは現地確認が必要。道後公園の湯築城址から229m。"
+  },
+  {
+    "candidateName": "道後公園",
+    "municipality": "松山市",
+    "spot": { "osmId": "way/588273947", "name": "湯築城址", "lat": 33.847666, "lon": 132.786675, "osmMunicipality": "松山市" },
+    "checkin": { "osmId": "node/1423740447", "name": "湯築城資料館", "lat": 33.848147, "lon": 132.785669, "osmMunicipality": "松山市", "basis": "湯築城資料館前の広場" },
+    "checkinToSpotM": 107,
+    "confidence": "high",
+    "note": "「道後公園」は案内板（node/3699302617）としてだけあり、公園の地物はないため、史跡の湯築城址（historic=archaeological_site）を spot にした。ほかに湯築城（node/2460130038、historic=castle）もある。子規記念博物館と近い。"
+  },
+  {
+    "candidateName": "大街道商店街",
+    "municipality": "松山市",
+    "spot": null,
+    "checkin": { "osmId": "way/216393215", "name": "三越 松山店", "lat": 33.840579, "lon": 132.769588, "osmMunicipality": "松山市", "basis": "一番町入口付近の候補（入口脇の百貨店の建物の中心）" },
+    "checkinToSpotM": null,
+    "confidence": "low",
+    "note": "商店街そのもの・アーケード・一番町入口の地物は OSM になかった（「大街道」で見つかるのは電停・バスターミナル・ホテルだけ）。電停（node/265024736）は路面電車の線路上なので使わない。三越の建物の中心は入口ではないので、一番町入口のアーケード内の位置は現地確認が必要。"
+  },
+  {
+    "candidateName": "銀天街",
+    "municipality": "松山市",
+    "spot": { "osmId": "way/204339868", "name": "銀天街GET!", "lat": 33.83565, "lon": 132.768525, "osmMunicipality": "松山市" },
+    "checkin": { "osmId": "relation/2741290", "name": "いよてつ髙島屋", "lat": 33.83542, "lon": 132.761504, "osmMunicipality": "松山市", "basis": "西側入口（松山市駅側）付近の候補（いよてつ髙島屋の建物の中心）" },
+    "checkinToSpotM": 649,
+    "confidence": "low",
+    "note": "商店街そのものの地物はなく、似た名前の商業ビル「銀天街GET!」（shop=mall、東寄り）しかない。西側入口の地物もなく、checkinPointNote にある髙島屋の建物を候補にした。西側入口のアーケード内の位置は現地確認が必要。"
+  },
+  {
+    "candidateName": "松山市総合公園",
+    "municipality": "松山市",
+    "spot": { "osmId": "way/150629605", "name": "松山総合公園", "lat": 33.843448, "lon": 132.740327, "osmMunicipality": "松山市" },
+    "checkin": { "osmId": "way/213563390", "name": "フライブルク城", "lat": 33.844373, "lon": 132.741017, "osmMunicipality": "松山市", "basis": "展望広場の展望塔（城風の展望塔の建物）" },
+    "checkinToSpotM": 121,
+    "confidence": "medium",
+    "note": "公園の地物は way/150629605 と relation/2030446 の2つある（50m 差）。展望塔は「フライブルク城」（historic=castle building=yes）として載っている。建物の中心なので塔の前の広場の位置は現地確認が必要。近くに山頂「大峰ヶ台」（node/2232339905）があるので、それは使わない。東入口のエントランス広場の地物はない。"
+  },
+  {
+    "candidateName": "松山中央公園",
+    "municipality": "松山市",
+    "spot": { "osmId": "way/588269694", "name": "松山中央公園", "lat": 33.808637, "lon": 132.744088, "osmMunicipality": "松山市" },
+    "checkin": { "osmId": "way/109501413", "name": "坊ちゃんスタジアム", "lat": 33.808422, "lon": 132.74755, "osmMunicipality": "松山市", "basis": "坊っちゃんスタジアムの正面広場の候補（スタジアムの中心）" },
+    "checkinToSpotM": 321,
+    "confidence": "medium",
+    "note": "OSM の名前は「坊ちゃんスタジアム」（「っ」なし）。スタジアムの中心はグラウンド内なので、正面広場の位置は現地確認が必要。"
+  },
+  {
+    "candidateName": "愛媛県美術館",
+    "municipality": "松山市",
+    "spot": { "osmId": "way/204405280", "name": "愛媛県美術館", "lat": 33.840554, "lon": 132.762123, "osmMunicipality": "松山市" },
+    "checkin": { "osmId": "way/204405280", "name": "愛媛県美術館", "lat": 33.840554, "lon": 132.762123, "osmMunicipality": "松山市", "basis": "施設の地物＝本館正面入口付近（建物の中心）" },
+    "checkinToSpotM": 0,
+    "confidence": "high",
+    "note": "南館（way/204405282）は別の地物。建物の中心なので正面入口前の位置は現地確認が必要。"
+  },
+  {
+    "candidateName": "伊佐爾波神社",
+    "municipality": "松山市",
+    "spot": { "osmId": "relation/6604925", "name": "伊佐爾波神社", "lat": 33.85075, "lon": 132.788961, "osmMunicipality": "松山市" },
+    "checkin": { "osmId": "node/8332107227", "name": "伊佐爾波神社", "lat": 33.850661, "lon": 132.788023, "osmMunicipality": "松山市", "basis": "石段下の鳥居付近の候補（社殿の西にある historic=memorial の地物）" },
+    "checkinToSpotM": 87,
+    "confidence": "medium",
+    "note": "楼門・鳥居の地物はない。社殿（relation）の西87m にある同名の historic=memorial（社号碑などと思われる）を石段下の候補にした。車道に近い可能性があるので現地確認が必要。"
+  },
+  {
+    "candidateName": "松山神社",
+    "municipality": "松山市",
+    "spot": { "osmId": "way/736548838", "name": "松山神社", "lat": 33.856616, "lon": 132.783367, "osmMunicipality": "松山市" },
+    "checkin": { "osmId": "way/736548838", "name": "松山神社", "lat": 33.856616, "lon": 132.783367, "osmMunicipality": "松山市", "basis": "施設の地物＝拝殿前の広場付近（社殿の建物の中心）" },
+    "checkinToSpotM": 0,
+    "confidence": "medium",
+    "note": "OSM の名前は旧称「松山神社」のまま（「東照宮」では見つからない）。社殿の建物の中心なので、拝殿前の広場の位置は現地確認が必要。"
+  },
+  {
+    "candidateName": "圓光寺",
+    "municipality": "松山市",
+    "spot": null,
+    "checkin": null,
+    "checkinToSpotM": null,
+    "confidence": "none",
+    "note": "「円光|圓光|光寺」で探したが、松山市内の円光寺はなかった（今治市の円光寺 way/886905281 だけ）。"
+  },
+  {
+    "candidateName": "梅津寺",
+    "municipality": "松山市",
+    "spot": { "osmId": "node/3634554444", "name": "梅津寺", "lat": 33.87497, "lon": 132.70748, "osmMunicipality": "松山市" },
+    "checkin": { "osmId": "node/3634554444", "name": "梅津寺", "lat": 33.87497, "lon": 132.70748, "osmMunicipality": "松山市", "basis": "梅津寺駅の駅舎前の候補（railway=station の点）" },
+    "checkinToSpotM": 0,
+    "confidence": "medium",
+    "note": "駅の点はホームや線路の上の可能性があるので、改札の外の駅舎前の位置は現地確認が必要。近くに「東京ラブストーリー ロケ地」（node/12582422019、76m）と明治の機関車「伊予鉄道 1」（node/14023405761、60m）がある。梅津寺公園という名前の地物はない。"
+  },
+  {
+    "candidateName": "三津浜",
+    "municipality": "松山市",
+    "spot": null,
+    "checkin": null,
+    "checkinToSpotM": null,
+    "confidence": "none",
+    "note": "町並み・旧濱田医院・ミツハマルの地物は OSM になかった（「三津|濱田|浜田|ミツハマル|住吉|渡し|医院」で探した）。名前に「三津浜」が付く地物は三津浜駅（node/7795593138）・三津浜港FT・三津浜緑地・三津浜図書館などがあるが、町並みの代表地点ではないので使わない。"
+  },
+  {
+    "candidateName": "鹿島",
+    "municipality": "松山市",
+    "spot": { "osmId": "way/131080227", "name": "鹿島", "lat": 33.974354, "lon": 132.764551, "osmMunicipality": "松山市" },
+    "checkin": { "osmId": "way/585247703", "name": "鹿島渡船待合所", "lat": 33.974725, "lon": 132.769867, "osmMunicipality": "松山市", "basis": "本土側の鹿島公園渡船待合所" },
+    "checkinToSpotM": 492,
+    "confidence": "high",
+    "note": "待合所のまわりに「北温海岸防波堤竣工記念」（58m）や「四国のみち」案内板があり、本土側の建物と判断した。建物の中心なので、桟橋から離れた入口前の位置は現地確認が必要。"
+  },
+  {
+    "candidateName": "松山観光港",
+    "municipality": "松山市",
+    "spot": { "osmId": "way/216700494", "name": "松山観光港", "lat": 33.88866, "lon": 132.704327, "osmMunicipality": "松山市" },
+    "checkin": { "osmId": "way/216700494", "name": "松山観光港", "lat": 33.88866, "lon": 132.704327, "osmMunicipality": "松山市", "basis": "施設の地物＝ターミナルビル（正面入口・待合ロビー付近、建物の中心）" },
+    "checkinToSpotM": 0,
+    "confidence": "high",
+    "note": "ターミナルの建物（amenity=ferry_terminal building=yes）。建物の中心は待合ロビー付近と思われるが、岸壁側でないことを現地確認する。"
+  },
+  {
+    "candidateName": "下灘駅",
+    "municipality": "伊予市",
+    "spot": { "osmId": "node/7834237031", "name": "下灘", "lat": 33.655418, "lon": 132.589412, "osmMunicipality": "伊予市" },
+    "checkin": { "osmId": "node/7834237031", "name": "下灘", "lat": 33.655418, "lon": 132.589412, "osmMunicipality": "伊予市", "basis": "駅の入口付近の候補（railway=station の点）" },
+    "checkinToSpotM": 0,
+    "confidence": "medium",
+    "note": "駅の点はホームの上の可能性があるので、駅舎の外の位置は現地確認が必要。西約200m の臨時駐車場の地物はない。"
+  },
+  {
+    "candidateName": "ふたみシーサイド公園",
+    "municipality": "伊予市",
+    "spot": { "osmId": "way/906031517", "name": "ふたみシーサイド公園", "lat": 33.685792, "lon": 132.634595, "osmMunicipality": "伊予市" },
+    "checkin": { "osmId": "node/5537507321", "name": "道の駅 ふたみ ふたみシーサイド公園", "lat": 33.685331, "lon": 132.634196, "osmMunicipality": "伊予市", "basis": "道の駅の建物前の広場の候補（highway=services の点）" },
+    "checkinToSpotM": 63,
+    "confidence": "medium",
+    "note": "道の駅の点で、建物前の広場かどうかは現地確認が必要。砂浜・護岸から離れていることを確認する。"
+  },
+  {
+    "candidateName": "五色姫海浜公園",
+    "municipality": "伊予市",
+    "spot": null,
+    "checkin": null,
+    "checkinToSpotM": null,
+    "confidence": "none",
+    "note": "「五色」「五色姫|かに広場|五色浜」で探したが、公園・かに広場の地物はなかった。近くには伊予五色姫郵便局（node/1423730383）と五色濱神社（node/13371370190）があるだけ。"
+  },
+  {
+    "candidateName": "谷上山",
+    "municipality": "伊予市",
+    "spot": { "osmId": "node/7607816795", "name": "谷上山", "lat": 33.735333, "lon": 132.731731, "osmMunicipality": "伊予市" },
+    "checkin": { "osmId": "node/12848314837", "name": "谷上山第二展望台", "lat": 33.745475, "lon": 132.729923, "osmMunicipality": "伊予市", "basis": "第二展望台の駐車場脇の自由広場の候補（leisure=park の点）" },
+    "checkinToSpotM": 1140,
+    "confidence": "medium",
+    "note": "公園の地物はなく、spot は山頂（natural=peak）にした。第二展望台は leisure=park の点で、宝珠寺（node/2627879245）から133m。山頂の点と1140m 離れており、山頂付近の宝珠寺の近くに第二展望台があるという説明と山頂の点の位置が合わない可能性がある。展望台の柵・崖から離れた広場の位置は現地確認が必要。"
+  },
+  {
+    "candidateName": "道の駅 なかやま",
+    "municipality": "伊予市",
+    "spot": { "osmId": "way/1135079864", "name": "道の駅なかやま", "lat": 33.669988, "lon": 132.694764, "osmMunicipality": "伊予市" },
+    "checkin": { "osmId": "way/1135079864", "name": "道の駅なかやま", "lat": 33.669988, "lon": 132.694764, "osmMunicipality": "伊予市", "basis": "施設の地物（highway=services の中心）。ウッドクラフトセンターの地物はない" },
+    "checkinToSpotM": 0,
+    "confidence": "medium",
+    "note": "道の駅の区域の中心で、駐車場の中の可能性がある。ウッドクラフトセンター（産直市）の建物前の位置は現地確認が必要。"
+  },
+  {
+    "candidateName": "えひめ森林公園",
+    "municipality": "伊予市",
+    "spot": { "osmId": "node/5276492023", "name": "えひめ森林公園キャンプ場", "lat": 33.747424, "lon": 132.739828, "osmMunicipality": "伊予市" },
+    "checkin": null,
+    "checkinToSpotM": null,
+    "confidence": "low",
+    "note": "公園そのものの地物はなく、園内のキャンプ場しかない。公園管理事務所・森林学習展示館の地物はない（半径1500m 内に見つからず）。"
+  },
+  {
+    "candidateName": "しおさい公園",
+    "municipality": "伊予市",
+    "spot": { "osmId": "way/588269078", "name": "伊予市しおさい公園", "lat": 33.744494, "lon": 132.683304, "osmMunicipality": "伊予市" },
+    "checkin": { "osmId": "way/588269078", "name": "伊予市しおさい公園", "lat": 33.744494, "lon": 132.683304, "osmMunicipality": "伊予市", "basis": "施設の地物（公園の中心）。芝生広場入口・市民体育館の地物はない" },
+    "checkinToSpotM": 0,
+    "confidence": "medium",
+    "note": "公園の中心は有料の競技場などの中の可能性がある。無料の芝生広場の入口か市民体育館前の位置は現地確認が必要。"
+  },
+  {
+    "candidateName": "太山寺",
+    "municipality": "松山市",
+    "spot": { "osmId": "node/2387968017", "name": "第52番札所 太山寺 (Taisan-ji)", "lat": 33.885004, "lon": 132.715021, "osmMunicipality": "松山市" },
+    "checkin": { "osmId": "node/2387968017", "name": "第52番札所 太山寺 (Taisan-ji)", "lat": 33.885004, "lon": 132.715021, "osmMunicipality": "松山市", "basis": "施設の地物（寺の点）。仁王門・駐車場の地物はない" },
+    "checkinToSpotM": 0,
+    "confidence": "medium",
+    "note": "仁王門・参拝者用駐車場の地物はない。「中務茂兵衛の標石　（太山寺一の門）」（node/14414959208）は一の門で、仁王門ではない。仁王門前か駐車場脇の位置は現地確認が必要。"
+  },
+  {
+    "candidateName": "子規堂",
+    "municipality": "松山市",
+    "spot": { "osmId": "way/204405278", "name": "子規堂", "lat": 33.83458, "lon": 132.763407, "osmMunicipality": "松山市" },
+    "checkin": { "osmId": "way/204405278", "name": "子規堂", "lat": 33.83458, "lon": 132.763407, "osmMunicipality": "松山市", "basis": "施設の地物＝入口前の広場付近（建物の中心）" },
+    "checkinToSpotM": 0,
+    "confidence": "high",
+    "note": "建物の中心なので入口前の広場の位置は現地確認が必要。"
+  },
+  {
+    "candidateName": "道の駅 風早の郷 風和里",
+    "municipality": "松山市",
+    "spot": { "osmId": "node/2210736689", "name": "道の駅風早の郷", "lat": 33.996722, "lon": 132.771985, "osmMunicipality": "松山市" },
+    "checkin": { "osmId": "node/2210736689", "name": "道の駅風早の郷", "lat": 33.996722, "lon": 132.771985, "osmMunicipality": "松山市", "basis": "施設の地物（highway=services の点）" },
+    "checkinToSpotM": 0,
+    "confidence": "medium",
+    "note": "OSM の名前に「風和里」はない。道の駅の点で、建物前の広場かどうか（海岸側でないこと）は現地確認が必要。"
+  },
+  {
+    "candidateName": "伊豫岡八幡神社",
+    "municipality": "伊予市",
+    "spot": null,
+    "checkin": null,
+    "checkinToSpotM": null,
+    "confidence": "none",
+    "note": "「伊豫岡|伊予岡|八幡」（伊予市内）と「伊豫岡|伊予岡」（全域）で探したが見つからなかった（松前町のバス停「伊予岡田」だけ）。"
+  },
+  {
+    "candidateName": "なかやまフラワーハウス（栗の里公園）",
+    "municipality": "伊予市",
+    "spot": null,
+    "checkin": null,
+    "checkinToSpotM": null,
+    "confidence": "none",
+    "note": "「フラワー|栗の里」（伊予市内）と「フラワーハウス|栗の里」（全域）で探したが見つからなかった。"
+  },
+  {
+    "candidateName": "ふたみ潮風ふれあい公園",
+    "municipality": "伊予市",
+    "spot": null,
+    "checkin": null,
+    "checkinToSpotM": null,
+    "confidence": "none",
+    "note": "「潮風|ふれあい」（伊予市内）と「潮風ふれあい|ふれあいの館」（全域）で探したが見つからなかった。"
+  }
+]

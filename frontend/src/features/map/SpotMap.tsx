@@ -2,25 +2,35 @@
 // OpenStreetMap のタイル利用規約に従い、出典を地図の右下に表示する。利用者が増えたら、商用利用できる地図サービスに切り替える。
 // 現在地は、利用者が許可したときだけ、この地図を開いている間に取得して自分のキャラクターで表示する。
 // 現在地は端末の外に送らず、保存もしない（チェックインのときだけ、判定のためにその時点の位置を送る）。
-// 近くのお店（小スポット）は、アプリに同梱した OpenStreetMap のデータから探す。
+//
+// スポットの出し方（.kiro/specs/ehime-spot-expansion/design.md 6 章）
+// - 拡大率 10 まで：大スポットだけ / 11〜13：中・大 / 14 から：小スポットも
+// - 近くに集まっているピンは、supercluster でまとめて数を出す（押すと拡大する）
+// - 地図は 1 回だけ作り、ピンは表示範囲が変わるたびに描き直す（訪問やフィルターが変わっても地図は作り直さない）
 import L from 'leaflet'
 import 'leaflet/dist/leaflet.css'
 import { useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router'
+import Supercluster from 'supercluster'
 import type { SmallSpot } from '../../api'
 import { pixelSvgString } from '../../components/pixelSvg'
 import { getItem } from '../../data/items'
 import { SPOTS } from '../../data/spots'
+import { categoryLabel, spotCategory } from '../../domain/spotCategories'
 import { shortDescription, SPOT_TIERS, TIER_STYLES, tierRewardText } from '../../domain/spotTiers'
-import type { Character, SpotTier, Visit } from '../../domain/types'
+import type { Character, SpotTier, TouristSpot, Visit } from '../../domain/types'
 import { buildCharacterLayers } from '../character/characterLayers'
 import { CHARACTER_HEIGHT, CHARACTER_WIDTH } from '../character/sprites'
-import { SPOT_OBJECT_SIZE, spotObject } from './spotObjects'
+import { CROWN_MARK, SHOP_OBJECT, SPOT_OBJECT_SIZE, STAR_MARK, spotObject } from './spotObjects'
 
 /** 愛媛県の中心付近 */
 const EHIME_CENTER: L.LatLngTuple = [33.84, 132.77]
 /** 現在地がこの範囲（愛媛県のまわり）なら、現在地に地図を寄せる */
 const EHIME_BOUNDS = L.latLngBounds([32.8, 131.9], [34.5, 133.8])
+
+/** この拡大率から中スポット、小スポットを出す */
+export const MEDIUM_MIN_ZOOM = 11
+export const SMALL_SPOT_MIN_ZOOM = 14
 
 export interface MapPosition {
   latitude: number
@@ -31,56 +41,67 @@ export interface MapPosition {
 const escapeHtml = (text: string) =>
   text.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c] ?? c)
 
-/** 大・中・小の目印（ピンの上の小さな札） */
-const tierTag = (tier: SpotTier, size: number) =>
-  `<span style="position:absolute;left:50%;top:${-size}px;transform:translateX(-50%);white-space:nowrap;border-radius:9999px;border:2px solid #3d2b1f;background:${TIER_STYLES[tier].hex};color:#fff;font-size:${size <= 10 ? 9 : 11}px;font-weight:bold;padding:0 ${size <= 10 ? 3 : 6}px;line-height:${size + 2}px">${TIER_SHORT[tier]}</span>`
 const TIER_SHORT: Record<SpotTier, string> = { large: '大', medium: '中', small: '小' }
+const PIN_SIZE: Record<SpotTier, number> = { large: 48, medium: 36, small: 24 }
 
-/** 登録スポットのピン。大スポットは大きく金色のふち、中スポットはひと回り小さく青いふち */
-function spotIcon(spotIndex: number, visited: boolean): L.DivIcon {
-  const spot = SPOTS[spotIndex]
-  const large = spot.tier === 'large'
-  const size = large ? 52 : 36
-  const artSize = large ? 38 : 24
+/**
+ * スポットのピン（ドット絵）。色だけでなく形でも見分けられるようにする
+ * 大：金色の大きなピン＋王冠 / 中：青いピン＋星 / 小：緑の小さな丸
+ */
+function spotIcon(spot: TouristSpot, visited: boolean): L.DivIcon {
+  const tier = spot.tier
+  const size = PIN_SIZE[tier]
+  const artSize = Math.round(size * 0.68)
   const art = pixelSvgString(SPOT_OBJECT_SIZE, SPOT_OBJECT_SIZE, [spotObject(spot).layer], { width: artSize, height: artSize })
-  const ring = TIER_STYLES[spot.tier].hex
-  const check = large ? 20 : 16
-  const badge = visited
-    ? `<span style="position:absolute;top:-5px;right:-5px;width:${check}px;height:${check}px;border-radius:50%;background:#4caf50;border:2px solid #3d2b1f;color:#fff;font-size:${large ? 12 : 10}px;font-weight:bold;display:flex;align-items:center;justify-content:center">✓</span>`
+  const color = TIER_STYLES[tier].hex
+  const mark =
+    tier === 'large'
+      ? `<span style="position:absolute;left:50%;top:-15px;transform:translateX(-50%)">${pixelSvgString(9, 6, [CROWN_MARK], { width: 27, height: 18 })}</span>`
+      : `<span style="position:absolute;left:50%;top:-11px;transform:translateX(-50%);width:20px;height:20px;border-radius:50%;background:${color};border:2px solid #3d2b1f;display:flex;align-items:center;justify-content:center">${pixelSvgString(7, 7, [STAR_MARK], { width: 12, height: 12 })}</span>`
+  const check = visited
+    ? `<span style="position:absolute;bottom:8px;right:-6px;width:18px;height:18px;border-radius:50%;background:#4caf50;border:2px solid #3d2b1f;color:#fff;font-size:11px;font-weight:bold;display:flex;align-items:center;justify-content:center">✓</span>`
     : ''
-  const label = tierTag(spot.tier, large ? 14 : 12)
   return L.divIcon({
     className: '',
     iconSize: [size, size + 12],
     iconAnchor: [size / 2, size + 10],
-    popupAnchor: [0, -size - 6],
-    html: `<div style="position:relative;width:${size}px;height:${size + 12}px">
-      <div style="width:${size}px;height:${size}px;border-radius:50%;background:${visited ? '#eef8ee' : '#fff8ee'};border:${large ? 3 : 2}px solid #3d2b1f;box-shadow:0 0 0 ${large ? 3 : 2}px ${ring},2px 3px 0 ${large ? 3 : 2}px #3d2b1f;display:flex;align-items:center;justify-content:center">${art}</div>
-      <div style="position:absolute;left:${size / 2 - 5}px;top:${size - 2}px;width:0;height:0;border-left:5px solid transparent;border-right:5px solid transparent;border-top:12px solid #3d2b1f"></div>
-      ${label}
-      ${badge}
+    popupAnchor: [0, -size - 8],
+    html: `<div style="position:relative;width:${size}px;height:${size + 12}px" aria-label="${TIER_SHORT[tier]}スポット">
+      <div style="width:${size}px;height:${size}px;border-radius:${tier === 'large' ? '14px' : '50%'};background:${visited ? '#eef8ee' : '#fffdf6'};border:3px solid #3d2b1f;box-shadow:0 0 0 3px ${color},2px 3px 0 3px #3d2b1f;display:flex;align-items:center;justify-content:center">${art}</div>
+      <div style="position:absolute;left:${size / 2 - 6}px;top:${size}px;width:0;height:0;border-left:6px solid transparent;border-right:6px solid transparent;border-top:11px solid #3d2b1f"></div>
+      ${mark}
+      ${check}
     </div>`,
   })
 }
 
-/** 小スポット（近くのお店）の小さなピン。「小」と分かるだけの目印 */
+/** 小スポットのピン（緑の小さな丸・約 24px）。受け取り待ちのお店は ✓ */
 function smallSpotIcon(claimed: boolean): L.DivIcon {
+  const art = pixelSvgString(SPOT_OBJECT_SIZE, SPOT_OBJECT_SIZE, [SHOP_OBJECT], { width: 14, height: 14 })
   return L.divIcon({
     className: '',
-    iconSize: [22, 22],
-    iconAnchor: [11, 11],
-    popupAnchor: [0, -11],
-    html: `<div style="width:22px;height:22px;border-radius:50%;background:${claimed ? '#a5d6a7' : TIER_STYLES.small.hex};border:2px solid #3d2b1f;box-shadow:1px 2px 0 #3d2b1f;display:flex;align-items:center;justify-content:center;color:#fff;font-size:11px;font-weight:bold;line-height:1;opacity:${claimed ? 0.7 : 1}">${claimed ? '✓' : '小'}</div>`,
+    iconSize: [24, 24],
+    iconAnchor: [12, 12],
+    popupAnchor: [0, -12],
+    html: `<div style="width:24px;height:24px;border-radius:50%;background:${claimed ? '#c8e6c9' : TIER_STYLES.small.hex};border:2px solid #3d2b1f;box-shadow:1px 2px 0 #3d2b1f;display:flex;align-items:center;justify-content:center;color:#2e7d32;font-size:12px;font-weight:bold;opacity:${claimed ? 0.75 : 1}">${claimed ? '✓' : art}</div>`,
   })
 }
 
-/** 小スポットのピンを出す地図の拡大率（広く見ているときは出さない） */
-const SMALL_SPOT_MIN_ZOOM = 14
+/** まとめたピン（数を出す）。中に大スポットがあれば金、中スポットがあれば青、小だけなら緑 */
+function clusterIcon(count: number, tier: SpotTier): L.DivIcon {
+  const size = count >= 50 ? 46 : count >= 10 ? 40 : 34
+  return L.divIcon({
+    className: '',
+    iconSize: [size, size],
+    iconAnchor: [size / 2, size / 2],
+    html: `<div style="width:${size}px;height:${size}px;border-radius:50%;background:${TIER_STYLES[tier].hex};border:3px solid #3d2b1f;box-shadow:0 0 0 3px #fff,2px 3px 0 3px #3d2b1f;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:bold;font-size:14px;text-shadow:1px 1px 0 #3d2b1f">${count}</div>`,
+  })
+}
 
-const LEGEND: { tier: SpotTier; label: string; size: number; note?: string }[] = [
-  { tier: 'large', label: '大スポット', size: 22 },
-  { tier: 'medium', label: '中スポット', size: 18 },
-  { tier: 'small', label: '小スポット（お店）', size: 15, note: '近くを拡大すると表示' },
+const LEGEND: { tier: SpotTier; label: string; note?: string }[] = [
+  { tier: 'large', label: '大スポット（王冠）' },
+  { tier: 'medium', label: '中スポット（星）', note: '少し拡大すると表示' },
+  { tier: 'small', label: '小スポット（お店など）', note: '近くを拡大すると表示' },
 ]
 
 /** 現在地を表す、自分のキャラクター（歩いているように揺れる） */
@@ -97,6 +118,36 @@ function walkerIcon(character: Character): L.DivIcon {
   })
 }
 
+type PointProps = { kind: 'spot'; index: number } | { kind: 'small'; index: number }
+const TIER_RANK: Record<SpotTier, number> = { large: 0, medium: 1, small: 2 }
+
+function spotPopup(spot: TouristSpot, visited: boolean, onOpen: () => void): HTMLElement {
+  const reward = getItem(spot.rewardItemId)
+  const large = spot.tier === 'large'
+  const popup = document.createElement('div')
+  popup.style.maxWidth = large ? '240px' : '210px'
+  const iconSize = large ? 48 : 32
+  const icon = pixelSvgString(SPOT_OBJECT_SIZE, SPOT_OBJECT_SIZE, [spotObject(spot).layer], { width: iconSize, height: iconSize })
+  popup.innerHTML = `<div style="display:flex;gap:8px;align-items:center">
+      <div style="flex:none;width:${iconSize + 10}px;height:${iconSize + 10}px;border-radius:12px;border:2px solid ${TIER_STYLES[spot.tier].hex};background:#fff8ee;display:flex;align-items:center;justify-content:center">${icon}</div>
+      <div>
+        <span style="display:inline-block;border-radius:9999px;background:${TIER_STYLES[spot.tier].hex};color:#fff;font-size:11px;font-weight:bold;padding:0 6px">${SPOT_TIERS[spot.tier].label}</span>
+        <p style="font-weight:bold;font-size:${large ? 16 : 15}px;margin:2px 0 0;line-height:1.3">${escapeHtml(spot.name)}</p>
+        <p style="margin:1px 0 0;color:#6b5546;font-size:12px">${escapeHtml(categoryLabel(spotCategory(spot)))}・${escapeHtml(spot.municipality)}・${visited ? '訪問済み' : '未訪問'}</p>
+      </div>
+    </div>
+    <p style="margin:6px 0 0;font-size:${large ? 13 : 12}px;line-height:1.5">${escapeHtml(large ? spot.description : shortDescription(spot))}</p>
+    ${reward ? `<p style="margin:4px 0 0;font-size:13px">限定アイテム：<b>${visited ? escapeHtml(reward.name) : '？？？（はじめて訪れるともらえる）'}</b></p>` : ''}
+    <p style="margin:2px 0 0;font-size:12px;color:#8a4a05;font-weight:bold">${escapeHtml(tierRewardText(spot.tier))}</p>`
+  const button = document.createElement('button')
+  button.type = 'button'
+  button.textContent = 'くわしく見る・チェックイン'
+  button.style.cssText = 'margin-top:8px;min-height:40px;width:100%;border:3px solid #3d2b1f;border-radius:10px;background:#ffd27a;font-weight:bold;cursor:pointer'
+  button.addEventListener('click', onOpen)
+  popup.appendChild(button)
+  return popup
+}
+
 export function SpotMap({
   visits,
   character,
@@ -104,12 +155,14 @@ export function SpotMap({
   focusSpotId,
   onPosition,
   onLocationError,
+  spots = SPOTS,
   smallSpots = [],
   claimedSmallSpotIds = [],
   onSmallSpotDemo,
   focusPoint,
   fullScreen = false,
   hideLegend = false,
+  onViewChange,
 }: {
   /** 画面いっぱいに出す（冒険の画面）。下の「スポット一覧」のぶん、ボタンと出典を上げる */
   fullScreen?: boolean
@@ -119,9 +172,11 @@ export function SpotMap({
   focusPoint?: { latitude: number; longitude: number; at: number }
   visits: readonly Visit[]
   character: Character
-  /** 近くのお店（小スポット） */
+  /** 地図に出す中・大スポット（フィルターで絞り込んだもの） */
+  spots?: readonly TouristSpot[]
+  /** 小スポット */
   smallSpots?: readonly SmallSpot[]
-  /** 今日チェックインしたお店 */
+  /** いまは報酬を受け取れない小スポット */
   claimedSmallSpotIds?: readonly string[]
   /** デモモードだけ：お店のポップアップから「着いたことにする」 */
   onSmallSpotDemo?: (spot: SmallSpot) => void
@@ -131,34 +186,34 @@ export function SpotMap({
   focusSpotId?: { spotId: string; at: number }
   onPosition?: (position: MapPosition) => void
   onLocationError?: (code: number) => void
+  /** 表示している範囲の中心と拡大率が変わったとき（小スポットを範囲で読み込むため） */
+  onViewChange?: (view: { latitude: number; longitude: number; zoom: number }) => void
 }) {
   const container = useRef<HTMLDivElement>(null)
   const map = useRef<L.Map | null>(null)
   const walker = useRef<L.Marker | null>(null)
   const accuracyCircle = useRef<L.Circle | null>(null)
+  const pinLayer = useRef<L.LayerGroup | null>(null)
   const spotMarkers = useRef(new Map<string, L.Marker>())
+  const renderPins = useRef<() => void>(() => undefined)
   const centeredOnMe = useRef(false)
   const lastPosition = useRef<MapPosition | null>(null)
   const [hasPosition, setHasPosition] = useState(false)
   const [popupOpen, setPopupOpen] = useState(false)
   const navigate = useNavigate()
-  const visitedKey = visits.map((v) => v.spotId).sort().join(',')
   // コールバックは毎回新しくなるため、最新のものを ref に入れて使う
-  const callbacks = useRef({ onPosition, onLocationError })
+  const callbacks = useRef({ onPosition, onLocationError, onViewChange, navigate, onSmallSpotDemo })
   const characterRef = useRef(character)
   useEffect(() => {
-    callbacks.current = { onPosition, onLocationError }
+    callbacks.current = { onPosition, onLocationError, onViewChange, navigate, onSmallSpotDemo }
     characterRef.current = character
-  }, [onPosition, onLocationError, character])
+  }, [onPosition, onLocationError, onViewChange, navigate, onSmallSpotDemo, character])
 
-  // 地図とスポットのピン
+  // 地図（1 回だけ作る）
   useEffect(() => {
     if (!container.current) return
-    const visited = new Set(visitedKey ? visitedKey.split(',') : [])
     const m = L.map(container.current, { center: EHIME_CENTER, zoom: 9, scrollWheelZoom: false, zoomControl: true })
     map.current = m
-    // 地図を作り直したときは、もう一度現在地に寄せる
-    centeredOnMe.current = false
     m.on('popupopen', () => setPopupOpen(true))
     m.on('popupclose', () => setPopupOpen(false))
     // 画面の大きさが変わったら（スマホのアドレスバーの出入りなど）、地図の大きさを合わせ直す
@@ -168,109 +223,147 @@ export function SpotMap({
       maxZoom: 19,
       attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
     }).addTo(m)
-
-    const markers = spotMarkers.current
-    const bounds: L.LatLngTuple[] = []
-    SPOTS.forEach((spot, index) => {
-      const isVisited = visited.has(spot.spotId)
-      const position: L.LatLngTuple = [spot.latitude, spot.longitude]
-      bounds.push(position)
-      const reward = getItem(spot.rewardItemId)
-      const large = spot.tier === 'large'
-      const popup = document.createElement('div')
-      popup.style.maxWidth = large ? '240px' : '210px'
-      // 大スポット：アイコンとくわしい説明 / 中スポット：小さめのアイコンと短い説明
-      const iconSize = large ? 48 : 32
-      const icon = pixelSvgString(SPOT_OBJECT_SIZE, SPOT_OBJECT_SIZE, [spotObject(spot).layer], { width: iconSize, height: iconSize })
-      popup.innerHTML = `<div style="display:flex;gap:8px;align-items:center">
-          <div style="flex:none;width:${iconSize + 10}px;height:${iconSize + 10}px;border-radius:12px;border:2px solid ${TIER_STYLES[spot.tier].hex};background:#fff8ee;display:flex;align-items:center;justify-content:center">${icon}</div>
-          <div>
-            <span style="display:inline-block;border-radius:9999px;background:${TIER_STYLES[spot.tier].hex};color:#fff;font-size:11px;font-weight:bold;padding:0 6px">${SPOT_TIERS[spot.tier].label}</span>
-            <p style="font-weight:bold;font-size:${large ? 16 : 15}px;margin:2px 0 0;line-height:1.3">${escapeHtml(spot.name)}</p>
-            <p style="margin:1px 0 0;color:#6b5546;font-size:12px">${escapeHtml(spot.municipality)}・${isVisited ? '訪問済み' : '未訪問'}</p>
-          </div>
-        </div>
-        <p style="margin:6px 0 0;font-size:${large ? 13 : 12}px;line-height:1.5">${escapeHtml(large ? spot.description : shortDescription(spot))}</p>
-        ${reward ? `<p style="margin:4px 0 0;font-size:13px">限定アイテム：<b>${escapeHtml(reward.name)}</b></p>` : ''}
-        <p style="margin:2px 0 0;font-size:12px;color:#8a4a05;font-weight:bold">${escapeHtml(tierRewardText(spot.tier))}</p>`
-      const button = document.createElement('button')
-      button.type = 'button'
-      button.textContent = 'くわしく見る・チェックイン'
-      button.style.cssText =
-        'margin-top:8px;min-height:40px;width:100%;border:3px solid #3d2b1f;border-radius:10px;background:#ffd27a;font-weight:bold;cursor:pointer'
-      button.addEventListener('click', () => navigate(`/adventure/spots/${spot.spotId}`))
-      popup.appendChild(button)
-      const marker = L.marker(position, { icon: spotIcon(index, isVisited), title: spot.name, alt: spot.name }).addTo(m).bindPopup(popup)
-      markers.set(spot.spotId, marker)
-    })
-    // アニメーションさせると、直後に現在地へ寄せた表示が上書きされるため、最初は動かさずに合わせる
-    if (bounds.length > 0) m.fitBounds(bounds, { padding: [40, 40], maxZoom: 13, animate: false })
-
-    // 前に取得していた現在地があれば、キャラクターを置き直す（地図より先に現在地が分かったときは、ここで寄せる）
-    if (lastPosition.current) {
-      const { latitude, longitude } = lastPosition.current
-      walker.current = L.marker([latitude, longitude], { icon: walkerIcon(characterRef.current), title: '現在地', alt: '現在地', zIndexOffset: 1000 }).addTo(m)
-      if (!centeredOnMe.current && EHIME_BOUNDS.contains([latitude, longitude])) {
-        centeredOnMe.current = true
-        m.setView([latitude, longitude], 16, { animate: false })
-      }
+    pinLayer.current = L.layerGroup().addTo(m)
+    m.fitBounds(
+      SPOTS.map((s): L.LatLngTuple => [s.latitude, s.longitude]),
+      { padding: [30, 30], maxZoom: 13, animate: false },
+    )
+    const onMove = () => {
+      renderPins.current()
+      const c = m.getCenter()
+      callbacks.current.onViewChange?.({ latitude: c.lat, longitude: c.lng, zoom: m.getZoom() })
     }
-
+    m.on('moveend', onMove)
     return () => {
       resize.disconnect()
+      m.off('moveend', onMove)
       m.remove()
       map.current = null
       walker.current = null
       accuracyCircle.current = null
-      markers.clear()
+      pinLayer.current = null
     }
-  }, [visitedKey, navigate])
+  }, [])
 
-  // 近くのお店（小スポット）のピン。広く見ているときは隠す
+  // ピン（中・大・小）。表示範囲・拡大率・データが変わるたびに描き直す
+  const visitedKey = visits.map((v) => v.spotId).sort().join(',')
+  const spotsKey = spots.map((s) => s.spotId).join(',')
   const smallKey = smallSpots.map((s) => s.osmId).join(',')
   const claimedKey = [...claimedSmallSpotIds].sort().join(',')
-  const smallSpotsRef = useRef(smallSpots)
-  const demoRef = useRef(onSmallSpotDemo)
+  const dataRef = useRef({ spots, smallSpots })
   useEffect(() => {
-    smallSpotsRef.current = smallSpots
-    demoRef.current = onSmallSpotDemo
-  }, [smallSpots, onSmallSpotDemo])
+    dataRef.current = { spots, smallSpots }
+  }, [spots, smallSpots])
   useEffect(() => {
     const m = map.current
-    if (!m || !smallKey) return
+    const layer = pinLayer.current
+    if (!m || !layer) return
+    const { spots: majorSpots, smallSpots: small } = dataRef.current
+    const visited = new Set(visitedKey ? visitedKey.split(',') : [])
     const claimed = new Set(claimedKey ? claimedKey.split(',') : [])
-    const layer = L.layerGroup()
-    for (const spot of smallSpotsRef.current) {
-      // 小スポットは「小スポット」と名前だけ（くわしい情報は出さない）
-      const popup = document.createElement('div')
-      popup.innerHTML = `<p style="margin:0"><span style="display:inline-block;border-radius:9999px;background:${TIER_STYLES.small.hex};color:#fff;font-size:11px;font-weight:bold;padding:0 6px">小スポット</span>${claimed.has(spot.osmId) ? '<span style="margin-left:4px;font-size:11px;color:#2e7d32;font-weight:bold">今日チェックイン済み</span>' : ''}</p>
-        <p style="font-weight:bold;font-size:14px;margin:2px 0 0">${escapeHtml(spot.name)}</p>`
-      if (demoRef.current && !claimed.has(spot.osmId)) {
-        const button = document.createElement('button')
-        button.type = 'button'
-        button.textContent = 'デモ用：着いたことにする'
-        button.style.cssText = 'margin-top:8px;min-height:36px;width:100%;border:3px solid #3d2b1f;border-radius:10px;background:#e4f4e5;font-weight:bold;cursor:pointer'
-        button.addEventListener('click', () => {
-          m.closePopup()
-          demoRef.current?.(spot)
-        })
-        popup.appendChild(button)
+    const points: Supercluster.PointFeature<PointProps>[] = [
+      ...majorSpots.map((spot, index) => ({
+        type: 'Feature' as const,
+        properties: { kind: 'spot' as const, index },
+        geometry: { type: 'Point' as const, coordinates: [spot.longitude, spot.latitude] },
+      })),
+      ...small.map((spot, index) => ({
+        type: 'Feature' as const,
+        properties: { kind: 'small' as const, index },
+        geometry: { type: 'Point' as const, coordinates: [spot.longitude, spot.latitude] },
+      })),
+    ]
+    const tierOf = (p: PointProps): SpotTier => (p.kind === 'small' ? 'small' : majorSpots[p.index].tier)
+    // 大スポットは広く見ていても出す。中は 11 から、小は 14 から（それより前は点として数えない）
+    const indexes = {
+      large: new Supercluster<PointProps>({ radius: 46, maxZoom: 9 }).load(points.filter((p) => tierOf(p.properties) === 'large')),
+      medium: new Supercluster<PointProps>({ radius: 46, maxZoom: 13 }).load(points.filter((p) => tierOf(p.properties) !== 'small')),
+      all: new Supercluster<PointProps>({ radius: 40, maxZoom: 15 }).load(points),
+    }
+    const markers = spotMarkers.current
+    // いま地図に置いているピン（キー → ピン）。表示範囲が変わったときは、増えた分と減った分だけを入れ替える
+    // （開いている情報の吹き出しが、地図の自動スクロールで消えないように）
+    const placed = new Map<string, L.Marker>()
+    layer.clearLayers()
+    markers.clear()
+
+    const render = () => {
+      const zoom = Math.round(m.getZoom())
+      const b = m.getBounds().pad(0.2)
+      const level = zoom >= SMALL_SPOT_MIN_ZOOM ? 'all' : zoom >= MEDIUM_MIN_ZOOM ? 'medium' : 'large'
+      const index = indexes[level]
+      const wanted = new Set<string>()
+      for (const feature of index.getClusters([b.getWest(), b.getSouth(), b.getEast(), b.getNorth()], zoom)) {
+        const [lng, lat] = feature.geometry.coordinates
+        const props = feature.properties as Supercluster.ClusterProperties | PointProps
+        const key =
+          'cluster' in props && props.cluster
+            ? `c:${level}:${zoom}:${props.cluster_id}`
+            : (props as PointProps).kind === 'spot'
+              ? `s:${majorSpots[(props as PointProps).index].spotId}`
+              : `m:${small[(props as PointProps).index].osmId}`
+        wanted.add(key)
+        if (placed.has(key)) continue
+        const add = (marker: L.Marker) => {
+          marker.addTo(layer)
+          placed.set(key, marker)
+          return marker
+        }
+        if ('cluster' in props && props.cluster) {
+          const leaves = index.getLeaves(props.cluster_id, Infinity)
+          const top = leaves.reduce<SpotTier>((acc, leaf) => {
+            const t = tierOf(leaf.properties)
+            return TIER_RANK[t] < TIER_RANK[acc] ? t : acc
+          }, 'small')
+          const marker = add(L.marker([lat, lng], { icon: clusterIcon(props.point_count, top), title: `${props.point_count}か所`, alt: `${props.point_count}か所のスポット` }))
+          const clusterId = props.cluster_id
+          marker.on('click', () => m.setView([lat, lng], Math.max(zoom + 1, Math.min(index.getClusterExpansionZoom(clusterId), 18))))
+          continue
+        }
+        const p = props as PointProps
+        if (p.kind === 'spot') {
+          const spot = majorSpots[p.index]
+          const isVisited = visited.has(spot.spotId)
+          const marker = add(
+            L.marker([spot.latitude, spot.longitude], {
+              icon: spotIcon(spot, isVisited),
+              title: spot.name,
+              alt: spot.name,
+              zIndexOffset: spot.tier === 'large' ? 500 : 200,
+            }).bindPopup(spotPopup(spot, isVisited, () => callbacks.current.navigate(`/adventure/spots/${spot.spotId}`))),
+          )
+          markers.set(spot.spotId, marker)
+        } else {
+          const spot = small[p.index]
+          const isClaimed = claimed.has(spot.osmId)
+          const popup = document.createElement('div')
+          popup.innerHTML = `<p style="margin:0"><span style="display:inline-block;border-radius:9999px;background:${TIER_STYLES.small.hex};color:#fff;font-size:11px;font-weight:bold;padding:0 6px">小スポット</span>${isClaimed ? '<span style="margin-left:4px;font-size:11px;color:#2e7d32;font-weight:bold">受け取り済み（時間をあけるとまた）</span>' : ''}</p>
+            <p style="font-weight:bold;font-size:14px;margin:2px 0 0">${escapeHtml(spot.name)}</p>
+            <p style="margin:1px 0 0;color:#6b5546;font-size:12px">${escapeHtml(spot.category)}・${escapeHtml(tierRewardText('small'))}</p>`
+          if (callbacks.current.onSmallSpotDemo && !isClaimed) {
+            const button = document.createElement('button')
+            button.type = 'button'
+            button.textContent = 'デモ用：着いたことにする'
+            button.style.cssText = 'margin-top:8px;min-height:36px;width:100%;border:3px solid #3d2b1f;border-radius:10px;background:#e4f4e5;font-weight:bold;cursor:pointer'
+            button.addEventListener('click', () => {
+              m.closePopup()
+              callbacks.current.onSmallSpotDemo?.(spot)
+            })
+            popup.appendChild(button)
+          }
+          add(L.marker([spot.latitude, spot.longitude], { icon: smallSpotIcon(isClaimed), title: spot.name, alt: spot.name }).bindPopup(popup))
+        }
       }
-      L.marker([spot.latitude, spot.longitude], { icon: smallSpotIcon(claimed.has(spot.osmId)), title: spot.name, alt: spot.name })
-        .bindPopup(popup)
-        .addTo(layer)
+      for (const [key, marker] of placed) {
+        if (wanted.has(key)) continue
+        layer.removeLayer(marker)
+        placed.delete(key)
+        if (key.startsWith('s:')) markers.delete(key.slice(2))
+      }
     }
-    const sync = () => {
-      if (m.getZoom() >= SMALL_SPOT_MIN_ZOOM) layer.addTo(m)
-      else layer.remove()
-    }
-    sync()
-    m.on('zoomend', sync)
-    return () => {
-      m.off('zoomend', sync)
-      layer.remove()
-    }
-  }, [visitedKey, smallKey, claimedKey])
+    renderPins.current = render
+    render()
+  }, [visitedKey, spotsKey, smallKey, claimedKey])
 
   // キャラクターの見た目が変わったら、現在地のアイコンを差し替える
   useEffect(() => {
@@ -306,8 +399,7 @@ export function SpotMap({
             fillOpacity: 0.12,
             interactive: false,
           }).addTo(m)
-        // 最初の 1 回だけ、愛媛県内にいれば現在地に地図を寄せる
-        // （拡大率 16：近くのお店＝小スポットのピンも見える）
+        // 最初の 1 回だけ、愛媛県内にいれば現在地に地図を寄せる（拡大率 16：小スポットのピンも見える）
         if (!centeredOnMe.current && EHIME_BOUNDS.contains(latLng)) {
           centeredOnMe.current = true
           m.setView(latLng, 16, { animate: false })
@@ -326,14 +418,14 @@ export function SpotMap({
     container.current?.scrollIntoView({ block: 'nearest', behavior: 'smooth' })
   }, [focusPoint])
 
-  // 一覧などから選んだスポットに地図を寄せる
+  // 一覧などから選んだスポットに地図を寄せ、情報を開く（まとめたピンがほどける拡大率にする）
   useEffect(() => {
-    if (!focusSpotId) return
-    const marker = spotMarkers.current.get(focusSpotId.spotId)
-    if (!marker || !map.current) return
-    // アニメーションさせると、情報を開いたときの自動移動で拡大が打ち消されるため、拡大を先に終わらせる
-    map.current.setView(marker.getLatLng(), 15, { animate: false })
-    marker.openPopup()
+    if (!focusSpotId || !map.current) return
+    const spot = dataRef.current.spots.find((s) => s.spotId === focusSpotId.spotId) ?? SPOTS.find((s) => s.spotId === focusSpotId.spotId)
+    if (!spot) return
+    map.current.setView([spot.latitude, spot.longitude], 16, { animate: false })
+    renderPins.current()
+    spotMarkers.current.get(spot.spotId)?.openPopup()
     container.current?.scrollIntoView({ block: 'nearest', behavior: 'smooth' })
   }, [focusSpotId])
 
@@ -344,7 +436,7 @@ export function SpotMap({
   const showAll = () => {
     map.current?.fitBounds(
       SPOTS.map((s): L.LatLngTuple => [s.latitude, s.longitude]),
-      { padding: [40, 40], maxZoom: 13 },
+      { padding: [30, 30], maxZoom: 13 },
     )
   }
 
@@ -372,10 +464,10 @@ export function SpotMap({
           <p key={row.tier} className="flex items-center gap-1.5 py-0.5">
             <span
               aria-hidden="true"
-              className="flex shrink-0 items-center justify-center rounded-full border-2 border-ink text-white"
-              style={{ background: TIER_STYLES[row.tier].hex, width: row.size, height: row.size, fontSize: row.size <= 16 ? 9 : 11 }}
+              className={`flex shrink-0 items-center justify-center border-2 border-ink text-white ${row.tier === 'large' ? 'rounded-md' : 'rounded-full'}`}
+              style={{ background: TIER_STYLES[row.tier].hex, width: row.tier === 'large' ? 22 : row.tier === 'medium' ? 18 : 15, height: row.tier === 'large' ? 22 : row.tier === 'medium' ? 18 : 15, fontSize: 9 }}
             >
-              {TIER_SHORT[row.tier]}
+              {row.tier === 'large' ? '♛' : row.tier === 'medium' ? '★' : TIER_SHORT.small}
             </span>
             <span>
               {row.label}

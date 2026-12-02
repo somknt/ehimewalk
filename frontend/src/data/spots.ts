@@ -2,10 +2,12 @@
 // 座標はチェックイン判定に使うため、誰でも安全に立ち入れる公開エリアに置く。
 // 地域は全国地方公共団体コードで表し、他の市町・他県のデータを追加できるようにしている。
 import type { TouristSpot } from '../domain/types'
+import { EXISTING_SPOT_UPDATES, GENERATED_SPOTS } from './generated/majorSpots'
 
 export const EHIME_PREFECTURE_CODE = '38'
 
-export const SPOTS: readonly TouristSpot[] = [
+/** 最初に登録した 13 か所（ID・座標・半径は変えない。ランクなどの更新は generated/majorSpots.ts の EXISTING_SPOT_UPDATES） */
+const BASE_SPOTS: readonly TouristSpot[] = [
   {
     spotId: 'matsuyama_castle',
     name: '松山城',
@@ -360,11 +362,20 @@ export const SPOTS: readonly TouristSpot[] = [
   },
 ]
 
+/** 休館中なども含む、すべての中・大スポット（訪問の記録を表示するときに使う） */
+export const ALL_SPOTS: readonly TouristSpot[] = [
+  ...BASE_SPOTS.map((spot) => ({ ...spot, ...EXISTING_SPOT_UPDATES[spot.spotId] })),
+  ...GENERATED_SPOTS,
+]
+
+/** いまチェックインできる中・大スポット（地図・一覧・図鑑・AI クエストの候補） */
+export const SPOTS: readonly TouristSpot[] = ALL_SPOTS.filter((spot) => spot.isActive !== false)
+
 /**
  * スポットデータの版。AI クエストのキャッシュのキーに含め、スポットを追加・修正したら上げる
  * （古いデータで作った提案を使い回さないため）
  */
-export const SPOT_DATA_VERSION = '2026-11-25.1'
+export const SPOT_DATA_VERSION = '2026-12-02.1'
 
 /** AI 散策クエストで選べるジャンル。tags は、そのジャンルに合うスポットのタグ（空はすべてのスポット） */
 export const QUEST_GENRES = [
@@ -381,8 +392,11 @@ export function getQuestGenre(id: string) {
   return QUEST_GENRES.find((genre) => genre.id === id)
 }
 
+const SPOTS_BY_ID: ReadonlyMap<string, TouristSpot> = new Map(ALL_SPOTS.map((spot) => [spot.spotId, spot]))
+
+/** スポットを ID で探す（休館中のスポットも返す。isActive で確かめる） */
 export function getSpot(spotId: string): TouristSpot | undefined {
-  return SPOTS.find((spot) => spot.spotId === spotId)
+  return SPOTS_BY_ID.get(spotId)
 }
 
 /** AI クエストで選べる興味ジャンル（登録スポットのタグから作る） */

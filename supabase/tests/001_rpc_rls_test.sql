@@ -82,7 +82,8 @@ select public.admin_set_demo_account(ewq_test.id('c'), true);
 -- ---- 2. 未ログイン（anon）は RPC を呼べない ----
 set local role anon;
 select ewq_test.raises('select public.get_session()', 'permission denied%', '未ログインでは get_session を呼べない');
-select ewq_test.ok((select count(*) from public.items) = 27, '未ログインでもマスタは読める');
+-- 009 で限定アイテムが増えるため「27 件以上」で確かめる
+select ewq_test.ok((select count(*) from public.items) >= 27, '未ログインでもマスタは読める');
 reset role;
 
 -- ---- 3. ユーザー a：キャラクター作成・歩数・コイン ----

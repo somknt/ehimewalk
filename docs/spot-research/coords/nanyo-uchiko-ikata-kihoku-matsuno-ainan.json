@@ -1,0 +1,434 @@
+[
+  {
+    "candidateName": "内子座",
+    "municipality": "内子町",
+    "spot": { "osmId": "way/531197677", "name": "内子座", "lat": 33.551427, "lon": 132.650169, "osmMunicipality": "内子町" },
+    "checkin": null,
+    "checkinToSpotM": null,
+    "confidence": "low",
+    "note": "除外（保存修理工事で2029年春頃まで休館）。spot は劇場の建物で名前は一致するが、checkinPointNote が「再開後に再検討」のため checkin は決めていない。楽屋入口などの地物は OSM になく、半径100m 内に他の地物もない。"
+  },
+  {
+    "candidateName": "八日市・護国の町並み",
+    "municipality": "内子町",
+    "spot": { "osmId": "node/11331559438", "name": "八日市護国町並保存センター", "lat": 33.558863, "lon": 132.654592, "osmMunicipality": "内子町" },
+    "checkin": { "osmId": "node/11331559438", "name": "八日市護国町並保存センター", "lat": 33.558863, "lon": 132.654592, "osmMunicipality": "内子町", "basis": "八日市・護国町並保存センターの入口前（施設の地物＝入口付近）" },
+    "checkinToSpotM": 0,
+    "confidence": "high",
+    "note": "町並み全体の地物はないため、保存センターを spot の代表点にした。高昌寺ねはん佛（node/11330624500）が 116m と近い。"
+  },
+  {
+    "candidateName": "木蝋資料館 上芳我邸",
+    "municipality": "内子町",
+    "spot": { "osmId": "way/532890460", "name": "上芳我家住宅", "lat": 33.557284, "lon": 132.65373, "osmMunicipality": "内子町" },
+    "checkin": { "osmId": "way/532890460", "name": "上芳我家住宅", "lat": 33.557284, "lon": 132.65373, "osmMunicipality": "内子町", "basis": "施設の地物＝建物の中心（有料区域の外の入口前かは未確認）" },
+    "checkinToSpotM": 0,
+    "confidence": "medium",
+    "note": "同じ敷地に「木蝋資料館」（way/532890461、19m、tourism=museum）がある。座標は建物の中心で有料区域の中にあたる可能性があるため、入口前の位置は現地確認が必要。"
+  },
+  {
+    "candidateName": "商いと暮らし博物館",
+    "municipality": "内子町",
+    "spot": { "osmId": "node/11331800857", "name": "内子歴史民俗資料館・商いと暮らし博物館", "lat": 33.552228, "lon": 132.652624, "osmMunicipality": "内子町" },
+    "checkin": { "osmId": "node/11331800857", "name": "内子歴史民俗資料館・商いと暮らし博物館", "lat": 33.552228, "lon": 132.652624, "osmMunicipality": "内子町", "basis": "施設の地物＝博物館の入口付近" },
+    "checkinToSpotM": 0,
+    "confidence": "high",
+    "note": "名前・市町とも一致。"
+  },
+  {
+    "candidateName": "道の駅 内子フレッシュパークからり",
+    "municipality": "内子町",
+    "spot": { "osmId": "way/1135883497", "name": "道の駅内子", "lat": 33.555001, "lon": 132.658438, "osmMunicipality": "内子町" },
+    "checkin": { "osmId": "way/1135883497", "name": "道の駅内子", "lat": 33.555001, "lon": 132.658438, "osmMunicipality": "内子町", "basis": "施設の地物＝道の駅の区域の中心（直売所入口前かは未確認）" },
+    "checkinToSpotM": 0,
+    "confidence": "medium",
+    "note": "「からり」「フレッシュパーク」の名前の地物はなく、内子町内の道の駅の区域「道の駅内子」を当てた。直売所の建物は名前付きの地物がない。駐車場の車路から離れた位置は現地確認が必要。"
+  },
+  {
+    "candidateName": "石畳の水車",
+    "municipality": "内子町",
+    "spot": null,
+    "checkin": null,
+    "checkinToSpotM": null,
+    "confidence": "none",
+    "note": "「石畳|水車|清流園|Seiryu」で検索したが、石畳清流園・水車・駐車場とも OSM で見つからない（石畳東集会所 way/1187590798 のみ）。"
+  },
+  {
+    "candidateName": "弓削神社",
+    "municipality": "内子町",
+    "spot": { "osmId": "node/10310841803", "name": "弓削神社", "lat": 33.633873, "lon": 132.649404, "osmMunicipality": "内子町" },
+    "checkin": { "osmId": "node/10310841803", "name": "弓削神社", "lat": 33.633873, "lon": 132.649404, "osmMunicipality": "内子町", "basis": "施設の地物＝神社（太鼓橋のたもとの境内入口かは未確認）" },
+    "checkinToSpotM": 0,
+    "confidence": "low",
+    "note": "名前・市町は一致（上島町の弓削島の地物とは別）。ただし境内は池に囲まれ橋を渡って参拝するため、神社の点は池の内側（橋の先）にある可能性がある。太鼓橋は OSM に名前付きの地物がない。橋のたもとの位置は現地確認が必要。"
+  },
+  {
+    "candidateName": "小田深山渓谷",
+    "municipality": "内子町",
+    "spot": null,
+    "checkin": null,
+    "checkinToSpotM": null,
+    "confidence": "none",
+    "note": "小田深山渓谷・小田深山キャンプ場は OSM で見つからない（見つかったのは県道・林道の線のみ）。notes の案どおり道の駅小田の郷せせらぎ（way/1135081904）を代わりにする場合は、別候補と同じ地点になる。"
+  },
+  {
+    "candidateName": "高昌寺",
+    "municipality": "内子町",
+    "spot": { "osmId": "way/1221698999", "name": "高昌寺", "lat": 33.560014, "lon": 132.653612, "osmMunicipality": "内子町" },
+    "checkin": { "osmId": "way/1221698999", "name": "高昌寺", "lat": 33.560014, "lon": 132.653612, "osmMunicipality": "内子町", "basis": "施設の地物＝寺の区域の中心（山門前かは未確認）" },
+    "checkinToSpotM": 0,
+    "confidence": "medium",
+    "note": "名前は一致。山門の地物はない。境内の高昌寺ねはん佛（node/11330624500）が 56m。八日市護国町並保存センターと近い。"
+  },
+  {
+    "candidateName": "五十崎凧博物館",
+    "municipality": "内子町",
+    "spot": { "osmId": "node/1423729711", "name": "五十崎凧博物館", "lat": 33.539742, "lon": 132.656661, "osmMunicipality": "内子町" },
+    "checkin": { "osmId": "node/1423729711", "name": "五十崎凧博物館", "lat": 33.539742, "lon": 132.656661, "osmMunicipality": "内子町", "basis": "施設の地物＝博物館の入口付近" },
+    "checkinToSpotM": 0,
+    "confidence": "high",
+    "note": "名前・市町とも一致。"
+  },
+  {
+    "candidateName": "道の駅 小田の郷せせらぎ",
+    "municipality": "内子町",
+    "spot": { "osmId": "way/1135081904", "name": "道の駅小田の郷せせらぎ", "lat": 33.568502, "lon": 132.800721, "osmMunicipality": "内子町" },
+    "checkin": { "osmId": "way/1135081904", "name": "道の駅小田の郷せせらぎ", "lat": 33.568502, "lon": 132.800721, "osmMunicipality": "内子町", "basis": "施設の地物＝道の駅の区域の中心（特産販売所の入口前かは未確認）" },
+    "checkinToSpotM": 0,
+    "confidence": "medium",
+    "note": "名前は一致。販売所の建物は名前付きの地物がない。"
+  },
+  {
+    "candidateName": "佐田岬灯台",
+    "municipality": "伊方町",
+    "spot": { "osmId": "node/930008912", "name": "佐田岬灯台", "lat": 33.34308, "lon": 132.014939, "osmMunicipality": "伊方町" },
+    "checkin": null,
+    "checkinToSpotM": null,
+    "confidence": "low",
+    "note": "spot は灯台（岬の先端）で checkin にはしない。佐田岬灯台駐車場は OSM になく、半径2.5km 内の地物は灯台周辺の碑・案内・展望所と佐田岬灯台キャンプ場（way/79691433、400m）のみ。キャンプ場は駐車場ではないため採用しない。チェックイン地点は現地確認が必要。"
+  },
+  {
+    "candidateName": "道の駅 伊方きらら館",
+    "municipality": "伊方町",
+    "spot": { "osmId": "way/437562715", "name": "道の駅伊方きらら館", "lat": 33.480862, "lon": 132.307541, "osmMunicipality": "伊方町" },
+    "checkin": { "osmId": "way/437562715", "name": "道の駅伊方きらら館", "lat": 33.480862, "lon": 132.307541, "osmMunicipality": "伊方町", "basis": "施設の地物＝道の駅の建物（入口前の広場付近）" },
+    "checkinToSpotM": 0,
+    "confidence": "high",
+    "note": "地物は highway=services かつ building=retail の建物。"
+  },
+  {
+    "candidateName": "道の駅 瀬戸農業公園",
+    "municipality": "伊方町",
+    "spot": { "osmId": "way/437563632", "name": "道の駅瀬戸町", "lat": 33.447542, "lon": 132.258116, "osmMunicipality": "伊方町" },
+    "checkin": { "osmId": "way/437563632", "name": "道の駅瀬戸町", "lat": 33.447542, "lon": 132.258116, "osmMunicipality": "伊方町", "basis": "施設の地物＝道の駅の区域の中心（建物入口前かは未確認）" },
+    "checkinToSpotM": 0,
+    "confidence": "medium",
+    "note": "「瀬戸農業公園」「佐田岬半島ミュージアム」の名前の地物はなく、旧瀬戸町の道の駅「道の駅瀬戸町」を当てた。名前が一致しないため、同じ施設かは要確認。ミュージアムの建物入口の位置も現地確認が必要。"
+  },
+  {
+    "candidateName": "せと風の丘パーク",
+    "municipality": "伊方町",
+    "spot": { "osmId": "way/336848586", "name": "せと風の丘パーク", "lat": 33.435335, "lon": 132.223834, "osmMunicipality": "伊方町" },
+    "checkin": { "osmId": "way/336848586", "name": "せと風の丘パーク", "lat": 33.435335, "lon": 132.223834, "osmMunicipality": "伊方町", "basis": "公園の区域の中心（駐車場脇の園地かは未確認）" },
+    "checkinToSpotM": 0,
+    "confidence": "medium",
+    "note": "名前・市町は一致（所在地の郵便番号の不一致は OSM では判断できない）。駐車場は名前付きの地物がなく、半径500m 内に他の地物もない。風車の直下や柵の外でないか現地確認が必要。"
+  },
+  {
+    "candidateName": "三崎港",
+    "municipality": "伊方町",
+    "spot": { "osmId": "node/929957121", "name": "三崎港", "lat": 33.390387, "lon": 132.117568, "osmMunicipality": "伊方町" },
+    "checkin": { "osmId": "node/3778878688", "name": "佐田岬はなはな 観光案内所", "lat": 33.391047, "lon": 132.11756, "osmMunicipality": "伊方町", "basis": "隣接する佐田岬はなはなの入口前（観光案内所）" },
+    "checkinToSpotM": 73,
+    "confidence": "medium",
+    "note": "spot はフェリー乗り場（amenity=ferry_terminal）。checkin は別候補「佐田岬はなはな」と同じ地点なので、統合を推奨。"
+  },
+  {
+    "candidateName": "ムーンビーチ井野浦",
+    "municipality": "伊方町",
+    "spot": { "osmId": "node/9716993632", "name": "井野浦ムーンビーチキャンプ場", "lat": 33.37247, "lon": 132.109548, "osmMunicipality": "伊方町" },
+    "checkin": { "osmId": "node/9716993632", "name": "井野浦ムーンビーチキャンプ場", "lat": 33.37247, "lon": 132.109548, "osmMunicipality": "伊方町", "basis": "施設の地物＝キャンプ場（海水浴場の駐車場脇かは未確認）" },
+    "checkinToSpotM": 0,
+    "confidence": "low",
+    "note": "砂浜そのもの・駐車場の地物はなく、キャンプ場の点のみ。点が砂浜や水際にないか分からないため、現地確認が必要。近くに阿弥陀池（way/756818485）がある。"
+  },
+  {
+    "candidateName": "佐田岬はなはな",
+    "municipality": "伊方町",
+    "spot": { "osmId": "way/1372628398", "name": "みなとオアシス 佐田岬はなはな", "lat": 33.391037, "lon": 132.117263, "osmMunicipality": "伊方町" },
+    "checkin": { "osmId": "node/3778878688", "name": "佐田岬はなはな 観光案内所", "lat": 33.391047, "lon": 132.11756, "osmMunicipality": "伊方町", "basis": "施設の入口前（館内の観光案内所）" },
+    "checkinToSpotM": 28,
+    "confidence": "high",
+    "note": "三崎港（フェリー乗り場、node/929957121）が checkin から 73m。岸壁側には寄せない。"
+  },
+  {
+    "candidateName": "伽藍山展望台",
+    "municipality": "伊方町",
+    "spot": { "osmId": "node/12306473481", "name": "伽藍山", "lat": 33.401716, "lon": 132.117842, "osmMunicipality": "伊方町" },
+    "checkin": null,
+    "checkinToSpotM": null,
+    "confidence": "low",
+    "note": "展望台の地物はなく、spot は山頂（natural=peak）。山頂は checkin にしない。山頂直下の駐車場は OSM になく、半径600m 内に他の地物もない。"
+  },
+  {
+    "candidateName": "須賀公園",
+    "municipality": "伊方町",
+    "spot": null,
+    "checkin": null,
+    "checkinToSpotM": null,
+    "confidence": "none",
+    "note": "「須賀|須賀の森|須賀公園|三机」で検索したが、伊方町の須賀公園は OSM で見つからない（他市の同名の地物のみ）。"
+  },
+  {
+    "candidateName": "道の駅 広見森の三角ぼうし",
+    "municipality": "鬼北町",
+    "spot": { "osmId": "way/1332418032", "name": "道の駅 広見森の三角ぼうし", "lat": 33.253797, "lon": 132.687039, "osmMunicipality": "鬼北町" },
+    "checkin": { "osmId": "way/1332418032", "name": "道の駅 広見森の三角ぼうし", "lat": 33.253797, "lon": 132.687039, "osmMunicipality": "鬼北町", "basis": "施設の地物＝道の駅の区域の中心（鬼王丸モニュメント前の広場かは未確認）" },
+    "checkinToSpotM": 0,
+    "confidence": "medium",
+    "note": "名前は一致。鬼王丸モニュメントは OSM になく、半径250m 内に他の地物もない。駐車場の車路から離れた位置は現地確認が必要。"
+  },
+  {
+    "candidateName": "道の駅 日吉夢産地",
+    "municipality": "鬼北町",
+    "spot": null,
+    "checkin": null,
+    "checkinToSpotM": null,
+    "confidence": "none",
+    "note": "「日吉|夢産地|柚鬼|夢」で検索したが OSM で見つからない（日吉住民センター node/12289070265 などのみ）。"
+  },
+  {
+    "candidateName": "成川渓谷",
+    "municipality": "鬼北町",
+    "spot": null,
+    "checkin": null,
+    "checkinToSpotM": null,
+    "confidence": "none",
+    "note": "成川渓谷・ネイチャーホテル・ナルカワは OSM で見つからない（バス停「成川」と成川林道の線のみ）。"
+  },
+  {
+    "candidateName": "節安ふれあいの森",
+    "municipality": "鬼北町",
+    "spot": null,
+    "checkin": null,
+    "checkinToSpotM": null,
+    "confidence": "none",
+    "note": "節安ふれあいの森・体験学習施設は OSM で見つからない（県道節安下鍵山線・節安川・節安神社のみ）。"
+  },
+  {
+    "candidateName": "高月温泉",
+    "municipality": "鬼北町",
+    "spot": null,
+    "checkin": null,
+    "checkinToSpotM": null,
+    "confidence": "none",
+    "note": "「高月温泉|ナルカワ|Narukawa」で検索したが OSM で見つからない（宇和島市の高月山などのみ）。"
+  },
+  {
+    "candidateName": "奈良山等妙寺史跡公園",
+    "municipality": "鬼北町",
+    "spot": { "osmId": "way/1537666226", "name": "奈良山等妙寺歴史交流館", "lat": 33.23665, "lon": 132.67378, "osmMunicipality": "鬼北町" },
+    "checkin": { "osmId": "way/1537666226", "name": "奈良山等妙寺歴史交流館", "lat": 33.23665, "lon": 132.67378, "osmMunicipality": "鬼北町", "basis": "施設の地物＝歴史交流館の建物（入口前）" },
+    "checkinToSpotM": 0,
+    "confidence": "high",
+    "note": "史跡公園の区域の地物はなく、歴史交流館を spot の代表点にした。現在の等妙寺（node/5975250789）や旧境内の案内（node/14005945482 など）は別の地点。"
+  },
+  {
+    "candidateName": "安森洞",
+    "municipality": "鬼北町",
+    "spot": null,
+    "checkin": null,
+    "checkinToSpotM": null,
+    "confidence": "none",
+    "note": "「安森|ロマン亭|鍾乳|Yasumori」で検索したが OSM で見つからない（西予市の穴神鍾乳洞のみ）。"
+  },
+  {
+    "candidateName": "鬼北総合公園",
+    "municipality": "鬼北町",
+    "spot": { "osmId": "way/630811189", "name": "鬼北総合公園", "lat": 33.245012, "lon": 132.683495, "osmMunicipality": "鬼北町" },
+    "checkin": { "osmId": "way/630811189", "name": "鬼北総合公園", "lat": 33.245012, "lon": 132.683495, "osmMunicipality": "鬼北町", "basis": "公園の区域の中心（エントランス広場は OSM になし）" },
+    "checkinToSpotM": 0,
+    "confidence": "low",
+    "note": "名前は一致するが、エントランス広場の地物がなく、区域の中心は市越池（way/631191221）の中心から 156m。池のふちや吊り橋から離れたエントランス側の位置は現地確認が必要。道の駅広見森の三角ぼうしと同じ永野市地区。"
+  },
+  {
+    "candidateName": "滑床渓谷",
+    "municipality": "松野町",
+    "spot": null,
+    "checkin": null,
+    "checkinToSpotM": null,
+    "confidence": "none",
+    "note": "「滑床|万年荘|万年|雪輪|ビジターセンター|なめとこ|Nametoko|目黒川」で検索したが、渓谷・滑床ビジターセンター万年荘・雪輪の滝とも OSM で見つからない（県道270号滑床松野線と林道の線のみ）。そのため万年荘の osmMunicipality は判定できない（raw の公式所在地は宇和島市野川）。"
+  },
+  {
+    "candidateName": "道の駅 虹の森公園まつの",
+    "municipality": "松野町",
+    "spot": { "osmId": "way/1014591545", "name": "道の駅虹の森公園まつの", "lat": 33.229534, "lon": 132.710065, "osmMunicipality": "松野町" },
+    "checkin": { "osmId": "way/1014591545", "name": "道の駅虹の森公園まつの", "lat": 33.229534, "lon": 132.710065, "osmMunicipality": "松野町", "basis": "施設の地物＝道の駅の区域の中心（かごもり市場入口前かは未確認）" },
+    "checkinToSpotM": 0,
+    "confidence": "medium",
+    "note": "かごもり市場は OSM になし。おさかな館（node/1423743648）が 40m、森の国ガラス工房（node/12301433926）が 87m で、別候補「おさかな館」と離して置く必要がある。"
+  },
+  {
+    "candidateName": "おさかな館",
+    "municipality": "松野町",
+    "spot": { "osmId": "node/1423743648", "name": "虹の森公園四万十川学習センターおさかな館", "lat": 33.229344, "lon": 132.710424, "osmMunicipality": "松野町" },
+    "checkin": { "osmId": "node/1423743648", "name": "虹の森公園四万十川学習センターおさかな館", "lat": 33.229344, "lon": 132.710424, "osmMunicipality": "松野町", "basis": "施設の地物＝入口付近（有料区域の外かは未確認）" },
+    "checkinToSpotM": 0,
+    "confidence": "high",
+    "note": "名前・市町とも一致。道の駅虹の森公園まつのの区域の中心から 40m。"
+  },
+  {
+    "candidateName": "森の国ぽっぽ温泉",
+    "municipality": "松野町",
+    "spot": { "osmId": "node/6479581996", "name": "森の国 ぽっぽ温泉", "lat": 33.228396, "lon": 132.708434, "osmMunicipality": "松野町" },
+    "checkin": { "osmId": "node/6479581996", "name": "森の国 ぽっぽ温泉", "lat": 33.228396, "lon": 132.708434, "osmMunicipality": "松野町", "basis": "施設の地物＝松丸駅舎内の温泉（駅舎正面の足湯付近）" },
+    "checkinToSpotM": 0,
+    "confidence": "medium",
+    "note": "足湯の地物はない。松丸駅（node/8383580474、railway=station）が 14m で、ホーム・線路側に寄らない駅舎正面の位置は現地確認が必要。"
+  },
+  {
+    "candidateName": "河後森城跡",
+    "municipality": "松野町",
+    "spot": { "osmId": "node/10675535547", "name": "河後森城", "lat": 33.225176, "lon": 132.708382, "osmMunicipality": "松野町" },
+    "checkin": null,
+    "checkinToSpotM": null,
+    "confidence": "low",
+    "note": "spot は城跡（historic=archaeological_site）で山上にあたるため checkin にしない。風呂ヶ谷登城口・駐車場は OSM になし。"
+  },
+  {
+    "candidateName": "芝不器男記念館",
+    "municipality": "松野町",
+    "spot": { "osmId": "node/1423743470", "name": "芝不器男記念館", "lat": 33.227147, "lon": 132.708182, "osmMunicipality": "松野町" },
+    "checkin": { "osmId": "node/1423743470", "name": "芝不器男記念館", "lat": 33.227147, "lon": 132.708182, "osmMunicipality": "松野町", "basis": "施設の地物＝記念館の入口付近" },
+    "checkinToSpotM": 0,
+    "confidence": "high",
+    "note": "名前・市町とも一致。河後森城の点から 220m。"
+  },
+  {
+    "candidateName": "天ヶ滝公園",
+    "municipality": "松野町",
+    "spot": null,
+    "checkin": null,
+    "checkinToSpotM": null,
+    "confidence": "none",
+    "note": "天ヶ滝公園・滝の地物は OSM で見つからない。バス停「天ヶ滝」（node/3152605210）のみで、公園の地点ではないため採用しない。"
+  },
+  {
+    "candidateName": "目黒ふるさと館",
+    "municipality": "松野町",
+    "spot": null,
+    "checkin": null,
+    "checkinToSpotM": null,
+    "confidence": "none",
+    "note": "「目黒」で検索したが、目黒ふるさと館は OSM で見つからない（目黒山山神宮のみ）。"
+  },
+  {
+    "candidateName": "高茂岬",
+    "municipality": "愛南町",
+    "spot": { "osmId": "way/866672274", "name": "高茂埼灯台", "lat": 32.90688, "lon": 132.476296, "osmMunicipality": "愛南町" },
+    "checkin": null,
+    "checkinToSpotM": null,
+    "confidence": "low",
+    "note": "高茂岬そのもの（natural=cape）の地物はなく、spot は岬の灯台。灯台は先端なので checkin にしない。トイレ・駐車場（高茂18番地）は OSM になく、半径1.5km 内に他の地物もない。"
+  },
+  {
+    "candidateName": "紫電改展示館",
+    "municipality": "愛南町",
+    "spot": { "osmId": "way/1057602041", "name": "南レク馬瀬山公園 紫電改展示館", "lat": 32.950222, "lon": 132.549141, "osmMunicipality": "愛南町" },
+    "checkin": null,
+    "checkinToSpotM": null,
+    "confidence": "low",
+    "note": "除外（新展示館の開館後に再検討）。spot は現展示館の建物で名前は一致するが、checkinPointNote が「新展示館の開館後に再検討」のため checkin は決めていない。"
+  },
+  {
+    "candidateName": "宇和海海域公園",
+    "municipality": "愛南町",
+    "spot": null,
+    "checkin": null,
+    "checkinToSpotM": null,
+    "confidence": "none",
+    "note": "「瀬ノ浜|瀬の浜|海域公園|船越|案内待合|グラス|海中|西海」で検索したが、瀬ノ浜観光案内待合所・海域公園とも OSM で見つからない（県道の線のみ）。"
+  },
+  {
+    "candidateName": "南レク御荘公園",
+    "municipality": "愛南町",
+    "spot": { "osmId": "way/905449639", "name": "南レク御荘公園", "lat": 32.964341, "lon": 132.551769, "osmMunicipality": "愛南町" },
+    "checkin": { "osmId": "way/905449639", "name": "南レク御荘公園", "lat": 32.964341, "lon": 132.551769, "osmMunicipality": "愛南町", "basis": "公園の区域の中心（管理事務所・多目的広場入口は OSM になし）" },
+    "checkinToSpotM": 0,
+    "confidence": "low",
+    "note": "名前は一致するが、管理事務所の地物がなく、区域の中心がプールの有料区域でないか分からない。御荘湾ロープウェイ山麓駅（way/1057660792）が 271m。現地確認が必要。"
+  },
+  {
+    "candidateName": "道の駅 みしょうMIC",
+    "municipality": "愛南町",
+    "spot": { "osmId": "way/437439671", "name": "道の駅みしょうMIC", "lat": 32.958907, "lon": 132.561659, "osmMunicipality": "愛南町" },
+    "checkin": { "osmId": "way/890512021", "name": "愛南町観光協会", "lat": 32.958776, "lon": 132.561888, "osmMunicipality": "愛南町", "basis": "道の駅の建物入口前（道の駅内の観光協会の建物）" },
+    "checkinToSpotM": 26,
+    "confidence": "high",
+    "note": "観光協会は tourism=information の建物で、道の駅の区域の中。国道（平城高茂岬線、89m）側には寄せない。"
+  },
+  {
+    "candidateName": "外泊 石垣の里",
+    "municipality": "愛南町",
+    "spot": { "osmId": "node/5537455925", "name": "石垣の里 外泊", "lat": 32.937045, "lon": 132.478134, "osmMunicipality": "愛南町" },
+    "checkin": { "osmId": "node/9718604179", "name": "石垣の里 外泊", "lat": 32.937406, "lon": 132.478512, "osmMunicipality": "愛南町", "basis": "集落入口付近とみなした「石垣の里 外泊」の碑（historic=memorial）" },
+    "checkinToSpotM": 53,
+    "confidence": "low",
+    "note": "集落の区域（relation/14110308、57m）もある。駐車場・休憩所は OSM になく、checkin の碑が集落入口の公共の場所か、民家の敷地や石垣の上でないかは分からない。現地確認が必要。"
+  },
+  {
+    "candidateName": "観自在寺",
+    "municipality": "愛南町",
+    "spot": { "osmId": "way/1060201493", "name": "第40番札所 観自在寺", "lat": 32.96434, "lon": 132.564042, "osmMunicipality": "愛南町" },
+    "checkin": { "osmId": "way/1060201493", "name": "第40番札所 観自在寺", "lat": 32.96434, "lon": 132.564042, "osmMunicipality": "愛南町", "basis": "施設の地物＝境内の区域の中心（山門前の参道かは未確認）" },
+    "checkinToSpotM": 0,
+    "confidence": "medium",
+    "note": "名前は一致。山門の地物はなく、半径300m 内に他の地物もない。標石「中務茂兵衛の標石　（出・観自在寺遍路道）」（node/14414382711）は境内から 300m 以上離れているため使わない。"
+  },
+  {
+    "candidateName": "鹿島",
+    "municipality": "愛南町",
+    "spot": { "osmId": "way/131070732", "name": "鹿島", "lat": 32.945687, "lon": 132.447121, "osmMunicipality": "愛南町" },
+    "checkin": { "osmId": "way/453119863", "name": "国民宿舎レストハウス", "lat": 32.948981, "lon": 132.458111, "osmMunicipality": "愛南町", "basis": "到着桟橋（青桐桟橋）近くの施設" },
+    "checkinToSpotM": 1089,
+    "confidence": "low",
+    "note": "町営荷物預かり施設は OSM になし。checkin は青桐桟橋（way/453121378、桟橋なので不使用）に近い建物で、鹿島海水浴場（way/453121379）から 50m。spot の島の点から 1089m 離れており、同じ島の上にあるかは OSM の名前からは確認できない。渡船は夏季のみ。"
+  },
+  {
+    "candidateName": "須ノ川公園",
+    "municipality": "愛南町",
+    "spot": { "osmId": "way/453018273", "name": "グリーンパークすのかわ", "lat": 33.042609, "lon": 132.487381, "osmMunicipality": "愛南町" },
+    "checkin": null,
+    "checkinToSpotM": null,
+    "confidence": "low",
+    "note": "「須ノ川公園」の名前の地物はなく、近い名前の「グリーンパークすのかわ」（leisure=park）のみ。同じ公園かは要確認。管理事務所（売店）は OSM になし。ゆらり内海（way/453018271）がこの公園から 278m。"
+  },
+  {
+    "candidateName": "ゆらり内海",
+    "municipality": "愛南町",
+    "spot": { "osmId": "way/453018271", "name": "ゆらり内海", "lat": 33.040198, "lon": 132.488167, "osmMunicipality": "愛南町" },
+    "checkin": { "osmId": "way/453018271", "name": "ゆらり内海", "lat": 33.040198, "lon": 132.488167, "osmMunicipality": "愛南町", "basis": "施設の地物＝建物（施設入口前）" },
+    "checkinToSpotM": 0,
+    "confidence": "high",
+    "note": "名前・市町とも一致（amenity=public_bath の建物）。つりさん橋（桟橋、165m）側には寄せない。"
+  },
+  {
+    "candidateName": "松軒山公園",
+    "municipality": "愛南町",
+    "spot": null,
+    "checkin": null,
+    "checkinToSpotM": null,
+    "confidence": "none",
+    "note": "「松軒|しょうけん|太陽の広場」で検索したが OSM で見つからない。"
+  },
+  {
+    "candidateName": "南レク城辺公園",
+    "municipality": "愛南町",
+    "spot": { "osmId": "node/13512418185", "name": "南レク城辺公園", "lat": 32.952983, "lon": 132.5844, "osmMunicipality": "愛南町" },
+    "checkin": { "osmId": "node/13512418185", "name": "南レク城辺公園", "lat": 32.952983, "lon": 132.5844, "osmMunicipality": "愛南町", "basis": "公園の点（管理事務所前かは未確認）" },
+    "checkinToSpotM": 0,
+    "confidence": "medium",
+    "note": "名前は一致。管理事務所は OSM になし。大森山公園（way/905877893、257m）が大森山桜園の候補。"
+  }
+]

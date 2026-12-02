@@ -131,6 +131,27 @@ select public.admin_set_demo_account('<ユーザーの UUID>', true);
 - 受け取った報酬は `spot_rewards` に記録する（座標は持たない。小スポットはお店の ID と名前だけ）
 - 小スポットのお店の場所は、サーバーの `small_spots` で判定する（登録されていないお店ではチェックインできない）
 
+### 愛媛県全域の 3 段階スポット（008〜011）
+
+設計は `.kiro/specs/ehime-spot-expansion/`、調査の結果は `docs/spot-research/REPORT.md`。
+
+| ファイル | 内容 | 作り方 |
+|---|---|---|
+| `migrations/008_spot_system_v2.sql` | spots の拡張（小スポットも入れる）、報酬の設定 `spot_reward_rules`、報酬の履歴の期間キー、二重付与の防止、チェックインの置き換え、範囲の検索・状況・図鑑の RPC | 手で書いたもの |
+| `migrations/009_major_spots_data.sql` | 中・大スポット（20 市町）と限定アイテム | `node frontend/scripts/spots/build-major-spots.mjs` |
+| `migrations/010_small_spots_v2_data.sql` | 小スポット（OSM、県全域） | `node frontend/scripts/spots/fetch-small-spots.mjs --confirm`（まだ作っていない） |
+| `migrations/011_spot_rewards_v3.sql` | 報酬の規則を「初回・再獲得」の形に変える。訪問済みの人に限定アイテムを配る。SSR の 3 件 | 手で書いたもの |
+| `tests/008_spot_system_v2_test.sql` | 008 の動作確認（最後に ROLLBACK）。011 のあとは通らない | |
+| `tests/011_spot_rewards_v3_test.sql` | 011 の動作確認（最後に ROLLBACK） | |
+
+- 実行の状況：008・009 は 2026-12-02 に本番で実行済み。**011 は未実行**（実行するまで、本番の報酬は 008 の額のまま）。010 は小スポットの取得が終わってから。
+- 011 の規則（2026-12-02 決定。`frontend/src/domain/spotTiers.ts` と同じ値）
+  - 小：初回 25 コイン。同じお店は前に受け取ってから 10 時間あけると 20 コイン。1 日 10 回まで
+  - 中：初回 100 コイン＋限定アイテム。前に受け取ってから 3 日（72 時間）あけ、月曜始まりの 1 週間に 1 回 75 コイン
+  - 大：初回 200 コイン＋限定アイテム。日本時間で月が替わるごとに 1 回 150 コイン
+- 011 を実行したあとは、`tests/011_spot_rewards_v3_test.sql` で確かめる（006・008 のテストは額が違うため通らない）。
+- 報酬の額・間隔・半径・1 日の上限は、`public.spot_reward_rules` を SQL Editor で更新すれば変えられる（`first_coin_reward`・`coin_reward`・`repeat_min_hours`・`reward_interval`・`daily_claim_limit`）。画面の説明は `spotTiers.ts` にあるので、変えたらそちらも合わせる。011 を実行し直すと、この表は 011 の値に戻る。
+
 匿名のアカウントは、そのブラウザに保存されたログイン情報で続いています。ブラウザのデータ（サイトデータ）を消すと別のアカウントになるので、もう一度作ってください。
 
 ## 注意

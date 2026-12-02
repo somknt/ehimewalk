@@ -18,3 +18,5 @@ Thumbs.db
 .idea/
 # Vercel のビルド出力（backend/scripts/build-vercel.mjs が作る）
 .vercel/
+# OpenStreetMap から取ったデータの一時保存（frontend/scripts/spots/overpass.mjs が作る。作り直せる）
+frontend/scripts/spots/.cache/

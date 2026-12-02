@@ -15,6 +15,7 @@ export function SmallSpotList({
   usingDemoCenter,
   locationReady,
   claimedToday,
+  todayCount,
   onShowOnMap,
   onDemoArrive,
 }: {
@@ -22,7 +23,10 @@ export function SmallSpotList({
   /** 現在地の代わりに、デモ用の場所（松山市の中心部）のまわりを表示している */
   usingDemoCenter: boolean
   locationReady: boolean
+  /** いまは受け取れないお店（前に受け取ってから 10 時間たっていない） */
   claimedToday: readonly string[]
+  /** 今日、小スポットで報酬を受け取った回数 */
+  todayCount: number
   onShowOnMap: (spot: SmallSpot) => void
   /** デモモードだけ */
   onDemoArrive?: (spot: SmallSpot) => void
@@ -33,13 +37,15 @@ export function SmallSpotList({
       <CardTitle
         aside={
           <span className={`rounded-full border-2 px-2 py-0.5 text-xs font-bold ${TIER_STYLES.small.badge}`}>
-            今日 {claimedToday.length} / {SMALL_SPOT_DAILY_LIMIT}
+            今日 {todayCount} / {SMALL_SPOT_DAILY_LIMIT}
           </span>
         }
       >
         近くの小スポット
       </CardTitle>
-      <p className="text-sm">近くのお店に着くと {SPOT_TIERS.small.firstCoins}コイン（同じお店は1日1回）。</p>
+      <p className="text-sm">
+        近くのお店に着くと、はじめて {SPOT_TIERS.small.firstCoins}コイン。同じお店は{SPOT_TIERS.small.repeatMinHours}時間あけるとまた {SPOT_TIERS.small.repeatCoins}コイン（1日{SMALL_SPOT_DAILY_LIMIT}回まで）。
+      </p>
       {usingDemoCenter && (
         <p className="mt-2 rounded-lg bg-white px-3 py-2 text-xs font-bold text-seto-700">
           デモモード：現在地の代わりに、松山市の中心部のまわりのお店を表示しています。
@@ -73,7 +79,7 @@ export function SmallSpotList({
                   <span className="block font-bold leading-snug break-words">{spot.name}</span>
                   <span className="block text-xs text-ink-soft">
                     約{formatM(spot.distanceM)}
-                    {done && <span className="ml-1 font-bold text-leaf-700">今日チェックイン済み</span>}
+                    {done && <span className="ml-1 font-bold text-leaf-700">受け取り済み（{SPOT_TIERS.small.repeatMinHours}時間後にまた）</span>}
                   </span>
                 </span>
                 <span className="flex w-full justify-end gap-1.5 min-[480px]:w-auto">

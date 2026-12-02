@@ -15,6 +15,7 @@ import {
   TOP_SHIRT_ROWS,
   outfitLayer,
 } from '../features/character/sprites'
+import { SPOT_ITEM_SEEDS, type SpotItemSeed } from './generated/spotItems'
 
 export type ItemVisual =
   /** 体に重ねる衣装。back は体の後ろに描く（マントなど） */
@@ -32,6 +33,10 @@ export interface ItemMaster {
   acquisitionType: ItemAcquisitionType
   description: string
   visual: ItemVisual
+  /** placeholder：仮の絵（あとで差し替える）。画面に「仮の絵」と出す */
+  artStatus?: 'final' | 'placeholder'
+  /** 限定アイテムが手に入るスポット */
+  spotId?: string
 }
 
 const MIKAN = '#f39800'
@@ -459,6 +464,112 @@ const items: ItemMaster[] = [
     },
   },
 ]
+
+// ---- 中・大スポットの限定アイテム（2026-12-02 追加。絵は仮） ----
+// 形はスロットごとに共通で、色をアイテムごとに変える。大スポットは金の飾りを付けて、中スポットより豪華にする。
+// 本番の絵ができたら、その itemId のアイテムを上の一覧に書き、ここで作られないようにする（ITEMS で上書きされる）
+
+/** アイテムごとの色（itemId から決める。同じアイテムはいつも同じ色） */
+const PLACEHOLDER_COLORS = [
+  ['#c0504d', '#8e3532'],
+  ['#2a6fb0', '#1d4f80'],
+  ['#4caf50', '#2e7031'],
+  ['#8e4b8f', '#653466'],
+  ['#f39800', '#c46f00'],
+  ['#2aa5bd', '#1f7b8d'],
+  ['#d77a9b', '#a85273'],
+  ['#7a4a2a', '#55321b'],
+  ['#3a3f58', '#262a3d'],
+  ['#e9c46a', '#c9a043'],
+] as const
+function placeholderColors(itemId: string) {
+  let hash = 0
+  for (const ch of itemId) hash = (hash * 31 + ch.charCodeAt(0)) >>> 0
+  return PLACEHOLDER_COLORS[hash % PLACEHOLDER_COLORS.length]
+}
+
+function placeholderVisual(seed: SpotItemSeed): ItemVisual {
+  const [main, shade] = placeholderColors(seed.itemId)
+  const large = seed.spotTier === 'large'
+  // 大スポットは金、中スポットは白の飾り
+  const trim = large ? GOLD : '#f5f0e6'
+  const palette = { A: main, a: shade, G: trim }
+  switch (seed.category) {
+    case 'head':
+      return {
+        kind: 'outfit',
+        front: outfitLayer(
+          large
+            ? ['...G..G..G..G...', '...GGOOOOOOGG...', '...OAAAAAAAAO...', '..OAAGAAAAGAAO..', '..OAAAAAAAAAAO..', '..OOOOOOOOOOOO..']
+            : ['.....OOOOOO.....', '...OOAAAAAAOO...', '..OAAAGAAAAAAO..', '..OAAAAAAAAAAO..', '.OaaaaaaaaaaaaO.', '..OOOOOOOOOOOO..'],
+          0,
+          palette,
+        ),
+      }
+    case 'shoes':
+      return { kind: 'outfit', front: outfitLayer(['....OAAOOAAO....', '...OGAAOOAAGO...'], SHOES_OFFSET_Y, palette) }
+    case 'pet':
+      return {
+        kind: 'pet',
+        sprite: {
+          rows: ['.O....O.', 'OAO..OAO', 'OAAAAAAO', 'OAEAAEAO', 'OAAGGAAO', '.OAAAAO.', '.OaOOaO.', '..O..O..'],
+          palette: { O: OUTLINE, E: OUTLINE, ...palette },
+        },
+      }
+    case 'accessory':
+      if (seed.backLayer) {
+        return {
+          kind: 'outfit',
+          front: outfitLayer(['....OGAOOAGO....'], 12, palette),
+          back: outfitLayer(
+            [
+              '..OOOOOOOOOOOO..',
+              '.OAAAAAAAAAAAAO.',
+              '.OAAAAAAAAAAAAO.',
+              '.OAAAAAAAAAAAAO.',
+              '.OaaaaaaaaaaaaO.',
+              '.OaaaaaaaaaaaaO.',
+              large ? '.OGGGGGGGGGGGGO.' : '.OaaaaaaaaaaaaO.',
+              '..OOOOOOOOOOOO..',
+            ],
+            TOP_OFFSET_Y,
+            palette,
+          ),
+        }
+      }
+      return {
+        kind: 'outfit',
+        front: outfitLayer(large ? ['......G..G......', '.......GG.......', '......OAAO......', '......OAAO......'] : ['.......G........', '.......AA.......', '.......AA.......'], large ? 13 : 14, palette),
+      }
+    default:
+      return {
+        kind: 'outfit',
+        front: outfitLayer(
+          large
+            ? ['...OOAGSSGAOO...', '..OAOAGAAGAOAO..', '..OAOAGAAGAOAO..', '..OaOAGGGGAOaO..', '....OaGaaGaO....']
+            : ['...OOAASSAAOO...', '..OAOAAAAAAOAO..', '..OAOAGAAGAOAO..', '..OaOAAAAAAOaO..', '....OaaaaaaO....'],
+          TOP_OFFSET_Y,
+          palette,
+        ),
+      }
+  }
+}
+
+const handMade = new Set(items.map((item) => item.itemId))
+for (const seed of SPOT_ITEM_SEEDS) {
+  if (handMade.has(seed.itemId)) continue
+  items.push({
+    itemId: seed.itemId,
+    name: seed.name,
+    category: seed.category,
+    rarity: seed.rarity,
+    acquisitionType: 'spot',
+    description: seed.description,
+    visual: placeholderVisual(seed),
+    artStatus: 'placeholder',
+    spotId: seed.spotId,
+  })
+}
 
 export const ITEMS: ReadonlyMap<string, ItemMaster> = new Map(items.map((item) => [item.itemId, item]))
 

@@ -266,8 +266,14 @@ export type CheckInResult =
       firstVisit: boolean
       /** スポットの大きさ */
       tier: Exclude<SpotTier, 'small'>
-      /** 今回もらえたコイン（今日の分を受け取り済みなら 0） */
+      /** 今回もらえたコイン（再獲得の条件を満たしていなければ 0） */
       rewardCoins: number
+      /** 今回のコインが初回の報酬か（初回 → 再獲得で額が違う） */
+      firstReward?: boolean
+      /** 再獲得の条件をまだ満たしていない */
+      alreadyClaimed?: boolean
+      /** 次に再獲得できる日時（ISO 8601。分からなければ null） */
+      nextRewardAt?: string | null
     }
   | { status: 'too_far'; distanceM: number; allowedM: number }
   | { status: 'low_accuracy'; accuracyM: number }
@@ -292,15 +298,49 @@ export interface SmallSpotCheckInRequest {
   demoLocation?: boolean
 }
 
+export interface SmallSpotActivity {
+  /** 報酬を受け取った回数（同じ場所の再獲得も数える） */
+  totalVisits: number
+  /** 行ったことのある場所の数 */
+  distinctPlaces: number
+  /** 今週（月曜から）の回数 */
+  thisWeek: number
+}
+
+export interface SpotStatus {
+  spotId: string
+  /** 訪れた日時（まだなら null） */
+  visitedAt: string | null
+  /** 次に受け取れる報酬が初回の報酬か */
+  firstReward: boolean
+  /** 次に受け取れるコイン */
+  rewardCoins: number
+  /** いま報酬を受け取れるか */
+  claimable: boolean
+  /** 受け取れないとき、次に受け取れる日時 */
+  nextRewardAt: string | null
+}
+
 export interface SmallSpotStatus {
-  /** 今日チェックインしたお店（osmId） */
+  /** いまは報酬を受け取れないお店（osmId。前に受け取ってから 10 時間たっていない） */
   claimedToday: string[]
+  /** 今日、報酬を受け取った小スポットの数 */
   todayCount: number
   dailyLimit: number
 }
 
 export type SmallSpotCheckInResult =
-  | { status: 'success'; distanceM: number; rewardCoins: number; alreadyToday: boolean; todayCount: number; dailyLimit: number }
+  | {
+      status: 'success'
+      distanceM: number
+      rewardCoins: number
+      /** 再獲得までの時間がまだたっていない（コインなし） */
+      alreadyToday: boolean
+      todayCount: number
+      dailyLimit: number
+      /** 次に受け取れる日時（ISO 8601） */
+      nextRewardAt?: string | null
+    }
   | { status: 'limit_reached'; todayCount: number; dailyLimit: number }
   | { status: 'too_far'; distanceM: number; allowedM: number }
   | { status: 'low_accuracy'; accuracyM: number }
@@ -441,6 +481,10 @@ export interface GameApi {
   /** 小スポット（近くのお店）に着いた。コインは同じお店で 1 日 1 回、1 日の回数に上限あり。座標は保存しない */
   checkInSmallSpot(request: SmallSpotCheckInRequest): Promise<SmallSpotCheckInResult>
   getSmallSpotStatus(): Promise<SmallSpotStatus>
+  /** 中・大スポット（200 件まで）の、いま報酬を受け取れるか・次に受け取れる日時 */
+  getSpotStatuses(spotIds: readonly string[]): Promise<SpotStatus[]>
+  /** 小スポットの訪問の実績（図鑑の収集率とは別に、日常の活動として出す） */
+  getSmallSpotActivity(): Promise<SmallSpotActivity>
   getSpotGuide(spotId: string): Promise<SpotGuide>
 
   // ---- AI ----

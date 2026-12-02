@@ -115,8 +115,11 @@ describe('クエストの候補選び', () => {
       visitedSpotIds: [],
       spots: SPOTS,
     })
-    // 15分なら、松山城と城山のふもとの萬翠荘（約400m）まで。約2km 先の道後温泉本館は入れない
-    expect(plan.spots.map((s) => s.spotId)).toEqual(['matsuyama_castle', 'bansuisou'])
+    // 15分（約1km）なら、松山城のまわりだけ。約2km 先の道後温泉本館は入れない
+    const ids = plan.spots.map((s) => s.spotId)
+    expect(ids[0]).toBe('matsuyama_castle')
+    expect(ids).not.toContain('dogo_onsen_honkan')
+    expect(plan.minutes).toBeLessThanOrEqual(15)
   })
 
   it('近くに登録スポットが無ければ、いちばん近いスポットを返す', () => {

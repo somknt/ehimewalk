@@ -1,0 +1,371 @@
+[
+  {
+    "candidateName": "白猪の滝",
+    "municipality": "東温市",
+    "spot": { "osmId": "node/756455609", "name": "白猪の滝", "lat": 33.758911, "lon": 132.969464, "osmMunicipality": "東温市" },
+    "checkin": null,
+    "checkinToSpotM": null,
+    "confidence": "low",
+    "note": "滝の点はあるが、遊歩道入口側の駐車場・トイレの地物はない（半径1200m 内にあるのは白猪谷川と、1037m 離れたバス停「白猪滝口」node/3152608198 だけ）。バス停は道路上なので使わない。滝の点は滝つぼ側なのでチェックインにしない。"
+  },
+  {
+    "candidateName": "滑川渓谷",
+    "municipality": "東温市",
+    "spot": null,
+    "checkin": null,
+    "checkinToSpotM": null,
+    "confidence": "none",
+    "note": "「滑川|ナメラ」「渓谷」で探したが、渓谷・駐車場の地物はなかった。川の「滑川」（way）、県道、バス停「滑川」、地名（node/8678795889、place=quarter）しかない。"
+  },
+  {
+    "candidateName": "坊っちゃん劇場",
+    "municipality": "東温市",
+    "spot": { "osmId": "way/699351303", "name": "坊っちゃん劇場", "lat": 33.789697, "lon": 132.880133, "osmMunicipality": "東温市" },
+    "checkin": { "osmId": "way/699351303", "name": "坊っちゃん劇場", "lat": 33.789697, "lon": 132.880133, "osmMunicipality": "東温市", "basis": "施設の地物＝劇場入口前付近（建物の中心）" },
+    "checkinToSpotM": 0,
+    "confidence": "high",
+    "note": "建物の中心なので入口前の屋外の位置は現地確認が必要。レスパスシティ（landuse=retail）の中心から138m、クールス・モールから86m。"
+  },
+  {
+    "candidateName": "レスパスシティ",
+    "municipality": "東温市",
+    "spot": { "osmId": "way/292002239", "name": "レスパスシティ", "lat": 33.790917, "lon": 132.879839, "osmMunicipality": "東温市" },
+    "checkin": { "osmId": "way/536788180", "name": "クールス・モール", "lat": 33.790302, "lon": 132.880712, "osmMunicipality": "東温市", "basis": "共用の出入口前の候補（モールの建物の中心）" },
+    "checkinToSpotM": 106,
+    "confidence": "low",
+    "note": "spot は商業地の区域（landuse=retail）の中心で、駐車場の中の可能性がある。共用の屋外広場の地物はなく、モールの建物の中心は店内なので、購入しなくても通れる出入口前の位置は現地確認が必要。ほかに見奈良天然温泉 利楽（way/340535881）がある。坊っちゃん劇場と同じ敷地。"
+  },
+  {
+    "candidateName": "東温市総合公園",
+    "municipality": "東温市",
+    "spot": null,
+    "checkin": null,
+    "checkinToSpotM": null,
+    "confidence": "none",
+    "note": "「総合公園」（東温市内）と「東温」（全域）で探したが、公園の地物はなかった。"
+  },
+  {
+    "candidateName": "さくらの湯",
+    "municipality": "東温市",
+    "spot": { "osmId": "way/290527431", "name": "ふるさと交流館;さくらの湯", "lat": 33.8031, "lon": 132.914523, "osmMunicipality": "東温市" },
+    "checkin": { "osmId": "way/290527431", "name": "ふるさと交流館;さくらの湯", "lat": 33.8031, "lon": 132.914523, "osmMunicipality": "東温市", "basis": "施設の地物＝建物入口前付近（建物の中心）" },
+    "checkinToSpotM": 0,
+    "confidence": "high",
+    "note": "観光物産センターの地物はない。建物の中心なので入口前の屋外の位置は現地確認が必要。"
+  },
+  {
+    "candidateName": "上林森林公園",
+    "municipality": "東温市",
+    "spot": null,
+    "checkin": null,
+    "checkinToSpotM": null,
+    "confidence": "none",
+    "note": "「上林|風穴|皿ヶ嶺|皿ケ嶺」（東温市内）と「上林|森林公園」（全域）で探したが、公園・風穴・駐車場の地物はなかった（県道「皿ヶ嶺公園滑川線」だけ）。"
+  },
+  {
+    "candidateName": "塩ヶ森ふるさと公園",
+    "municipality": "東温市",
+    "spot": { "osmId": "node/2935358552", "name": "塩ヶ森", "lat": 33.779464, "lon": 132.909154, "osmMunicipality": "東温市" },
+    "checkin": null,
+    "checkinToSpotM": null,
+    "confidence": "low",
+    "note": "公園の地物はなく、山頂（natural=peak）しかない（同じ座標に「塩ケ森」node/3255214561 も重複してある）。山頂はチェックインにしない。駐車場脇の園地の地物はない（半径600m 内に他の地物なし）。"
+  },
+  {
+    "candidateName": "高畠華宵大正ロマン館",
+    "municipality": "東温市",
+    "spot": null,
+    "checkin": null,
+    "checkinToSpotM": null,
+    "confidence": "none",
+    "note": "「華宵|ロマン館」（東温市内）と「華宵|高畠」（全域）で探したが見つからなかった。"
+  },
+  {
+    "candidateName": "東温市立歴史民俗資料館",
+    "municipality": "東温市",
+    "spot": null,
+    "checkin": null,
+    "checkinToSpotM": null,
+    "confidence": "none",
+    "note": "「歴史民俗|資料館」で探したが、東温市内の資料館はなかった（他市町の歴史民俗資料館だけ）。見奈良駅（node/3634554451）・東温市立図書館（node/1423738830）はあるが別の施設。"
+  },
+  {
+    "candidateName": "エミフルMASAKI",
+    "municipality": "松前町",
+    "spot": { "osmId": "relation/2700365", "name": "エミフルMASAKI", "lat": 33.788781, "lon": 132.715723, "osmMunicipality": "松前町" },
+    "checkin": { "osmId": "way/200750695", "name": "エミパーク", "lat": 33.79055, "lon": 132.716385, "osmMunicipality": "松前町", "basis": "古泉駅側の購入しなくても通れる共用の屋外広場の候補（leisure=park）" },
+    "checkinToSpotM": 206,
+    "confidence": "medium",
+    "note": "エミパークはモールの北側（古泉駅 node/3637536524 の方向）にある leisure=park の地物。公園なのか駐車場の一部なのか、車路に当たらないかは現地確認が必要。民間の敷地なので施設側の了解を得る。"
+  },
+  {
+    "candidateName": "松前公園",
+    "municipality": "松前町",
+    "spot": { "osmId": "way/588269185", "name": "松前公園", "lat": 33.788325, "lon": 132.713434, "osmMunicipality": "松前町" },
+    "checkin": { "osmId": "way/588269185", "name": "松前公園", "lat": 33.788325, "lon": 132.713434, "osmMunicipality": "松前町", "basis": "施設の地物（公園の中心）。子供広場・多目的広場の地物はない" },
+    "checkinToSpotM": 0,
+    "confidence": "medium",
+    "note": "公園の中心で、子供広場・多目的広場の入口の園路かどうかは現地確認が必要。松前公園体育館（way/232207665）が78m の所にある。"
+  },
+  {
+    "candidateName": "ひょこたん池公園",
+    "municipality": "松前町",
+    "spot": null,
+    "checkin": null,
+    "checkinToSpotM": null,
+    "confidence": "none",
+    "note": "「ひょこたん|親水」で探したが見つからなかった。"
+  },
+  {
+    "candidateName": "塩屋海岸",
+    "municipality": "松前町",
+    "spot": { "osmId": "way/388608300", "name": "塩屋海岸", "lat": 33.800591, "lon": 132.689797, "osmMunicipality": "松前町" },
+    "checkin": { "osmId": "way/672648946", "name": "塩屋公園", "lat": 33.800126, "lon": 132.699246, "osmMunicipality": "松前町", "basis": "海岸近くの公共の園地の候補（leisure=park）" },
+    "checkinToSpotM": 875,
+    "confidence": "low",
+    "note": "海岸は砂浜（natural=beach）の地物で、チェックインにはしない。一番近い公共の園地が875m 離れた塩屋公園で、海岸近くとは言いにくい。海岸に近い駐車場などの地物はない。現地確認が必要。"
+  },
+  {
+    "candidateName": "義農神社",
+    "municipality": "松前町",
+    "spot": { "osmId": "node/6298976493", "name": "義農神社", "lat": 33.788545, "lon": 132.704503, "osmMunicipality": "松前町" },
+    "checkin": { "osmId": "node/6298976493", "name": "義農神社", "lat": 33.788545, "lon": 132.704503, "osmMunicipality": "松前町", "basis": "施設の地物（神社の点）。神社入口の地物はない" },
+    "checkinToSpotM": 0,
+    "confidence": "medium",
+    "note": "隣の義農公園（way/672648948、66m）は工事中（令和9年2月まで利用不可の予定）。工事区域の外の神社入口前の位置は現地確認が必要。"
+  },
+  {
+    "candidateName": "松前城跡",
+    "municipality": "松前町",
+    "spot": null,
+    "checkin": null,
+    "checkinToSpotM": null,
+    "confidence": "none",
+    "note": "「松前城|龍燈|東レ」（松前町内と全域）で探したが見つからなかった。"
+  },
+  {
+    "candidateName": "伊予神社",
+    "municipality": "松前町",
+    "spot": null,
+    "checkin": null,
+    "checkinToSpotM": null,
+    "confidence": "none",
+    "note": "「伊予神社|神崎」（松前町内）と「伊予神社」（全域）で探したが見つからなかった。"
+  },
+  {
+    "candidateName": "松前町国体記念ホッケー公園",
+    "municipality": "松前町",
+    "spot": null,
+    "checkin": null,
+    "checkinToSpotM": null,
+    "confidence": "none",
+    "note": "「ホッケー|国体」（松前町内と全域）で探したが見つからなかった。"
+  },
+  {
+    "candidateName": "愛媛県立とべ動物園",
+    "municipality": "砥部町",
+    "spot": { "osmId": "way/1136475818", "name": "愛媛県立とべ動物園", "lat": 33.762394, "lon": 132.792952, "osmMunicipality": "砥部町" },
+    "checkin": null,
+    "checkinToSpotM": null,
+    "confidence": "low",
+    "note": "動物園の区域（tourism=zoo）の中心は有料区域の中なので、チェックインにしない。正面入口ゲートの地物はない（半径500m 内はオアシスガーデン・通谷池・こどもの城の乗り物の駅などだけ）。正面ゲート前の広場は現地確認が必要。えひめこどもの城から435m。"
+  },
+  {
+    "candidateName": "砥部焼伝統産業会館",
+    "municipality": "砥部町",
+    "spot": { "osmId": "way/354721357", "name": "砥部焼伝統産業会館", "lat": 33.739041, "lon": 132.791924, "osmMunicipality": "砥部町" },
+    "checkin": { "osmId": "way/354721357", "name": "砥部焼伝統産業会館", "lat": 33.739041, "lon": 132.791924, "osmMunicipality": "砥部町", "basis": "施設の地物＝会館入口前付近（建物の中心）" },
+    "checkinToSpotM": 0,
+    "confidence": "high",
+    "note": "建物の中心なので入口前の屋外の位置は現地確認が必要。砥部町陶芸創作館から273m、大南町民広場（way/382147886）から197m。"
+  },
+  {
+    "candidateName": "えひめこどもの城",
+    "municipality": "砥部町",
+    "spot": { "osmId": "way/1136507271", "name": "えひめこどもの城", "lat": 33.760175, "lon": 132.79683, "osmMunicipality": "砥部町" },
+    "checkin": { "osmId": "way/1136507271", "name": "えひめこどもの城", "lat": 33.760175, "lon": 132.79683, "osmMunicipality": "砥部町", "basis": "施設の地物（園の区域の中心）。入口広場の地物はない" },
+    "checkinToSpotM": 0,
+    "confidence": "medium",
+    "note": "公式の所在地は松山市西野町だが、OSM の区域（tourism=theme_park）の中心は行政区域の判定で砥部町になった。園内の乗り物の駅「てっぺんとりで」（node/10594575218、145m）は松山市、「冒険ステーション」（node/10594574788、299m）は砥部町と判定され、施設が市町境にまたがっている。区域の中心は入口ではないので、入口付近の広場の位置と市町は現地確認が必要。とべ動物園から435m。"
+  },
+  {
+    "candidateName": "砥部焼陶芸館",
+    "municipality": "砥部町",
+    "spot": null,
+    "checkin": null,
+    "checkinToSpotM": null,
+    "confidence": "none",
+    "note": "「陶芸館|陶芸」「砥部|とべ」で探したが、砥部焼陶芸館はなかった（砥部町陶芸創作館は別の施設）。"
+  },
+  {
+    "candidateName": "七折梅園",
+    "municipality": "砥部町",
+    "spot": null,
+    "checkin": null,
+    "checkinToSpotM": null,
+    "confidence": "none",
+    "note": "「七折|梅園」で探したが見つからなかった。"
+  },
+  {
+    "candidateName": "銚子ダム",
+    "municipality": "砥部町",
+    "spot": { "osmId": "way/294914106", "name": "銚子ダム", "lat": 33.697567, "lon": 132.79039, "osmMunicipality": "砥部町" },
+    "checkin": null,
+    "checkinToSpotM": null,
+    "confidence": "low",
+    "note": "ダムの地物（堤体）はあるが、堤体はチェックインにしない。銚子ダム公園・休憩広場の地物はない（半径800m 内は銚子川と山頂「城山」だけ）。"
+  },
+  {
+    "candidateName": "陶街道ゆとり公園",
+    "municipality": "砥部町",
+    "spot": { "osmId": "way/588271019", "name": "砥部町陶街道ゆとり公園", "lat": 33.746936, "lon": 132.796424, "osmMunicipality": "砥部町" },
+    "checkin": { "osmId": "way/588271019", "name": "砥部町陶街道ゆとり公園", "lat": 33.746936, "lon": 132.796424, "osmMunicipality": "砥部町", "basis": "施設の地物（公園の中心）。駐車場近くの園路・広場の地物はない" },
+    "checkinToSpotM": 0,
+    "confidence": "medium",
+    "note": "公園の中心で、有料自転車の区域や斜面の中の可能性がある。駐車場近くの園路の位置は現地確認が必要。とべ温泉湯砥里館（node/3977337712）が200m の所にある。"
+  },
+  {
+    "candidateName": "道の駅ひろた（峡の館）",
+    "municipality": "砥部町",
+    "spot": { "osmId": "way/1135080714", "name": "道の駅ひろた", "lat": 33.640817, "lon": 132.799686, "osmMunicipality": "砥部町" },
+    "checkin": { "osmId": "way/1135080714", "name": "道の駅ひろた", "lat": 33.640817, "lon": 132.799686, "osmMunicipality": "砥部町", "basis": "施設の地物（highway=services の中心）。物産館の地物はない" },
+    "checkinToSpotM": 0,
+    "confidence": "medium",
+    "note": "OSM の名前に「峡の館」はない。道の駅の区域の中心で、物産館前の広場かどうか（国道から離れているか）は現地確認が必要。"
+  },
+  {
+    "candidateName": "砥部町陶芸創作館",
+    "municipality": "砥部町",
+    "spot": { "osmId": "way/354721150", "name": "砥部町陶芸創作館", "lat": 33.737098, "lon": 132.790124, "osmMunicipality": "砥部町" },
+    "checkin": { "osmId": "way/354721150", "name": "砥部町陶芸創作館", "lat": 33.737098, "lon": 132.790124, "osmMunicipality": "砥部町", "basis": "施設の地物＝館の入口付近（建物の中心）" },
+    "checkinToSpotM": 0,
+    "confidence": "high",
+    "note": "建物の中心なので入口前の位置は現地確認が必要。砥部焼伝統産業会館から273m、近くに登り窯跡（node/3956270338）がある。"
+  },
+  {
+    "candidateName": "陶板の道・陶祖ヶ丘",
+    "municipality": "砥部町",
+    "spot": null,
+    "checkin": null,
+    "checkinToSpotM": null,
+    "confidence": "none",
+    "note": "「陶板|陶祖」で探したが見つからなかった。伝統産業会館と陶芸創作館の間には大南町民広場（way/382147886）と登り窯跡（node/3956270338）があるが、陶祖ヶ丘とは別の地物なので使わない。"
+  },
+  {
+    "candidateName": "四国カルスト",
+    "municipality": "久万高原町",
+    "spot": { "osmId": "node/5603123027", "name": "四国カルスト", "lat": 33.466859, "lon": 132.956701, "osmMunicipality": "久万高原町" },
+    "checkin": { "osmId": "node/11234897307", "name": "姫鶴平キャンプ場", "lat": 33.467498, "lon": 132.962504, "osmMunicipality": "久万高原町", "basis": "愛媛県側の姫鶴平（姫鶴荘前の駐車場・園地の代わりに、愛媛県内と判定された姫鶴平の施設）" },
+    "checkinToSpotM": 543,
+    "confidence": "medium",
+    "note": "姫鶴荘は OSM では「姬鶴荘」（way/185056201、33.46652,132.960807）として載っているが、行政区域の判定が「（県外・境界外）」だったので、ルールに従い使わない。代わりに姫鶴荘から191m の姫鶴平キャンプ場（久万高原町と判定）を使った。キャンプ場の点が駐車場・園地のどこに当たるかは現地確認が必要。中スポット「姫鶴平」と同じ地点になる。"
+  },
+  {
+    "candidateName": "面河渓",
+    "municipality": "久万高原町",
+    "spot": null,
+    "checkin": { "osmId": "way/1317528578", "name": "面河山岳博物館", "lat": 33.715151, "lon": 133.093214, "osmMunicipality": "久万高原町", "basis": "面河山岳博物館の前庭（checkinPointNote の別候補）" },
+    "checkinToSpotM": null,
+    "confidence": "low",
+    "note": "面河渓（渓谷）そのもの・関門・五色河原・渓谷入口の駐車場の地物はなかった（「渓|関門|猿飛|五色河原」で探した）。checkinPointNote の別候補の面河山岳博物館を使ったが、追加候補「面河山岳博物館」と同じ地点になる。博物館の67m 先にバス停「面河」、73m 先に面河川がある。"
+  },
+  {
+    "candidateName": "岩屋寺",
+    "municipality": "久万高原町",
+    "spot": { "osmId": "node/4435482997", "name": "第45番札所 岩屋寺 (Iwaya-ji)", "lat": 33.658771, "lon": 132.980899, "osmMunicipality": "久万高原町" },
+    "checkin": null,
+    "checkinToSpotM": null,
+    "confidence": "low",
+    "note": "寺の点は山の上の境内なので、チェックインにしない。参道入口側の駐車場の地物はない（半径800m 内は奥の院 白山行場と宿「かどた屋」node/5923664185（555m）だけ）。"
+  },
+  {
+    "candidateName": "久万高原天体観測館",
+    "municipality": "久万高原町",
+    "spot": null,
+    "checkin": null,
+    "checkinToSpotM": null,
+    "confidence": "none",
+    "note": "「天体|観測館」「観測|天文|星」で探したが見つからなかった。同じ所在地（下畑野川乙488）の久万高原ふるさと旅行村の地物はある（ふるさと旅行村の項を参照）。"
+  },
+  {
+    "candidateName": "久万美術館",
+    "municipality": "久万高原町",
+    "spot": { "osmId": "node/1423707323", "name": "久万美術館", "lat": 33.662004, "lon": 132.906867, "osmMunicipality": "久万高原町" },
+    "checkin": { "osmId": "node/1423707323", "name": "久万美術館", "lat": 33.662004, "lon": 132.906867, "osmMunicipality": "久万高原町", "basis": "施設の地物＝美術館の入口付近" },
+    "checkinToSpotM": 0,
+    "confidence": "high",
+    "note": "点の地物で、入口前かどうかは現地確認が必要。"
+  },
+  {
+    "candidateName": "道の駅 天空の郷さんさん",
+    "municipality": "久万高原町",
+    "spot": { "osmId": "way/625531091", "name": "道の駅 天空の郷さんさん", "lat": 33.661469, "lon": 132.898398, "osmMunicipality": "久万高原町" },
+    "checkin": { "osmId": "way/625531091", "name": "道の駅 天空の郷さんさん", "lat": 33.661469, "lon": 132.898398, "osmMunicipality": "久万高原町", "basis": "施設の地物（highway=services の中心）。物産館の地物はない" },
+    "checkinToSpotM": 0,
+    "confidence": "medium",
+    "note": "道の駅の区域の中心で、駐車場の中の可能性がある。物産館前の広場の位置は現地確認が必要。"
+  },
+  {
+    "candidateName": "ふるさと旅行村",
+    "municipality": "久万高原町",
+    "spot": { "osmId": "node/11533722069", "name": "久万高原ふるさと旅行村キャンプ場", "lat": 33.67215, "lon": 132.936923, "osmMunicipality": "久万高原町" },
+    "checkin": { "osmId": "node/1423707325", "name": "久万高原ふるさと旅行村内久万町立山村歴史館", "lat": 33.672986, "lon": 132.937985, "osmMunicipality": "久万高原町", "basis": "旅行村内の施設（受付・管理棟の地物がないための代わり）" },
+    "checkinToSpotM": 135,
+    "confidence": "low",
+    "note": "旅行村全体の地物はなく、村内のキャンプ場を spot にした。受付・管理棟の地物はないので、村内の山村歴史館を代わりにした。受付・管理棟前の広場の位置は現地確認が必要。天体観測館も同じ所在地。"
+  },
+  {
+    "candidateName": "古岩屋",
+    "municipality": "久万高原町",
+    "spot": null,
+    "checkin": { "osmId": "node/8374601817", "name": "国民宿舎古岩屋荘", "lat": 33.667679, "lon": 132.973509, "osmMunicipality": "久万高原町", "basis": "遊歩道入口付近の平らな場所の候補（宿泊施設）" },
+    "checkinToSpotM": null,
+    "confidence": "low",
+    "note": "古岩屋（名勝の岩峰群）そのもの・遊歩道入口・駐車場の地物はない。名前の似た宿泊施設「国民宿舎古岩屋荘」しかない（半径500m 内に他の地物なし）。県道や岩場でない位置かは現地確認が必要。"
+  },
+  {
+    "candidateName": "大寶寺",
+    "municipality": "久万高原町",
+    "spot": { "osmId": "node/4435493592", "name": "第44番札所 大宝寺 (Daihō-ji)", "lat": 33.661236, "lon": 132.911587, "osmMunicipality": "久万高原町" },
+    "checkin": null,
+    "checkinToSpotM": null,
+    "confidence": "low",
+    "note": "OSM の表記は「大宝寺」（「大寶寺」では見つからない。松山市にも別の大宝寺 node/14244882147 がある）。参道入口側の駐車場の地物はない（半径300m 内に他の地物なし）。寺の点は境内なのでチェックインにしない。"
+  },
+  {
+    "candidateName": "姫鶴平",
+    "municipality": "久万高原町",
+    "spot": { "osmId": "way/185056201", "name": "姬鶴荘", "lat": 33.46652, "lon": 132.960807, "osmMunicipality": "（県外・境界外）" },
+    "checkin": { "osmId": "node/11234897307", "name": "姫鶴平キャンプ場", "lat": 33.467498, "lon": 132.962504, "osmMunicipality": "久万高原町", "basis": "姫鶴荘前の駐車場・園地の候補（愛媛県内と判定された姫鶴平の施設）" },
+    "checkinToSpotM": 191,
+    "confidence": "medium",
+    "note": "OSM の名前は異体字の「姬鶴荘」。公式の所在地は久万高原町西谷だが、行政区域の判定は「（県外・境界外）」だったので、チェックインには愛媛県内（久万高原町）と判定された姫鶴平キャンプ場を使った。キャンプ場の点が姫鶴荘前の駐車場・園地に当たるかは現地確認が必要。大スポット「四国カルスト」と同じチェックイン地点になる。"
+  },
+  {
+    "candidateName": "面河山岳博物館",
+    "municipality": "久万高原町",
+    "spot": { "osmId": "way/1317528578", "name": "面河山岳博物館", "lat": 33.715151, "lon": 133.093214, "osmMunicipality": "久万高原町" },
+    "checkin": { "osmId": "way/1317528578", "name": "面河山岳博物館", "lat": 33.715151, "lon": 133.093214, "osmMunicipality": "久万高原町", "basis": "施設の地物＝博物館の入口付近（建物の中心）" },
+    "checkinToSpotM": 0,
+    "confidence": "high",
+    "note": "建物の中心なので入口前の位置は現地確認が必要。面河川が73m の所にあるので水辺から離す。面河渓のチェックイン候補と同じ地点。"
+  },
+  {
+    "candidateName": "上黒岩岩陰遺跡",
+    "municipality": "久万高原町",
+    "spot": { "osmId": "node/12161936371", "name": "上黒岩岩陰遺跡", "lat": 33.617691, "lon": 132.9604, "osmMunicipality": "久万高原町" },
+    "checkin": { "osmId": "node/1423707002", "name": "上黒岩岩陰遺跡考古館", "lat": 33.617827, "lon": 132.960309, "osmMunicipality": "久万高原町", "basis": "上黒岩考古館の入口前" },
+    "checkinToSpotM": 17,
+    "confidence": "high",
+    "note": "考古館は点の地物で、入口前かどうかは現地確認が必要。"
+  },
+  {
+    "candidateName": "石鎚山（土小屋）",
+    "municipality": "久万高原町",
+    "spot": { "osmId": "node/1851999692", "name": "石鎚山", "lat": 33.76778, "lon": 133.115104, "osmMunicipality": "西条市" },
+    "checkin": null,
+    "checkinToSpotM": null,
+    "confidence": "low",
+    "note": "山頂（natural=peak）は行政区域の判定で西条市になった。土小屋（駐車場・休憩施設）の地物はない（「土小屋」と、山頂から半径5km の「小屋|駐車|テラス|ロッジ|白石|休憩」で探して、見つかったのは西条市の「石鎚山公衆トイレ休憩所」way/1315433165（山頂付近、299m）だけ）。山頂付近はチェックインにしない。"
+  }
+]

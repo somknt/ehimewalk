@@ -465,3 +465,73 @@ describe('みんな共通のクエスト', () => {
     expect(status.completed).toBe(false)
   })
 })
+
+describe('スポットの報酬（初回・再獲得。サーバーの 011 と同じ規則）', () => {
+  const HOUR = 60 * 60 * 1000
+  const DAY = 24 * HOUR
+  /** 時刻を進められる API */
+  const timedApi = () => {
+    const clock = { now: NOW.getTime() }
+    const api = new MockGameApi({ storage, provider, latencyMs: 0, now: () => new Date(clock.now), enableDemoTools: true })
+    return { api, clock }
+  }
+  const visit = (api: MockGameApi, spotId: string) =>
+    api.checkIn({ spotId, latitude: 0, longitude: 0, accuracyM: 0, via: 'list', demoLocation: true })
+  const shop = (n: number) => ({ osmId: `node/${900000 + n}`, name: `テストのお店${n}`, category: 'コンビニ', latitude: 33.84, longitude: 132.77 })
+  const visitShop = (api: MockGameApi, n: number) =>
+    api.checkInSmallSpot({ spot: shop(n), latitude: 33.84, longitude: 132.77, accuracyM: 10, demoLocation: true })
+
+  it('大スポット：はじめて 200 コイン＋限定アイテム、同じ月はなし、月が替わると 150 コイン', async () => {
+    const { api, clock } = timedApi()
+    const first = await visit(api, 'matsuyama_castle')
+    expect(first).toMatchObject({ status: 'success', rewardCoins: 200, firstReward: true, rewardItemId: 'head_castle_kabuto' })
+    clock.now += 5 * DAY // 11 月 16 日
+    const again = await visit(api, 'matsuyama_castle')
+    expect(again).toMatchObject({ rewardCoins: 0, alreadyClaimed: true, rewardItemId: null })
+    // 次に受け取れるのは 12 月 1 日 0 時（日本時間）
+    if (again.status === 'success') expect(again.nextRewardAt).toBe('2026-11-30T15:00:00.000Z')
+    clock.now = new Date('2026-11-30T15:00:00Z').getTime()
+    expect(await visit(api, 'matsuyama_castle')).toMatchObject({ rewardCoins: 150, firstReward: false })
+    expect((await api.getPointBalance()).balance).toBe(350)
+  })
+
+  it('中スポット：はじめて 100 コイン＋限定アイテム、3 日あけて週 1 回 75 コイン', async () => {
+    const { api, clock } = timedApi()
+    // 2026-11-11 は水曜日
+    expect(await visit(api, 'bansuisou')).toMatchObject({ rewardCoins: 100, rewardItemId: 'top_bansuisou' })
+    clock.now += 2 * DAY // 金曜：3 日たっていない
+    expect(await visit(api, 'bansuisou')).toMatchObject({ rewardCoins: 0, alreadyClaimed: true })
+    clock.now += 2 * DAY // 日曜：3 日たったが、同じ週
+    expect(await visit(api, 'bansuisou')).toMatchObject({ rewardCoins: 0 })
+    clock.now += 1 * DAY // 月曜：新しい週
+    expect(await visit(api, 'bansuisou')).toMatchObject({ rewardCoins: 75 })
+    clock.now += 1 * DAY // 火曜：同じ週で 1 日しかたっていない
+    expect(await visit(api, 'bansuisou')).toMatchObject({ rewardCoins: 0 })
+    expect((await api.getPointBalance()).balance).toBe(175)
+  })
+
+  it('小スポット：はじめて 25 コイン、10 時間あけると 20 コイン、限定アイテムはない、1 日 10 か所まで', async () => {
+    const { api, clock } = timedApi()
+    expect(await visitShop(api, 1)).toMatchObject({ status: 'success', rewardCoins: 25 })
+    clock.now += 9 * HOUR
+    expect(await visitShop(api, 1)).toMatchObject({ rewardCoins: 0, alreadyToday: true })
+    clock.now += 1 * HOUR // 前に受け取ってから 10 時間（同じ日の 22 時）
+    expect(await visitShop(api, 1)).toMatchObject({ rewardCoins: 20, alreadyToday: false })
+    // 1 日の上限は、受け取った回数で数える（同じお店の再獲得も 1 回）
+    for (let n = 2; n <= 9; n++) expect(await visitShop(api, n)).toMatchObject({ rewardCoins: 25 })
+    expect(await visitShop(api, 10)).toMatchObject({ status: 'limit_reached', todayCount: 10 })
+    expect((await api.getInventory()).every((item) => !item.itemId.includes('900'))).toBe(true)
+    expect((await api.getSmallSpotActivity()).distinctPlaces).toBe(9)
+  })
+
+  it('報酬を受け取れるかの状況は、チェックインの結果と同じ', async () => {
+    const { api } = timedApi()
+    expect(await api.getSpotStatuses(['ozu_castle'])).toEqual([
+      expect.objectContaining({ spotId: 'ozu_castle', firstReward: true, rewardCoins: 200, claimable: true }),
+    ])
+    await visit(api, 'ozu_castle')
+    expect(await api.getSpotStatuses(['ozu_castle'])).toEqual([
+      expect.objectContaining({ firstReward: false, rewardCoins: 150, claimable: false, nextRewardAt: '2026-11-30T15:00:00.000Z' }),
+    ])
+  })
+})

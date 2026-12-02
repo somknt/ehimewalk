@@ -1,13 +1,15 @@
-import { lazy, Suspense, useCallback, useEffect, useState } from 'react'
+import { lazy, Suspense, useCallback, useEffect, useMemo, useState } from 'react'
 import { Link, Navigate, useSearchParams } from 'react-router'
-import { api, type SmallSpot } from '../api'
+import { api, type SmallSpot, type SpotStatus } from '../api'
 import { PixelArt } from '../components/PixelArt'
 import { Badge, Card, ErrorMessage } from '../components/ui'
 import { getItem } from '../data/items'
 import { SPOTS } from '../data/spots'
 import { distanceMeters } from '../domain/geo'
 import { shortDescription, SPOT_TIERS, spotRewardLabel, TIER_STYLES } from '../domain/spotTiers'
-import type { Visit } from '../domain/types'
+import type { TouristSpot, Visit } from '../domain/types'
+import { activeFilterCount, EMPTY_FILTER, filterSmallSpots, filterSpots, type SpotFilterState } from '../features/map/spotFilter'
+import { SpotFilterPanel } from '../features/map/SpotFilters'
 import { useLocationPermission, type LocationPermission } from '../features/geo/useLocationPermission'
 import type { MapPosition } from '../features/map/SpotMap'
 import { SPOT_OBJECT_SIZE, spotObject } from '../features/map/spotObjects'
@@ -36,24 +38,33 @@ const formatDistance = (m: number) => (m >= 1000 ? `${(m / 1000).toFixed(1)}km` 
 /** デモモードで現在地が無いときに、近くのお店を探す場所（松山市の中心部・大街道のあたり） */
 const DEMO_SMALL_SPOT_CENTER = { latitude: 33.8435, longitude: 132.7705 }
 const NO_SMALL_SPOTS: never[] = []
+const NO_VISITS: never[] = []
+
+/** 一覧に一度に出す数（スマホで重くならないように。もっと見るで増やす） */
+const LIST_PAGE = 20
 
 function SpotList({
+  spots: source,
   visits,
   position,
   onShowOnMap,
 }: {
+  spots: readonly TouristSpot[]
   visits: readonly Visit[]
   position: MapPosition | null
   onShowOnMap: (spotId: string) => void
 }) {
+  const [shown, setShown] = useState(LIST_PAGE)
   const visited = new Set(visits.map((v) => v.spotId))
-  // 現在地が分かれば近い順。分からなければ大スポット → 中スポットの順
-  const spots = SPOTS.map((spot) => ({ spot, distance: position ? distanceMeters(position, spot) : null })).sort(
-    (a, b) => (a.distance ?? 0) - (b.distance ?? 0) || Number(b.spot.tier === 'large') - Number(a.spot.tier === 'large'),
-  )
+  // 現在地が分かれば近い順。分からなければ大スポット → 中スポットの順（登録順）
+  const spots = source
+    .map((spot) => ({ spot, distance: position ? distanceMeters(position, spot) : null }))
+    .sort((a, b) => (a.distance ?? 0) - (b.distance ?? 0) || Number(b.spot.tier === 'large') - Number(a.spot.tier === 'large'))
+  if (spots.length === 0) return <p className="rounded-xl bg-white p-3 text-sm">条件に合う中・大スポットはありません。</p>
   return (
+    <>
     <ul className="grid gap-3 md:grid-cols-2" aria-label="観光スポット一覧">
-      {spots.map(({ spot, distance }, index) => (
+      {spots.slice(0, shown).map(({ spot, distance }, index) => (
         <li key={spot.spotId}>
           <Card className="flex h-full flex-col p-3">
             <div className="flex gap-3">
@@ -104,6 +115,12 @@ function SpotList({
         </li>
       ))}
     </ul>
+    {spots.length > shown && (
+      <button type="button" onClick={() => setShown((n) => n + LIST_PAGE)} className="rpg-button mt-3 w-full bg-white text-base">
+        もっと見る（あと {spots.length - shown} か所）
+      </button>
+    )}
+    </>
   )
 }
 
@@ -166,9 +183,13 @@ export function AdventurePage() {
   const smallCenter = position ?? (demoMode ? DEMO_SMALL_SPOT_CENTER : null)
   const smallSpots = useSmallSpots(smallCenter)
   const [claimedToday, setClaimedToday] = useState<string[]>([])
+  const [smallTodayCount, setSmallTodayCount] = useState(0)
   const reloadSmallStatus = useCallback(() => {
     api.getSmallSpotStatus().then(
-      (s) => setClaimedToday(s.claimedToday),
+      (s) => {
+        setClaimedToday(s.claimedToday)
+        setSmallTodayCount(s.todayCount)
+      },
       () => undefined,
     )
   }, [])
@@ -179,6 +200,33 @@ export function AdventurePage() {
   // チェックインした知らせは、結果を読めるよう、閉じるまで出したままにする
   const [pinnedArrival, setPinnedArrival] = useState<ArrivalTarget | null>(null)
   const readySmallSpots = smallSpots.status === 'ready' ? smallSpots.spots : NO_SMALL_SPOTS
+
+  // ---- 絞り込み ----
+  const [filter, setFilter] = useState<SpotFilterState>(EMPTY_FILTER)
+  const [filterOpen, setFilterOpen] = useState(false)
+  const visits = state.status === 'ready' ? state.data : NO_VISITS
+  const visitedIds = useMemo(() => new Set(visits.map((v) => v.spotId)), [visits])
+  // 「報酬獲得可能」のときだけ、訪問済みのスポットの状況をサーバーに問い合わせる
+  const [statuses, setStatuses] = useState<ReadonlyMap<string, SpotStatus> | null>(null)
+  const wantStatuses = filter.visit === 'claimable'
+  const visitedKey = [...visitedIds].sort().join(',')
+  useEffect(() => {
+    if (!wantStatuses || !visitedKey) return
+    let cancelled = false
+    api.getSpotStatuses(visitedKey.split(',')).then(
+      (rows) => {
+        if (!cancelled) setStatuses(new Map(rows.map((row) => [row.spotId, row])))
+      },
+      () => undefined,
+    )
+    return () => {
+      cancelled = true
+    }
+  }, [wantStatuses, visitedKey])
+  const filteredSpots = useMemo(() => filterSpots(SPOTS, filter, visitedIds, statuses), [filter, visitedIds, statuses])
+  const claimedSet = useMemo(() => new Set(claimedToday), [claimedToday])
+  const filteredSmall = useMemo(() => filterSmallSpots(readySmallSpots, filter, claimedSet), [readySmallSpots, filter, claimedSet])
+  const filterCount = activeFilterCount(filter)
   const skip = new Set([...dismissed, ...claimedToday.map((id) => `small:${id}`)])
   const realArrival = position ? findArrival(position, readySmallSpots, skip) : null
   const arrival = demoArrival ?? pinnedArrival ?? realArrival
@@ -213,12 +261,13 @@ export function AdventurePage() {
             fullScreen
             hideLegend={arrival !== null}
             visits={state.data}
+            spots={filteredSpots}
             character={session.character}
             trackLocation={location.permission === 'granted'}
             focusSpotId={focus}
             onPosition={setPosition}
             onLocationError={location.onError}
-            smallSpots={readySmallSpots}
+            smallSpots={filteredSmall}
             claimedSmallSpotIds={claimedToday}
             onSmallSpotDemo={demoMode ? demoArrive : undefined}
             focusPoint={focusPoint}
@@ -228,6 +277,22 @@ export function AdventurePage() {
         <div className="h-full animate-pulse bg-seto-50" />
       )}
       <LocationPrompt permission={location.permission} onAllow={location.allow} onDecline={location.decline} />
+
+      {/* 絞り込み（地図の左上、拡大・縮小のボタンの下） */}
+      {!sheetOpen && !arrival && (
+        <button
+          type="button"
+          onClick={() => setFilterOpen((open) => !open)}
+          aria-expanded={filterOpen}
+          data-tour="adventure-filter"
+          className="absolute top-[5.6rem] left-[10px] z-[550] min-h-10 rounded-full border-[3px] border-ink bg-white px-3 text-sm font-bold shadow-[0_3px_0_0_var(--color-ink)]"
+        >
+          絞り込み{filterCount > 0 && <span className="ml-1 rounded-full bg-mikan-500 px-1.5 text-white">{filterCount}</span>}
+        </button>
+      )}
+      {filterOpen && !sheetOpen && (
+        <SpotFilterPanel value={filter} onChange={setFilter} onClose={() => setFilterOpen(false)} resultCount={filteredSpots.length} />
+      )}
 
       {/* スポットに着いたときの知らせ（地図の上に重ねる） */}
       {arrival && (
@@ -285,13 +350,22 @@ export function AdventurePage() {
               usingDemoCenter={!position && demoMode}
               locationReady={location.permission === 'granted'}
               claimedToday={claimedToday}
+              todayCount={smallTodayCount}
               onShowOnMap={(spot) => {
                 setSheetOpen(false)
                 setFocusPoint({ latitude: spot.latitude, longitude: spot.longitude, at: Date.now() })
               }}
               onDemoArrive={demoMode ? demoArrive : undefined}
             />
-            {state.status === 'ready' && <SpotList visits={state.data} position={position} onShowOnMap={showSpotOnMap} />}
+            {filterCount > 0 && (
+              <p className="rounded-xl bg-mikan-50 px-3 py-2 text-sm">
+                絞り込み中（中・大スポット {filteredSpots.length} か所）。
+                <button type="button" onClick={() => setFilter(EMPTY_FILTER)} className="ml-1 font-bold text-seto-700 underline">
+                  解除する
+                </button>
+              </p>
+            )}
+            {state.status === 'ready' && <SpotList spots={filteredSpots} visits={state.data} position={position} onShowOnMap={showSpotOnMap} />}
             <p className="text-xs text-ink-soft">
               地図：© OpenStreetMap contributors。歩きスマホはやめましょう。立入禁止の場所には入らないでください。
             </p>

@@ -1,0 +1,443 @@
+[
+  {
+    "candidateName": "宇和島城",
+    "municipality": "宇和島市",
+    "spot": { "osmId": "way/1339048111", "name": "宇和島城", "lat": 33.219932, "lon": 132.564627, "osmMunicipality": "宇和島市" },
+    "checkin": { "osmId": "node/12386244054", "name": "宇和島市観光情報センター シロシタ", "lat": 33.221106, "lon": 132.565207, "osmMunicipality": "宇和島市", "basis": "城山の登城口付近の観光案内所「シロシタ」" },
+    "checkinToSpotM": 141,
+    "confidence": "high",
+    "note": "spot は historic=castle の地物。同名の historic=memorial（node/3698448508）もある。シロシタは checkinPointNote に名前の出る案内所で、天守の有料区域の外。"
+  },
+  {
+    "candidateName": "天赦園",
+    "municipality": "宇和島市",
+    "spot": { "osmId": "relation/18396899", "name": "天赦園", "lat": 33.215604, "lon": 132.56077, "osmMunicipality": "宇和島市" },
+    "checkin": { "osmId": "node/5391644741", "name": "名勝 天赦園 案内", "lat": 33.215532, "lon": 132.562099, "osmMunicipality": "宇和島市", "basis": "庭園の入口（受付）付近の案内板" },
+    "checkinToSpotM": 124,
+    "confidence": "medium",
+    "note": "受付そのものは OSM になく、庭園区域の外側にある案内板を入口付近とみなした。案内板が受付前の園外にあるかは現地確認が必要。伊達博物館（node/12035283135）は庭園の中心から 181m で、案内板とも近いので配置の間隔に注意。"
+  },
+  {
+    "candidateName": "宇和島市営闘牛場",
+    "municipality": "宇和島市",
+    "spot": { "osmId": "way/1142031502", "name": "宇和島市営闘牛場", "lat": 33.227406, "lon": 132.5727, "osmMunicipality": "宇和島市" },
+    "checkin": { "osmId": "way/1142031502", "name": "宇和島市営闘牛場", "lat": 33.227406, "lon": 132.5727, "osmMunicipality": "宇和島市", "basis": "施設の地物＝建物（建物の中心で、入口前の駐車場脇かは未確認）" },
+    "checkinToSpotM": 0,
+    "confidence": "medium",
+    "note": "駐車場・入口は OSM に名前付きの地物がない。座標はドーム建物の中心なので、入口前の駐車場脇に寄せる位置は現地確認が必要。"
+  },
+  {
+    "candidateName": "遊子水荷浦の段畑",
+    "municipality": "宇和島市",
+    "spot": { "osmId": "node/4472133889", "name": "遊子水荷浦", "lat": 33.203001, "lon": 132.453481, "osmMunicipality": "宇和島市" },
+    "checkin": null,
+    "checkinToSpotM": null,
+    "confidence": "low",
+    "note": "spot は tourism=viewpoint の「遊子水荷浦」（段畑そのものの地物はない）。だんだん茶屋・駐車場は OSM になし。近くの「民宿 段畑さの屋」（node/12347294313、472m）は民宿なのでチェックインに使わない。チェックイン地点は現地確認が必要。"
+  },
+  {
+    "candidateName": "和霊神社",
+    "municipality": "宇和島市",
+    "spot": { "osmId": "way/353620727", "name": "和霊神社", "lat": 33.229935, "lon": 132.565324, "osmMunicipality": "宇和島市" },
+    "checkin": { "osmId": "node/9582855243", "name": "宇和島観光案内図", "lat": 33.228804, "lon": 132.56588, "osmMunicipality": "宇和島市", "basis": "和霊公園側の大鳥居付近の広場（案内図）" },
+    "checkinToSpotM": 136,
+    "confidence": "medium",
+    "note": "大鳥居そのものは名前付きの地物がない。案内図は「大鳥居寄附表掲碑」（node/9582855252）の近くで、和霊公園（way/353620715、178m）の北側。須賀川・神幸橋からの距離は現地確認が必要。同名の和霊神社が松野町・今治市にもある。"
+  },
+  {
+    "candidateName": "きさいや広場",
+    "municipality": "宇和島市",
+    "spot": { "osmId": "way/440436800", "name": "道の駅うわじま きさいや広場", "lat": 33.222396, "lon": 132.558281, "osmMunicipality": "宇和島市" },
+    "checkin": { "osmId": "node/2279485366", "name": "道の駅うわじま きさいや広場", "lat": 33.22242, "lon": 132.558189, "osmMunicipality": "宇和島市", "basis": "道の駅の建物前の広場（道の駅の案内地物）" },
+    "checkinToSpotM": 9,
+    "confidence": "high",
+    "note": "checkin は tourism=information の地物。宇和島新内港駅（フェリー乗り場、138m）側の岸壁には寄せない。"
+  },
+  {
+    "candidateName": "南楽園",
+    "municipality": "宇和島市",
+    "spot": { "osmId": "way/905450754", "name": "南楽園", "lat": 33.132607, "lon": 132.505325, "osmMunicipality": "宇和島市" },
+    "checkin": null,
+    "checkinToSpotM": null,
+    "confidence": "low",
+    "note": "spot は庭園区域（leisure=park）の中心で、有料の園内にあたる。正門・入園券売り場は OSM になく、半径1.2km 以内にも該当する地物がない。チェックイン地点は現地確認が必要。"
+  },
+  {
+    "candidateName": "津島やすらぎの里",
+    "municipality": "宇和島市",
+    "spot": { "osmId": "way/440437750", "name": "道の駅津島", "lat": 33.139505, "lon": 132.521056, "osmMunicipality": "宇和島市" },
+    "checkin": { "osmId": "way/440437750", "name": "道の駅津島", "lat": 33.139505, "lon": 132.521056, "osmMunicipality": "宇和島市", "basis": "施設の地物＝道の駅の区域の中心（建物前・24時間トイレ付近かは未確認）" },
+    "checkinToSpotM": 0,
+    "confidence": "medium",
+    "note": "OSM の名前は旧称の「道の駅津島」で、2026年4月に「道の駅 津島熱田温泉」として建て替え再開した施設に当たると判断。「津島やすらぎの里」（node/6479541833、amenity=public_bath、66m）は温浴施設なので checkin にしない。建て替え後の配置は現地確認が必要。"
+  },
+  {
+    "candidateName": "九島",
+    "municipality": "宇和島市",
+    "spot": { "osmId": "relation/11663013", "name": "九島", "lat": 33.229533, "lon": 132.52106, "osmMunicipality": "宇和島市" },
+    "checkin": null,
+    "checkinToSpotM": null,
+    "confidence": "low",
+    "note": "spot は島（place=island）の中心。海すずめ展望所は OSM になく、半径3km 以内の地物は寺社・フェリー乗り場・桟橋などのみ。チェックイン地点は現地確認が必要。"
+  },
+  {
+    "candidateName": "宇和島市立伊達博物館",
+    "municipality": "宇和島市",
+    "spot": { "osmId": "node/12035283135", "name": "宇和島市立伊達博物館", "lat": 33.215981, "lon": 132.562659, "osmMunicipality": "宇和島市" },
+    "checkin": { "osmId": "node/12035283135", "name": "宇和島市立伊達博物館", "lat": 33.215981, "lon": 132.562659, "osmMunicipality": "宇和島市", "basis": "施設の地物＝入口付近" },
+    "checkinToSpotM": 0,
+    "confidence": "medium",
+    "note": "名前は一致。隣で新館の建設工事中、2027年3月29日から約1年休館のため、工事区域にかからないか現地確認が必要。天赦園の案内板とも近い。"
+  },
+  {
+    "candidateName": "大洲城",
+    "municipality": "大洲市",
+    "spot": { "osmId": "way/244039533", "name": "大洲城", "lat": 33.509548, "lon": 132.541135, "osmMunicipality": "大洲市" },
+    "checkin": { "osmId": "node/3698023620", "name": "大洲城", "lat": 33.509325, "lon": 132.541434, "osmMunicipality": "大洲市", "basis": "天守の有料区域の手前（城の案内板）" },
+    "checkinToSpotM": 37,
+    "confidence": "medium",
+    "note": "spot は天守の建物（historic=castle building=castle）。checkin は tourism=information の「大洲城」で、暗り門跡（34m）の近く。入場券売り場の外側かは現地確認が必要。二の丸大手門跡付近の「大洲城案内図」（node/3698156600、154m）も代わりの候補。"
+  },
+  {
+    "candidateName": "臥龍山荘",
+    "municipality": "大洲市",
+    "spot": { "osmId": "node/4946461826", "name": "臥龍山荘", "lat": 33.50631, "lon": 132.550087, "osmMunicipality": "大洲市" },
+    "checkin": { "osmId": "node/4946461826", "name": "臥龍山荘", "lat": 33.50631, "lon": 132.550087, "osmMunicipality": "大洲市", "basis": "施設の地物＝入口（受付）付近とみなした" },
+    "checkinToSpotM": 0,
+    "confidence": "medium",
+    "note": "名前は一致。点の位置が受付前か有料区域内かは不明。臥龍淵（94m）など肱川側の崖に近いため、川から離れた受付前に寄せられるか現地確認が必要。"
+  },
+  {
+    "candidateName": "ポコペン横丁",
+    "municipality": "大洲市",
+    "spot": { "osmId": "node/4946473021", "name": "ポコペン横丁;思ひ出倉庫", "lat": 33.508007, "lon": 132.547471, "osmMunicipality": "大洲市" },
+    "checkin": { "osmId": "node/4946473021", "name": "ポコペン横丁;思ひ出倉庫", "lat": 33.508007, "lon": 132.547471, "osmMunicipality": "大洲市", "basis": "施設の地物＝横丁の入口・常設の思ひ出倉庫付近" },
+    "checkinToSpotM": 0,
+    "confidence": "high",
+    "note": "OSM の地物はポコペン横丁と思ひ出倉庫を1点で表す。おおず赤煉瓦館（node/4946461825）は55m で、別候補（おおず赤煉瓦館）と地点が近い。"
+  },
+  {
+    "candidateName": "おはなはん通り",
+    "municipality": "大洲市",
+    "spot": { "osmId": "node/11328053246", "name": "おはなはん通り", "lat": 33.50676, "lon": 132.547701, "osmMunicipality": "大洲市" },
+    "checkin": null,
+    "checkinToSpotM": null,
+    "confidence": "low",
+    "note": "spot は tourism=attraction の点で、通り（車道）上にある可能性がある。おはなはん通り休憩所は OSM になく、半径150m 内の地物は赤煉瓦館（138m）とポコペン横丁（140m）のみ。チェックイン地点は現地確認が必要。"
+  },
+  {
+    "candidateName": "冨士山公園",
+    "municipality": "大洲市",
+    "spot": { "osmId": "way/598661223", "name": "冨士山公園", "lat": 33.510135, "lon": 132.564598, "osmMunicipality": "大洲市" },
+    "checkin": { "osmId": "way/598661223", "name": "冨士山公園", "lat": 33.510135, "lon": 132.564598, "osmMunicipality": "大洲市", "basis": "公園の区域の中心（園地）。駐車場・ちびっこ広場・ふれあいの家は OSM になし" },
+    "checkinToSpotM": 0,
+    "confidence": "low",
+    "note": "名前は一致するが、checkin は公園の区域の中心で、駐車場脇や展望台から離れた園地かどうか分からない。山頂（冨士山 node/7620921209）は 401m 離れている。現地確認が必要。"
+  },
+  {
+    "candidateName": "長浜大橋",
+    "municipality": "大洲市",
+    "spot": { "osmId": "way/156318188", "name": "長浜大橋", "lat": 33.610056, "lon": 132.479811, "osmMunicipality": "大洲市" },
+    "checkin": { "osmId": "way/339734069", "name": "肱川あらし展望公園", "lat": 33.611817, "lon": 132.487146, "osmMunicipality": "大洲市", "basis": "代わりの候補の肱川あらし展望公園" },
+    "checkinToSpotM": 707,
+    "confidence": "low",
+    "note": "spot は道路橋（highway=primary）なので checkin にしない。見学者用の無料駐車場・トイレは OSM になし。checkin は代わりの候補の展望公園で、橋から 707m 離れ、別候補（肱川あらし展望公園）と同じ地点になる。"
+  },
+  {
+    "candidateName": "道の駅 清流の里ひじかわ",
+    "municipality": "大洲市",
+    "spot": { "osmId": "way/1134744565", "name": "道の駅清流の里ひじかわ", "lat": 33.460868, "lon": 132.677251, "osmMunicipality": "大洲市" },
+    "checkin": { "osmId": "way/1134744565", "name": "道の駅清流の里ひじかわ", "lat": 33.460868, "lon": 132.677251, "osmMunicipality": "大洲市", "basis": "施設の地物＝道の駅の区域の中心（特産品販売所の建物前かは未確認）" },
+    "checkinToSpotM": 0,
+    "confidence": "medium",
+    "note": "名前は一致。販売所の建物は名前付きの地物がない。国道側の出入口から離れているか現地確認が必要。"
+  },
+  {
+    "candidateName": "鹿野川湖",
+    "municipality": "大洲市",
+    "spot": { "osmId": "way/194224802", "name": "鹿野川湖 (Kanogawa Lake)", "lat": 33.43149, "lon": 132.697323, "osmMunicipality": "大洲市" },
+    "checkin": { "osmId": "node/1423743413", "name": "肱川風の博物館・歌麿館", "lat": 33.447215, "lon": 132.693317, "osmMunicipality": "大洲市", "basis": "checkinPointNote の鹿野川荘が OSM にないため、notes にある代わりの施設（風の博物館・歌麿館）" },
+    "checkinToSpotM": 1788,
+    "confidence": "low",
+    "note": "spot は湖面（natural=water）の中心。鹿野川荘・鹿野川ダムは OSM になし。歌麿館は別候補（大洲市立肱川風の博物館・歌麿館）と同じ地点で、湖面の中心から 1788m。"
+  },
+  {
+    "candidateName": "如法寺",
+    "municipality": "大洲市",
+    "spot": { "osmId": "node/5584450846", "name": "如法寺", "lat": 33.506506, "lon": 132.555008, "osmMunicipality": "大洲市" },
+    "checkin": { "osmId": "node/5584450846", "name": "如法寺", "lat": 33.506506, "lon": 132.555008, "osmMunicipality": "大洲市", "basis": "施設の地物＝寺（山門前・駐車場脇かは未確認）" },
+    "checkinToSpotM": 0,
+    "confidence": "medium",
+    "note": "名前は一致。山門・参拝者用駐車場は OSM になく、半径300m 内に他の地物もない。冨士山公園と同じ山にある。"
+  },
+  {
+    "candidateName": "道の駅 八幡浜みなっと",
+    "municipality": "八幡浜市",
+    "spot": { "osmId": "way/1581263433", "name": "道の駅 八幡浜みなっと", "lat": 33.458867, "lon": 132.418362, "osmMunicipality": "八幡浜市" },
+    "checkin": { "osmId": "node/7023056798", "name": "みなと交流館", "lat": 33.458239, "lon": 132.418244, "osmMunicipality": "八幡浜市", "basis": "みなと交流館の前の広場" },
+    "checkinToSpotM": 71,
+    "confidence": "high",
+    "note": "敷地内の緑地公園（沖新田緑地公園 way/779835048、68m）も候補。大島行き定期船乗り場（73m）・桟橋（111m）側には寄せない。"
+  },
+  {
+    "candidateName": "八幡浜港",
+    "municipality": "八幡浜市",
+    "spot": { "osmId": "way/1040718749", "name": "八幡浜港フェリーターミナル", "lat": 33.458503, "lon": 132.415276, "osmMunicipality": "八幡浜市" },
+    "checkin": { "osmId": "way/1040718749", "name": "八幡浜港フェリーターミナル", "lat": 33.458503, "lon": 132.415276, "osmMunicipality": "八幡浜市", "basis": "フェリーターミナルの建物前（施設の地物＝建物の中心）" },
+    "checkinToSpotM": 0,
+    "confidence": "medium",
+    "note": "港全体の地物はなく、フェリーターミナルの建物を代表点にした。同名の ferry_terminal の点（node/4072844948、node/9719639518）は乗り場側なので使わない。みなっとのみなと交流館とは 277m。乗船口・車両待機場に近いため、建物前の位置は現地確認が必要。みなっとと統合する場合はこの地点は不要。"
+  },
+  {
+    "candidateName": "諏訪崎",
+    "municipality": "八幡浜市",
+    "spot": { "osmId": "node/7904774471", "name": "諏訪崎", "lat": 33.442521, "lon": 132.382246, "osmMunicipality": "八幡浜市" },
+    "checkin": null,
+    "checkinToSpotM": null,
+    "confidence": "low",
+    "note": "spot は岬（natural=cape）の点で、先端側にあたる可能性が高い。遊歩道入口の駐車場は OSM になく、半径3.5km 内にも該当する地物がない。チェックイン地点は現地確認が必要。"
+  },
+  {
+    "candidateName": "保内町の町並み",
+    "municipality": "八幡浜市",
+    "spot": { "osmId": "node/8678788230", "name": "保内町川之石", "lat": 33.481135, "lon": 132.40109, "osmMunicipality": "八幡浜市" },
+    "checkin": null,
+    "checkinToSpotM": null,
+    "confidence": "low",
+    "note": "spot は地区名（place=quarter）の点で、町並みの地物ではない。旧白石和太郎洋館は OSM になし（「洋館|白石」で検索しても該当なし）。チェックイン地点は現地確認が必要。"
+  },
+  {
+    "candidateName": "愛宕山公園",
+    "municipality": "八幡浜市",
+    "spot": null,
+    "checkin": null,
+    "checkinToSpotM": null,
+    "confidence": "none",
+    "note": "raw の実際の所在地（西予市野村町野村）の愛宕山公園は OSM で見つからない。八幡浜市には「愛宕山団地展望公園」（way/1112613606、33.462228,132.426303、八幡浜市）があるが、raw の公園とは別物の可能性が高いので採用しない。市町の不一致を含め要判断。"
+  },
+  {
+    "candidateName": "八幡浜市民スポーツパーク",
+    "municipality": "八幡浜市",
+    "spot": { "osmId": "relation/10918910", "name": "八幡浜市民スポーツパーク", "lat": 33.426348, "lon": 132.451508, "osmMunicipality": "八幡浜市" },
+    "checkin": { "osmId": "way/779823402", "name": "スポーツパーク冒険ゾーン", "lat": 33.427264, "lon": 132.448433, "osmMunicipality": "八幡浜市", "basis": "冒険ゾーンの園地（区域の中心）" },
+    "checkinToSpotM": 303,
+    "confidence": "medium",
+    "note": "checkin は冒険ゾーンの区域の中心で、駐車場脇ではない。冒険ゾーンは斜面があるため、駐車場側に寄せる位置は現地確認が必要。"
+  },
+  {
+    "candidateName": "卯之町の町並み",
+    "municipality": "西予市",
+    "spot": { "osmId": "node/4957764221", "name": "卯之町の町並み", "lat": 33.363184, "lon": 132.514605, "osmMunicipality": "西予市" },
+    "checkin": null,
+    "checkinToSpotM": null,
+    "confidence": "low",
+    "note": "卯之町町並み交流センターは OSM になし。spot の点は通り上の可能性がある。近くに「宇和文化の里おみやげ処」（node/4957767123、15m）、宇和先哲記念館（88m）、宇和民具館（102m）があるが、checkinPointNote の施設ではない。開明学校・歴史文化博物館・宇和米博物館と密集している。"
+  },
+  {
+    "candidateName": "愛媛県歴史文化博物館",
+    "municipality": "西予市",
+    "spot": { "osmId": "node/1423737734", "name": "愛媛県歴史文化博物館", "lat": 33.363945, "lon": 132.518216, "osmMunicipality": "西予市" },
+    "checkin": { "osmId": "node/1423737734", "name": "愛媛県歴史文化博物館", "lat": 33.363945, "lon": 132.518216, "osmMunicipality": "西予市", "basis": "施設の地物＝正面入口付近" },
+    "checkinToSpotM": 0,
+    "confidence": "high",
+    "note": "名前・市町とも一致。周囲に坪ヶ内新四国の小祠（70m〜）が並ぶ。"
+  },
+  {
+    "candidateName": "開明学校",
+    "municipality": "西予市",
+    "spot": { "osmId": "node/1423744734", "name": "開明学校", "lat": 33.36446, "lon": 132.513825, "osmMunicipality": "西予市" },
+    "checkin": { "osmId": "node/1423744734", "name": "開明学校", "lat": 33.36446, "lon": 132.513825, "osmMunicipality": "西予市", "basis": "施設の地物＝校舎の正面前" },
+    "checkinToSpotM": 0,
+    "confidence": "high",
+    "note": "受付の宇和民具館（node/1423733858、33.363916,132.513942）も近い。卯之町の町並みの点から 159m。"
+  },
+  {
+    "candidateName": "宇和米博物館",
+    "municipality": "西予市",
+    "spot": { "osmId": "node/1423733874", "name": "宇和米博物館", "lat": 33.368208, "lon": 132.512223, "osmMunicipality": "西予市" },
+    "checkin": { "osmId": "node/1423733874", "name": "宇和米博物館", "lat": 33.368208, "lon": 132.512223, "osmMunicipality": "西予市", "basis": "施設の地物＝正面入口付近" },
+    "checkinToSpotM": 0,
+    "confidence": "high",
+    "note": "名前・市町とも一致。"
+  },
+  {
+    "candidateName": "野村ダム",
+    "municipality": "西予市",
+    "spot": { "osmId": "way/194225140", "name": "朝霧湖", "lat": 33.360631, "lon": 132.609809, "osmMunicipality": "西予市" },
+    "checkin": { "osmId": "node/4967148121", "name": "野村ダムロッジ", "lat": 33.356178, "lon": 132.619187, "osmMunicipality": "西予市", "basis": "ダム周辺の公共の施設（ダムロッジ）" },
+    "checkinToSpotM": 1002,
+    "confidence": "low",
+    "note": "野村ダムそのものは OSM になく、spot はダム湖の朝霧湖（natural=water の中心）。checkin の野村ダムロッジは tourism=camp_site で、誰でも入れる場所か、湖岸から離れているかは現地確認が必要。游の里温泉;ユートピア宇和（node/6479594254）がロッジから 317m。"
+  },
+  {
+    "candidateName": "道の駅 どんぶり館",
+    "municipality": "西予市",
+    "spot": { "osmId": "way/987595670", "name": "道の駅「どんぶり館」", "lat": 33.355261, "lon": 132.527466, "osmMunicipality": "西予市" },
+    "checkin": { "osmId": "way/987595670", "name": "道の駅「どんぶり館」", "lat": 33.355261, "lon": 132.527466, "osmMunicipality": "西予市", "basis": "施設の地物＝道の駅の区域の中心（物産品販売所の建物前かは未確認）" },
+    "checkinToSpotM": 0,
+    "confidence": "medium",
+    "note": "名前は一致。販売所の建物は名前付きの地物がない。西予ちぬやパーク（way/1421445264）が 120m。"
+  },
+  {
+    "candidateName": "狩浜の段畑",
+    "municipality": "西予市",
+    "spot": null,
+    "checkin": null,
+    "checkinToSpotM": null,
+    "confidence": "none",
+    "note": "「狩浜|狩江|段畑|段々畑」などで検索したが、狩浜の段畑・狩江公民館とも OSM で見つからない。"
+  },
+  {
+    "candidateName": "三瓶湾",
+    "municipality": "西予市",
+    "spot": null,
+    "checkin": { "osmId": "way/976380184", "name": "三瓶公園", "lat": 33.383287, "lon": 132.415562, "osmMunicipality": "西予市" , "basis": "三瓶公園の園地（区域の中心）" },
+    "checkinToSpotM": null,
+    "confidence": "low",
+    "note": "三瓶湾の地物（natural=bay）は OSM にない（西予市の湾は奥地湾・法花津湾のみ）。みかめ海の駅「潮彩館」も見つからない。checkin は三瓶公園の区域の中心で、海岸・岸壁から離れているかは現地確認が必要。"
+  },
+  {
+    "candidateName": "城川自然ロッジ周辺",
+    "municipality": "西予市",
+    "spot": null,
+    "checkin": null,
+    "checkinToSpotM": null,
+    "confidence": "none",
+    "note": "三滝渓谷自然公園・城川自然ロッジ・管理棟は OSM で見つからない。「三滝花崗岩」（node/10825709505、tourism=attraction）はあるが、渓谷自然公園との関係が確認できないため採用しない。"
+  },
+  {
+    "candidateName": "吉田ふれあい国安の郷",
+    "municipality": "宇和島市",
+    "spot": { "osmId": "node/4969421721", "name": "吉田ふれあい国安の郷", "lat": 33.279211, "lon": 132.532581, "osmMunicipality": "宇和島市" },
+    "checkin": { "osmId": "node/4969421721", "name": "吉田ふれあい国安の郷", "lat": 33.279211, "lon": 132.532581, "osmMunicipality": "宇和島市", "basis": "施設の地物＝入口（受付）付近とみなした" },
+    "checkinToSpotM": 0,
+    "confidence": "medium",
+    "note": "名前は一致。点が受付前か有料区域内かは不明で、半径300m 内に他の地物がない。現地確認が必要。"
+  },
+  {
+    "candidateName": "龍光寺",
+    "municipality": "宇和島市",
+    "spot": { "osmId": "node/811018694", "name": "第41番札所 龍光寺 (Ryuko-ji)", "lat": 33.295202, "lon": 132.598644, "osmMunicipality": "宇和島市" },
+    "checkin": { "osmId": "node/14414476846", "name": "中務茂兵衛の標石　（龍光寺稲荷神社鳥居前）", "lat": 33.29424, "lon": 132.600022, "osmMunicipality": "宇和島市", "basis": "山門の手前（参道入口の稲荷神社鳥居前）" },
+    "checkinToSpotM": 167,
+    "confidence": "medium",
+    "note": "龍光寺は山門の代わりに鳥居がある。checkin は鳥居前の標石で、参拝者用駐車場は OSM になし。標石が道路脇にあるため、車の通行から離れた位置は現地確認が必要。"
+  },
+  {
+    "candidateName": "仏木寺",
+    "municipality": "宇和島市",
+    "spot": { "osmId": "node/811018827", "name": "第42番札所 佛木寺 仏木寺 (Butsumoku-ji)", "lat": 33.31056, "lon": 132.581459, "osmMunicipality": "宇和島市" },
+    "checkin": { "osmId": "node/14414567617", "name": "中務茂兵衛の標石　（佛木寺仁王門左手前）", "lat": 33.310197, "lon": 132.581477, "osmMunicipality": "宇和島市", "basis": "山門（仁王門）の手前" },
+    "checkinToSpotM": 40,
+    "confidence": "high",
+    "note": "checkin は仁王門の左手前にある標石。"
+  },
+  {
+    "candidateName": "薬師谷渓谷",
+    "municipality": "宇和島市",
+    "spot": null,
+    "checkin": null,
+    "checkinToSpotM": null,
+    "confidence": "none",
+    "note": "薬師谷渓谷・入口の駐車場は OSM で見つからない。見つかったのはバス停（薬師谷・薬師谷温泉）、薬師谷川（川の線）、施設「薬師谷ひより」（social_facility）のみで、いずれも採用しない。"
+  },
+  {
+    "candidateName": "おおず赤煉瓦館",
+    "municipality": "大洲市",
+    "spot": { "osmId": "node/4946461825", "name": "おおず赤煉瓦館", "lat": 33.507816, "lon": 132.546929, "osmMunicipality": "大洲市" },
+    "checkin": { "osmId": "node/4946461825", "name": "おおず赤煉瓦館", "lat": 33.507816, "lon": 132.546929, "osmMunicipality": "大洲市", "basis": "施設の地物＝館の入口付近" },
+    "checkinToSpotM": 0,
+    "confidence": "high",
+    "note": "ポコペン横丁（node/4946473021）が 55m と近いため、配置の間隔に注意。"
+  },
+  {
+    "candidateName": "肱川あらし展望公園",
+    "municipality": "大洲市",
+    "spot": { "osmId": "way/339734069", "name": "肱川あらし展望公園", "lat": 33.611817, "lon": 132.487146, "osmMunicipality": "大洲市" },
+    "checkin": { "osmId": "way/339734069", "name": "肱川あらし展望公園", "lat": 33.611817, "lon": 132.487146, "osmMunicipality": "大洲市", "basis": "公園の区域の中心（展望台の下の園地かは未確認）" },
+    "checkinToSpotM": 0,
+    "confidence": "medium",
+    "note": "名前は一致。展望台・駐車場は名前付きの地物がない。区域の中心が斜面や柵際でないかは現地確認が必要。長浜大橋の checkin と同じ地点。"
+  },
+  {
+    "candidateName": "盤泉荘（旧松井家住宅）",
+    "municipality": "大洲市",
+    "spot": null,
+    "checkin": null,
+    "checkinToSpotM": null,
+    "confidence": "none",
+    "note": "「盤泉|松井|泉荘」で検索したが OSM で見つからない。"
+  },
+  {
+    "candidateName": "大洲市立肱川風の博物館・歌麿館",
+    "municipality": "大洲市",
+    "spot": { "osmId": "node/1423743413", "name": "肱川風の博物館・歌麿館", "lat": 33.447215, "lon": 132.693317, "osmMunicipality": "大洲市" },
+    "checkin": { "osmId": "node/1423743413", "name": "肱川風の博物館・歌麿館", "lat": 33.447215, "lon": 132.693317, "osmMunicipality": "大洲市", "basis": "施設の地物＝博物館の入口付近" },
+    "checkinToSpotM": 0,
+    "confidence": "high",
+    "note": "鹿野川湖の checkin と同じ地点。"
+  },
+  {
+    "candidateName": "平家谷",
+    "municipality": "八幡浜市",
+    "spot": null,
+    "checkin": null,
+    "checkinToSpotM": null,
+    "confidence": "none",
+    "note": "平家谷公園・駐車場・売店は OSM で見つからない。八幡浜市内では川の線「平家谷川」（way/60568399）のみ見つかったが、川なので採用しない。"
+  },
+  {
+    "candidateName": "大島（八幡浜大島）",
+    "municipality": "八幡浜市",
+    "spot": { "osmId": "relation/9733775", "name": "大島", "lat": 33.388393, "lon": 132.340982, "osmMunicipality": "八幡浜市" },
+    "checkin": null,
+    "checkinToSpotM": null,
+    "confidence": "low",
+    "note": "spot は島（place=island）の中心。大島交流館（大島テラス）は OSM になく、半径3km 内の地物は地大島のみ。チェックイン地点は現地確認が必要。"
+  },
+  {
+    "candidateName": "おさかな牧場「シーロード八幡浜」",
+    "municipality": "八幡浜市",
+    "spot": null,
+    "checkin": null,
+    "checkinToSpotM": null,
+    "confidence": "none",
+    "note": "「シーロード|おさかな牧場|向灘」で検索したが OSM で見つからない。"
+  },
+  {
+    "candidateName": "四国西予ジオミュージアム",
+    "municipality": "西予市",
+    "spot": { "osmId": "node/10825673006", "name": "西予ジオミュージアム", "lat": 33.379255, "lon": 132.750464, "osmMunicipality": "西予市" },
+    "checkin": { "osmId": "node/10825673006", "name": "西予ジオミュージアム", "lat": 33.379255, "lon": 132.750464, "osmMunicipality": "西予市", "basis": "施設の地物＝ミュージアムの入口付近" },
+    "checkinToSpotM": 0,
+    "confidence": "high",
+    "note": "OSM の名前は「四国」を省いた形。ギャラリーしろかわ（110m）、道の駅きなはい屋しろかわ（112m）と近く、配置の間隔に注意。"
+  },
+  {
+    "candidateName": "明石寺",
+    "municipality": "西予市",
+    "spot": { "osmId": "node/811019635", "name": "第43番札所 明石寺 (Meiseki-ji)", "lat": 33.369234, "lon": 132.519022, "osmMunicipality": "西予市" },
+    "checkin": { "osmId": "node/14414779440", "name": "中務茂兵衛の標石　（明石寺参道入口）", "lat": 33.368073, "lon": 132.522561, "osmMunicipality": "西予市", "basis": "山門の手前（参道入口）" },
+    "checkinToSpotM": 353,
+    "confidence": "medium",
+    "note": "山門・参拝者用駐車場は OSM になし。checkin は参道入口の標石で、本堂の点から 353m 離れている。山門により近い地点にするかは現地確認が必要。"
+  },
+  {
+    "candidateName": "ギャラリーしろかわ",
+    "municipality": "西予市",
+    "spot": { "osmId": "node/1423743690", "name": "西予市立ギャラリーしろかわ", "lat": 33.379411, "lon": 132.751639, "osmMunicipality": "西予市" },
+    "checkin": { "osmId": "node/1423743690", "name": "西予市立ギャラリーしろかわ", "lat": 33.379411, "lon": 132.751639, "osmMunicipality": "西予市", "basis": "施設の地物＝美術館の入口付近" },
+    "checkinToSpotM": 0,
+    "confidence": "high",
+    "note": "四国西予ジオミュージアム（110m）と近く、配置の間隔に注意。"
+  },
+  {
+    "candidateName": "四国カルスト 大野ヶ原",
+    "municipality": "西予市",
+    "spot": null,
+    "checkin": null,
+    "checkinToSpotM": null,
+    "confidence": "none",
+    "note": "大野ヶ原・牧場などの施設は OSM で見つからない。「四国カルスト」（node/5603123027）と姫鶴平キャンプ場（node/11234897307）は久万高原町と判定されたため、ルールにより使わない。"
+  }
+]

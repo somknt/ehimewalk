@@ -148,6 +148,17 @@ export const SHOP_OBJECT: PixelLayer = {
   palette: { G: '#4caf50', W: '#ffffff', O: '#f5f0e6', A: '#4cc3d9', S: '#9a8f86' },
 }
 
+/** 大スポットのピンの上の王冠（9 × 6） */
+export const CROWN_MARK: PixelLayer = {
+  rows: ['Y...Y...Y', 'YO.YOY.OY', 'YYYYYYYYY', 'YRYYBYYRY', 'YYYYYYYYY', 'OOOOOOOOO'],
+  palette: { Y: '#f2c14e', O: OUTLINE, R: '#c0504d', B: '#2a7fd4' },
+}
+/** 中スポットのピンの上の星（7 × 7） */
+export const STAR_MARK: PixelLayer = {
+  rows: ['...W...', '..WWW..', 'WWWWWWW', '.WWWWW.', '..WWW..', '.WW.WW.', 'W.....W'],
+  palette: { W: '#ffffff' },
+}
+
 export type SpotObjectKind = keyof typeof OBJECTS
 
 export function spotObjectKind(spot: TouristSpot): SpotObjectKind {

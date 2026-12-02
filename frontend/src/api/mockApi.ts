@@ -8,7 +8,7 @@ import { drawItem, secureRandom, type RandomSource } from '../domain/gacha'
 import { proposeWeeklyGoal } from '../domain/mission'
 import { GACHA_COST, pointsShortForGacha, pointsToAward } from '../domain/points'
 import { googleMapsWalkingUrl, planQuest, type QuestPlan } from '../domain/questPlanner'
-import { SMALL_SPOT_DAILY_LIMIT, SPOT_TIERS, judgeSmallSpot } from '../domain/spotTiers'
+import { SMALL_SPOT_DAILY_LIMIT, SPOT_TIERS, judgeSmallSpot, nextClaimAt, repeatPeriodKey } from '../domain/spotTiers'
 import { clampDailyGoal, DEFAULT_DAILY_GOAL, MAX_DAILY_GOAL, MIN_DAILY_GOAL, summarizeSteps } from '../domain/steps'
 import { DEFAULT_TITLE_ID, evaluateTitles, TITLES, titleIdFromName, titleName } from '../domain/titles'
 import type {
@@ -84,6 +84,8 @@ import {
   type SmallSpotCheckInRequest,
   type SmallSpotCheckInResult,
   type SmallSpotStatus,
+  type SpotStatus,
+  type SmallSpotActivity,
   type SpotGuide,
   type StepSyncResult,
   type WeeklyMission,
@@ -1277,10 +1279,20 @@ export class MockGameApi implements GameApi {
     return this.simulateNetwork(() => Object.values(this.loadDb().visits))
   }
 
+  /** このスポットで最後に報酬を受け取った日時（refKey は spot:<spotId>:… / small:<osmId>:…） */
+  private lastSpotReward(db: MockDb, prefix: string): Date | null {
+    let last: string | null = null
+    for (const t of db.transactions) {
+      if (t.reason === 'spot_reward' && t.refKey?.startsWith(prefix) && (last === null || t.createdAt > last)) last = t.createdAt
+    }
+    return last ? new Date(last) : null
+  }
+
   checkIn(request: CheckInRequest): Promise<CheckInResult> {
     return this.simulateNetwork(() => {
       const spot = getSpot(request.spotId)
       if (!spot) throw new ApiError('スポットが見つかりません。', { code: 'not_found' })
+      if (spot.isActive === false) throw new ApiError('このスポットは、いまはチェックインできません（閉館・休館など）。', { code: 'not_found' })
 
       // デモ用チェックインはモックだけで使える。現地確認していない訪問として記録する
       const position = request.demoLocation
@@ -1293,65 +1305,110 @@ export class MockGameApi implements GameApi {
       if (judgement.status !== 'success') return judgement
 
       const db = this.loadDb()
-      const nowIso = this.now().toISOString()
-      // スポットのコインは 1 日 1 回（はじめての日は多め）
-      const rewardKey = `spot:${spot.spotId}:${toJstDateKey(this.now())}`
+      const now = this.now()
       const tierInfo = SPOT_TIERS[spot.tier]
-      const existing = db.visits[spot.spotId]
-      if (existing) {
-        const rewardCoins = db.transactions.some((t) => t.reason === 'spot_reward' && t.refKey === rewardKey) ? 0 : tierInfo.repeatCoins
-        if (rewardCoins > 0) {
-          addTransaction(db, rewardCoins, 'spot_reward', nowIso, rewardKey)
-          this.commit(db, true)
+      let visit = db.visits[spot.spotId]
+      const firstVisit = !visit
+      let rewardItemId: string | null = null
+      if (!visit) {
+        // AI 経由かどうかは、サーバーが提案したクエストに含まれるスポットかで判定する（クライアントの申告を信用しない）
+        const quest = request.questId ? db.quests[request.questId] : undefined
+        const viaQuest = request.via === 'ai_quest' && quest?.spotIds.includes(spot.spotId) === true
+        visit = {
+          spotId: spot.spotId,
+          visitedAt: now.toISOString(),
+          via: viaQuest ? 'ai_quest' : 'list',
+          ...(viaQuest && quest ? { questId: quest.questId } : {}),
+          verified: !request.demoLocation,
         }
-        return {
-          status: 'success',
-          distanceM: judgement.distanceM,
-          visit: existing,
-          rewardItemId: null,
-          firstVisit: false,
-          tier: spot.tier,
-          rewardCoins,
+        db.visits[spot.spotId] = visit
+        // 限定アイテムは初回の訪問でだけ付与する
+        if (spot.rewardItemId) {
+          db.inventory[spot.rewardItemId] ??= { acquiredAt: visit.visitedAt }
+          rewardItemId = spot.rewardItemId
         }
       }
-      // AI 経由かどうかは、サーバーが提案したクエストに含まれるスポットかで判定する（クライアントの申告を信用しない）
-      const quest = request.questId ? db.quests[request.questId] : undefined
-      const viaQuest = request.via === 'ai_quest' && quest?.spotIds.includes(spot.spotId) === true
-      const visitedAt = this.now().toISOString()
-      const visit: Visit = {
-        spotId: spot.spotId,
-        visitedAt,
-        via: viaQuest ? 'ai_quest' : 'list',
-        ...(viaQuest && quest ? { questId: quest.questId } : {}),
-        verified: !request.demoLocation,
+      // コイン：はじめての訪問は初回の報酬、2 回目からは再獲得の条件（時間・期間）を満たすときだけ
+      const prefix = `spot:${spot.spotId}:`
+      let next = nextClaimAt(spot.tier, this.lastSpotReward(db, prefix), now)
+      const claimable = firstVisit || next === null || next <= now
+      let rewardCoins = 0
+      if (claimable) {
+        rewardCoins = firstVisit ? tierInfo.firstCoins : tierInfo.repeatCoins
+        addTransaction(db, rewardCoins, 'spot_reward', now.toISOString(), prefix + (firstVisit ? 'first' : repeatPeriodKey(spot.tier, now)))
+        next = nextClaimAt(spot.tier, now, now)
       }
-      db.visits[spot.spotId] = visit
-      // 限定アイテムは初回の訪問でだけ付与する（大スポットだけ）
-      if (spot.rewardItemId) db.inventory[spot.rewardItemId] ??= { acquiredAt: visitedAt }
-      addTransaction(db, tierInfo.firstCoins, 'spot_reward', nowIso, rewardKey)
-      this.commit(db, true)
+      if (claimable || firstVisit) this.commit(db, true)
       return {
         status: 'success',
         distanceM: judgement.distanceM,
         visit,
-        rewardItemId: spot.rewardItemId,
-        firstVisit: true,
+        rewardItemId,
+        firstVisit,
         tier: spot.tier,
-        rewardCoins: tierInfo.firstCoins,
+        rewardCoins,
+        firstReward: claimable && firstVisit,
+        alreadyClaimed: !claimable,
+        nextRewardAt: next ? next.toISOString() : null,
       }
     })
   }
 
   private smallSpotStatus(db: MockDb): SmallSpotStatus {
-    const suffix = `:${toJstDateKey(this.now())}`
-    const claimedToday = db.transactions
-      .filter((t) => t.reason === 'spot_reward' && t.refKey?.startsWith('small:') && t.refKey.endsWith(suffix))
-      .map((t) => t.refKey!.slice('small:'.length, -suffix.length))
-    return { claimedToday, todayCount: claimedToday.length, dailyLimit: SMALL_SPOT_DAILY_LIMIT }
+    const today = toJstDateKey(this.now())
+    const cooldownMs = SPOT_TIERS.small.repeatMinHours * 3600_000
+    const waiting = new Set<string>()
+    let todayCount = 0
+    for (const t of db.transactions) {
+      if (t.reason !== 'spot_reward' || !t.refKey?.startsWith('small:')) continue
+      if (toJstDateKey(new Date(t.createdAt)) === today) todayCount++
+      if (this.now().getTime() - new Date(t.createdAt).getTime() < cooldownMs) {
+        // small:<osmId>:<期間>（osmId は node/123 の形で「:」を含まない）
+        waiting.add(t.refKey.split(':')[1])
+      }
+    }
+    return { claimedToday: [...waiting], todayCount, dailyLimit: SMALL_SPOT_DAILY_LIMIT }
   }
 
   getSmallSpotStatus(): Promise<SmallSpotStatus> {
     return this.simulateNetwork(() => this.smallSpotStatus(this.loadDb()))
+  }
+
+  getSmallSpotActivity(): Promise<SmallSpotActivity> {
+    return this.simulateNetwork(() => {
+      const db = this.loadDb()
+      const monday = toJstDateKey(new Date(this.now().getTime() - ((new Date(this.now().getTime() + 9 * 3600_000).getUTCDay() + 6) % 7) * 86_400_000))
+      const claims = db.transactions.filter((t) => t.reason === 'spot_reward' && t.refKey?.startsWith('small:'))
+      return {
+        totalVisits: claims.length,
+        distinctPlaces: new Set(claims.map((t) => t.refKey!.split(':')[1])).size,
+        thisWeek: claims.filter((t) => toJstDateKey(new Date(t.createdAt)) >= monday).length,
+      }
+    })
+  }
+
+  getSpotStatuses(spotIds: readonly string[]): Promise<SpotStatus[]> {
+    return this.simulateNetwork(() => {
+      const db = this.loadDb()
+      const now = this.now()
+      return spotIds.slice(0, 200).flatMap((spotId): SpotStatus[] => {
+        const spot = getSpot(spotId)
+        if (!spot) return []
+        const visit = db.visits[spotId]
+        const next = visit ? nextClaimAt(spot.tier, this.lastSpotReward(db, `spot:${spotId}:`), now) : null
+        const claimable = spot.isActive !== false && (!visit || next === null || next <= now)
+        return [
+          {
+            spotId,
+            visitedAt: visit?.visitedAt ?? null,
+            firstReward: !visit,
+            rewardCoins: visit ? SPOT_TIERS[spot.tier].repeatCoins : SPOT_TIERS[spot.tier].firstCoins,
+            claimable,
+            nextRewardAt: !claimable && next ? next.toISOString() : null,
+          },
+        ]
+      })
+    })
   }
 
   checkInSmallSpot(request: SmallSpotCheckInRequest): Promise<SmallSpotCheckInResult> {
@@ -1369,13 +1426,25 @@ export class MockGameApi implements GameApi {
       if (judgement.status !== 'success') return judgement
 
       const db = this.loadDb()
+      const now = this.now()
       const status = this.smallSpotStatus(db)
-      if (status.claimedToday.includes(spot.osmId)) {
-        return { status: 'success', distanceM: judgement.distanceM, rewardCoins: 0, alreadyToday: true, todayCount: status.todayCount, dailyLimit: status.dailyLimit }
+      const prefix = `small:${spot.osmId}:`
+      const next = nextClaimAt('small', this.lastSpotReward(db, prefix), now)
+      if (next && next > now) {
+        return {
+          status: 'success',
+          distanceM: judgement.distanceM,
+          rewardCoins: 0,
+          alreadyToday: true,
+          todayCount: status.todayCount,
+          dailyLimit: status.dailyLimit,
+          nextRewardAt: next.toISOString(),
+        }
       }
       if (status.todayCount >= status.dailyLimit) return { status: 'limit_reached', todayCount: status.todayCount, dailyLimit: status.dailyLimit }
-      const coins = SPOT_TIERS.small.firstCoins
-      addTransaction(db, coins, 'spot_reward', this.now().toISOString(), `small:${spot.osmId}:${toJstDateKey(this.now())}`)
+      const first = next === null
+      const coins = first ? SPOT_TIERS.small.firstCoins : SPOT_TIERS.small.repeatCoins
+      addTransaction(db, coins, 'spot_reward', now.toISOString(), prefix + (first ? 'first' : repeatPeriodKey('small', now)))
       this.commit(db, true)
       return {
         status: 'success',
@@ -1384,6 +1453,7 @@ export class MockGameApi implements GameApi {
         alreadyToday: false,
         todayCount: status.todayCount + 1,
         dailyLimit: status.dailyLimit,
+        nextRewardAt: nextClaimAt('small', now, now)?.toISOString() ?? null,
       }
     })
   }

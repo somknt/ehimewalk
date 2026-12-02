@@ -6,11 +6,19 @@ import { ErrorMessage, LoadingCards, PageTitle } from '../components/ui'
 import { AdventureZukan } from '../features/zukan/AdventureZukan'
 import { useAsyncData } from '../hooks/useAsyncData'
 
-const loadVisits = () => api.getVisits()
+const loadZukan = async () => {
+  const [visits, inventory, small] = await Promise.all([
+    api.getVisits(),
+    api.getInventory(),
+    // 小スポットの実績は、取れなくても図鑑は出す
+    api.getSmallSpotActivity().catch(() => null),
+  ])
+  return { visits, owned: new Set(inventory.map((i) => i.itemId)), small }
+}
 
 /** 愛媛冒険図鑑（マイページのメニューから開く） */
 export function ZukanPage() {
-  const { state, reload } = useAsyncData(loadVisits)
+  const { state, reload } = useAsyncData(loadZukan)
   return (
     <div className="space-y-4">
       <Link to="/mypage" className="inline-block font-bold text-seto-700 underline">
@@ -24,7 +32,7 @@ export function ZukanPage() {
       </div>
       {state.status === 'loading' && <LoadingCards count={2} />}
       {state.status === 'error' && <ErrorMessage message={state.message} onRetry={reload} />}
-      {state.status === 'ready' && <AdventureZukan visits={state.data} />}
+      {state.status === 'ready' && <AdventureZukan visits={state.data.visits} ownedItemIds={state.data.owned} smallActivity={state.data.small} />}
     </div>
   )
 }

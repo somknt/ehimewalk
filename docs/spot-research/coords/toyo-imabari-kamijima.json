@@ -1,0 +1,263 @@
+[
+  {
+    "candidateName": "しまなみ海道",
+    "municipality": "今治市",
+    "spot": { "osmId": "node/4943286722", "name": "しまなみ海道70km（今治-尾道）6島7橋", "lat": 34.244664, "lon": 133.073354, "osmMunicipality": "今治市" },
+    "checkin": { "osmId": "node/1121169163", "name": "今治市サイクリングターミナルサンライズ糸山", "lat": 34.110169, "lon": 132.977576, "osmMunicipality": "今治市", "basis": "今治側の起点の今治糸山レンタサイクル受付（サンライズ糸山の地物）に当たる" },
+    "checkinToSpotM": null,
+    "confidence": "low",
+    "note": "ルート全体を表す地物はなく、spot は上浦町付近にある案内の地物（tourism=attraction）で代表地点にすぎない。checkin のサンライズ糸山は令和8年3月31日に閉館しており、OSM にはホテルとして残っている。閉館後のレンタサイクル受付の正確な位置は OSM になく、現地確認が必要。今治糸山レンタサイクルの地物は見つからなかった。代替案の道の駅伯方SCパークは way/627420875（34.202308,133.075612、今治市）だが伯方ビーチと同じ敷地。checkin が糸山公園（way/806407046）から約479m の位置で、地点の重複に注意。spot とチェックインは離れているため距離は null。"
+  },
+  {
+    "candidateName": "今治城",
+    "municipality": "今治市",
+    "spot": { "osmId": "node/1423730110", "name": "今治城", "lat": 34.063377, "lon": 133.006851, "osmMunicipality": "今治市" },
+    "checkin": { "osmId": "way/429972400", "name": "吹揚公園", "lat": 34.063457, "lon": 133.007082, "osmMunicipality": "今治市" , "basis": "史跡公園（吹揚公園）の地物の中心" },
+    "checkinToSpotM": 23,
+    "confidence": "medium",
+    "note": "吹揚公園の中心は天守（今治城の地物）から23m で、天守の有料区域に近い。有料施設の外で堀から離れた広場かどうかは現地確認が必要。近くに藤堂高虎像（node/3697968225、34.063915,133.007076、63m）もある。"
+  },
+  {
+    "candidateName": "来島海峡大橋",
+    "municipality": "今治市",
+    "spot": { "osmId": "relation/3958450", "name": "来島海峡大橋", "lat": 34.11963, "lon": 132.996899, "osmMunicipality": "今治市" },
+    "checkin": { "osmId": "node/3687578599", "name": "道の駅よしうみいきいき館", "lat": 34.12746, "lon": 133.022059, "osmMunicipality": "今治市", "basis": "大島側のたもとの道の駅よしうみいきいき館（施設の地物）" },
+    "checkinToSpotM": 2474,
+    "confidence": "high",
+    "note": "spot は橋の relation の代表点で海上にある（spot としてのみ使い、チェックインには使わない）。道の駅は way/625736144（34.127778,133.021464）もある。駐車場脇の広場の正確な位置は OSM にない。"
+  },
+  {
+    "candidateName": "タオル美術館",
+    "municipality": "今治市",
+    "spot": { "osmId": "way/813332979", "name": "タオル美術館", "lat": 33.969609, "lon": 133.033337, "osmMunicipality": "今治市" },
+    "checkin": { "osmId": "way/813332979", "name": "タオル美術館", "lat": 33.969609, "lon": 133.033337, "osmMunicipality": "今治市", "basis": "施設の地物＝入口付近" },
+    "checkinToSpotM": 0,
+    "confidence": "high",
+    "note": "建物（building=yes）の地物。有料ギャラリーの外の入口前に置く。"
+  },
+  {
+    "candidateName": "大山祇神社",
+    "municipality": "今治市",
+    "spot": { "osmId": "way/699380682", "name": "大山祇神社", "lat": 34.24811, "lon": 133.005108, "osmMunicipality": "今治市" },
+    "checkin": { "osmId": "way/344039954", "name": "総門・翼舎", "lat": 34.248483, "lon": 133.004106, "osmMunicipality": "今治市", "basis": "鳥居から境内に入った参道上の総門（参道入口付近）" },
+    "checkinToSpotM": 101,
+    "confidence": "high",
+    "note": "同名の大山祇神社が松野町・松山市にもあるが、今治市大三島の地物を選んだ。宝物館（way/699380696）は95m 離れている。大三島美術館（way/701686267）は神社の地物から201m と近い。"
+  },
+  {
+    "candidateName": "亀老山展望公園",
+    "municipality": "今治市",
+    "spot": { "osmId": "way/904726914", "name": "亀老山展望公園", "lat": 34.120108, "lon": 133.034106, "osmMunicipality": "今治市" },
+    "checkin": null,
+    "checkinToSpotM": null,
+    "confidence": "low",
+    "note": "公園の地物はあるが、中心は山頂（亀老山 node/7920728477）から58m、展望台（node/4680152767）から59m で、展望台付近にあたる。山頂の駐車場の地物は見つからず、駐車場脇の平らな園地を OSM で特定できなかったため checkin は null。現地確認が必要。"
+  },
+  {
+    "candidateName": "よしうみバラ公園",
+    "municipality": "今治市",
+    "spot": { "osmId": "way/749206139", "name": "よしうみバラ公園", "lat": 34.15397, "lon": 133.041313, "osmMunicipality": "今治市" },
+    "checkin": { "osmId": "way/749206139", "name": "よしうみバラ公園", "lat": 34.15397, "lon": 133.041313, "osmMunicipality": "今治市", "basis": "公園の地物の中心（入口付近の広場かは不明）" },
+    "checkinToSpotM": 0,
+    "confidence": "medium",
+    "note": "公園の中心が花壇の中にならないか現地確認が必要。入口の地物は見つからなかった。近くに吉海郷土文化センター（way/749206151、170m）がある。"
+  },
+  {
+    "candidateName": "今治市村上海賊ミュージアム",
+    "municipality": "今治市",
+    "spot": { "osmId": "node/1423730145", "name": "村上水軍博物館", "lat": 34.16889, "lon": 133.087614, "osmMunicipality": "今治市" },
+    "checkin": { "osmId": "node/1423730145", "name": "村上水軍博物館", "lat": 34.16889, "lon": 133.087614, "osmMunicipality": "今治市", "basis": "施設の地物＝入口付近" },
+    "checkinToSpotM": 0,
+    "confidence": "high",
+    "note": "OSM の名前は旧名の「村上水軍博物館」（2020年4月に現名へ改称済み、raw に記載）。宮窪町宮窪の位置で一致。"
+  },
+  {
+    "candidateName": "糸山公園",
+    "municipality": "今治市",
+    "spot": { "osmId": "way/806407046", "name": "糸山公園", "lat": 34.114336, "lon": 132.976244, "osmMunicipality": "今治市" },
+    "checkin": null,
+    "checkinToSpotM": null,
+    "confidence": "low",
+    "note": "来島海峡展望館の地物は見つからなかった。近くにある糸山公園展望台（node/4703659176、34.113311,132.976836、126m、tourism=viewpoint）が展望館と同じものかは不明なため checkin にしていない。しまなみ海道の checkin（サンライズ糸山）から約479m。"
+  },
+  {
+    "candidateName": "伯方ビーチ",
+    "municipality": "今治市",
+    "spot": { "osmId": "way/715550962", "name": "伯方ビーチ", "lat": 34.201573, "lon": 133.075187, "osmMunicipality": "今治市" },
+    "checkin": { "osmId": "way/627420875", "name": "道の駅伯方SCパーク", "lat": 34.202308, "lon": 133.075612, "osmMunicipality": "今治市", "basis": "道の駅（マリンオアシスはかた）付近" },
+    "checkinToSpotM": 91,
+    "confidence": "medium",
+    "note": "checkin は道の駅の敷地（landuse=retail）の中心で、建物入口かは不明。砂浜の手前であることを現地確認。しまなみ海道の代替地点案と同じ敷地。"
+  },
+  {
+    "candidateName": "開山公園",
+    "municipality": "今治市",
+    "spot": { "osmId": "way/1215602128", "name": "開山公園", "lat": 34.228844, "lon": 133.065114, "osmMunicipality": "今治市" },
+    "checkin": null,
+    "checkinToSpotM": null,
+    "confidence": "low",
+    "note": "公園の中心は山頂（開山 node/7920811342）から14m、開山展望台から19m で山頂にあたるため checkin にしない。駐車場・遊具広場の地物は見つからなかった。"
+  },
+  {
+    "candidateName": "多々羅しまなみ公園",
+    "municipality": "今治市",
+    "spot": { "osmId": "way/162341341", "name": "道の駅今治市多々羅しまなみ公園", "lat": 34.254327, "lon": 133.054291, "osmMunicipality": "今治市" },
+    "checkin": { "osmId": "way/162341341", "name": "道の駅今治市多々羅しまなみ公園", "lat": 34.254327, "lon": 133.054291, "osmMunicipality": "今治市", "basis": "道の駅の地物の中心（園地かどうかは不明）" },
+    "checkinToSpotM": 0,
+    "confidence": "medium",
+    "note": "しあわせの鐘の地物は見つからなかった。近くにサイクリストの聖地記念碑（node/5680623272、124m）がある。道の駅の中心が駐車場内にならないか現地確認が必要。"
+  },
+  {
+    "candidateName": "大角海浜公園",
+    "municipality": "今治市",
+    "spot": { "osmId": "way/806404538", "name": "大角海浜公園", "lat": 34.14064, "lon": 132.941742, "osmMunicipality": "今治市" },
+    "checkin": { "osmId": "way/806404538", "name": "大角海浜公園", "lat": 34.14064, "lon": 132.941742, "osmMunicipality": "今治市", "basis": "公園の地物の中心（駐車場に近い園地かは不明）" },
+    "checkinToSpotM": 0,
+    "confidence": "medium",
+    "note": "展望台・駐車場の地物は見つからなかった。近くにキャンプ場（node/13166680620、93m）と大角鼻（岬、224m）がある。公園の中心が砂浜・磯にならないか現地確認が必要。"
+  },
+  {
+    "candidateName": "鈍川温泉",
+    "municipality": "今治市",
+    "spot": { "osmId": "node/8321442525", "name": "せせらぎ交流館", "lat": 33.984738, "lon": 132.94043, "osmMunicipality": "今治市" },
+    "checkin": { "osmId": "node/8321442525", "name": "せせらぎ交流館", "lat": 33.984738, "lon": 132.94043, "osmMunicipality": "今治市", "basis": "鈍川せせらぎ交流館（施設の地物＝入口付近）" },
+    "checkinToSpotM": 0,
+    "confidence": "medium",
+    "note": "温泉地そのものの地物はなく、checkinPointNote の鈍川せせらぎ交流館を spot にも使った。温泉街の旅館（鈍川温泉ホテル node/8321446631 など）は約470〜580m 南西。渓流の川岸から離れているか現地確認。"
+  },
+  {
+    "candidateName": "今治市玉川近代美術館",
+    "municipality": "今治市",
+    "spot": { "osmId": "node/1423730152", "name": "今治市玉川近代美術館（徳生記念館）", "lat": 34.022011, "lon": 132.944558, "osmMunicipality": "今治市" },
+    "checkin": { "osmId": "node/1423730152", "name": "今治市玉川近代美術館（徳生記念館）", "lat": 34.022011, "lon": 132.944558, "osmMunicipality": "今治市", "basis": "施設の地物＝入口付近" },
+    "checkinToSpotM": 0,
+    "confidence": "high",
+    "note": null
+  },
+  {
+    "candidateName": "ゆめしま海道",
+    "municipality": "上島町",
+    "spot": { "osmId": "relation/16220683", "name": "ゆめしま海道", "lat": 34.256521, "lon": 133.175879, "osmMunicipality": "上島町" },
+    "checkin": null,
+    "checkinToSpotM": null,
+    "confidence": "low",
+    "note": "spot はルートの relation の代表点。ゆげ海の駅舎「ふらっと」の地物は見つからなかったため checkin は null。弓削港（node/8007308065、34.258638,133.200369、ferry_terminal）はあるが、ふらっとは港から徒歩約15分の別の場所で、港は岸壁に近いため使っていない。"
+  },
+  {
+    "candidateName": "積善山",
+    "municipality": "上島町",
+    "spot": { "osmId": "node/3771316589", "name": "積善山", "lat": 34.256728, "lon": 133.147339, "osmMunicipality": "上島町" },
+    "checkin": null,
+    "checkinToSpotM": null,
+    "confidence": "low",
+    "note": "spot は山頂（natural=peak・展望台）の地物で、チェックインには使えない。麓の公共施設は raw でも未確定で、登山口の地物も見つからなかった。岩城郷土館（way/906673806）は1199m、岩城港は1266m。"
+  },
+  {
+    "candidateName": "弓削神社",
+    "municipality": "上島町",
+    "spot": null,
+    "checkin": null,
+    "checkinToSpotM": null,
+    "confidence": "none",
+    "note": "上島町の弓削神社は見つからなかった（同名は内子町の node/10310841803 のみ）。法王ケ原・松原の地物もない。"
+  },
+  {
+    "candidateName": "松原海水浴場",
+    "municipality": "上島町",
+    "spot": null,
+    "checkin": null,
+    "checkinToSpotM": null,
+    "confidence": "none",
+    "note": "「松原」「法王」「海水浴」「浜」「ビーチ」で上島町を探したが見つからなかった。"
+  },
+  {
+    "candidateName": "せとうち交流館",
+    "municipality": "上島町",
+    "spot": null,
+    "checkin": null,
+    "checkinToSpotM": null,
+    "confidence": "none",
+    "note": "せとうち交流館の地物は見つからなかった。弓削港（node/8007308065、34.258638,133.200369、ferry_terminal）の周り700m にもない。港の地物は岸壁に近いため代わりに使っていない。"
+  },
+  {
+    "candidateName": "生名橋",
+    "municipality": "上島町",
+    "spot": null,
+    "checkin": null,
+    "checkinToSpotM": null,
+    "confidence": "none",
+    "note": "生名橋の地物は見つからなかった。立石港務所の地物もない。近くにある生名立石港（node/3769922205、34.277692,133.177675、ferry_terminal）は港の地物で岸壁に近い可能性があり、港務所の建物前かが分からないため checkin にしていない。"
+  },
+  {
+    "candidateName": "岩城橋",
+    "municipality": "上島町",
+    "spot": null,
+    "checkin": null,
+    "checkinToSpotM": null,
+    "confidence": "none",
+    "note": "岩城橋・岩城観光センター（リモーネプラザ）の地物は見つからなかった。岩城港（node/7914178545、34.245344,133.147251、ferry_terminal）と上島町岩城総合支所（node/6305133518、34.245778,133.14726、48m）はあるが、観光センターの入口ではないため使っていない。"
+  },
+  {
+    "candidateName": "今治市伊東豊雄建築ミュージアム",
+    "municipality": "今治市",
+    "spot": { "osmId": "relation/20987010", "name": "今治市伊東豊雄建築ミュージアム", "lat": 34.213682, "lon": 132.950386, "osmMunicipality": "今治市" },
+    "checkin": { "osmId": "relation/20987010", "name": "今治市伊東豊雄建築ミュージアム", "lat": 34.213682, "lon": 132.950386, "osmMunicipality": "今治市", "basis": "施設の地物＝入口付近" },
+    "checkinToSpotM": 0,
+    "confidence": "high",
+    "note": "スティールハットとシルバーハットのどちらの建物の中心かは不明。有料区域の外の入口前に置く。"
+  },
+  {
+    "candidateName": "今治市大三島美術館",
+    "municipality": "今治市",
+    "spot": { "osmId": "way/701686267", "name": "今治市大三島美術館", "lat": 34.249126, "lon": 133.003295, "osmMunicipality": "今治市" },
+    "checkin": { "osmId": "way/701686267", "name": "今治市大三島美術館", "lat": 34.249126, "lon": 133.003295, "osmMunicipality": "今治市", "basis": "施設の地物＝入口付近" },
+    "checkinToSpotM": 0,
+    "confidence": "high",
+    "note": "大山祇神社の地物（way/699380682）から201m と近い。地点の間隔を確認すること。"
+  },
+  {
+    "candidateName": "野間馬ハイランド",
+    "municipality": "今治市",
+    "spot": { "osmId": "way/1136498334", "name": "のまうまハイランド", "lat": 34.059735, "lon": 132.953905, "osmMunicipality": "今治市" },
+    "checkin": { "osmId": "way/881794585", "name": "野間馬ハイランド", "lat": 34.059028, "lon": 132.953814, "osmMunicipality": "今治市", "basis": "施設の建物の地物（入口付近の広場かは不明）" },
+    "checkinToSpotM": 79,
+    "confidence": "medium",
+    "note": "checkin の建物（building=yes）が管理棟か厩舎かは OSM から分からない。放牧場・乗馬広場の外か現地確認が必要。"
+  },
+  {
+    "candidateName": "カレイ山展望公園",
+    "municipality": "今治市",
+    "spot": { "osmId": "way/753370150", "name": "カレイ山展望公園", "lat": 34.183911, "lon": 133.069638, "osmMunicipality": "今治市" },
+    "checkin": { "osmId": "way/753370150", "name": "カレイ山展望公園", "lat": 34.183911, "lon": 133.069638, "osmMunicipality": "今治市", "basis": "公園の地物の中心（駐車場脇の園地かは不明）" },
+    "checkinToSpotM": 0,
+    "confidence": "medium",
+    "note": "公園の中心は展望台（node/4663300561）から76m、キャンプ場（node/7039141115）から44m。駐車場の地物はない。中心がキャンプ場の区域や斜面にならないか現地確認が必要。別の「カレイ山山頂」（node/10830972205）は離れた位置にある。"
+  },
+  {
+    "candidateName": "上島町岩城郷土館（旧島本陣三浦邸）",
+    "municipality": "上島町",
+    "spot": { "osmId": "way/906673806", "name": "上島町岩城郷土館", "lat": 34.246048, "lon": 133.149171, "osmMunicipality": "上島町" },
+    "checkin": { "osmId": "way/906673806", "name": "上島町岩城郷土館", "lat": 34.246048, "lon": 133.149171, "osmMunicipality": "上島町", "basis": "施設の地物＝入口付近" },
+    "checkinToSpotM": 0,
+    "confidence": "high",
+    "note": "岩城港（node/7914178545）から193m。岩城橋の checkin 案（岩城観光センター）は OSM になく、岩城橋は none。"
+  },
+  {
+    "candidateName": "三秀園",
+    "municipality": "上島町",
+    "spot": { "osmId": "node/5472500515", "name": "生名島の巨石", "lat": 34.28039, "lon": 133.176112, "osmMunicipality": "上島町" },
+    "checkin": null,
+    "checkinToSpotM": null,
+    "confidence": "low",
+    "note": "三秀園の地物は見つからなかった。spot は生名島の巨石（historic=archaeological_site）で、三秀園のメンヒルと考えられるが名前は一致しない。生名立石港から333m。庭園入口の地物がなく、巨石は池・弁天橋の近くかもしれないため checkin は null。"
+  },
+  {
+    "candidateName": "サウンド波間田",
+    "municipality": "上島町",
+    "spot": null,
+    "checkin": null,
+    "checkinToSpotM": null,
+    "confidence": "none",
+    "note": "「波間田」「サウンド」「はかんだ」「キャンプ」「公園」で探したが見つからなかった。生名島北西部の半径1.5km にも該当する地物がない。"
+  }
+]

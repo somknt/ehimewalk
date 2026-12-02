@@ -4,7 +4,8 @@ import { api, ApiError, type CheckInResult, type SmallSpotCheckInResult } from '
 import { PixelArt } from '../../components/PixelArt'
 import { getItem } from '../../data/items'
 import type { PositionReading } from '../../domain/checkin'
-import { SPOT_TIERS, TIER_STYLES, tierRewardText } from '../../domain/spotTiers'
+import { formatNextReward, repeatRuleText, SPOT_TIERS, TIER_STYLES, tierRewardText } from '../../domain/spotTiers'
+import type { SpotTier } from '../../domain/types'
 import { SHOP_OBJECT, SPOT_OBJECT_SIZE, spotObject } from '../map/spotObjects'
 import { playSound } from '../sound/sound'
 import type { ArrivalTarget } from './arrival'
@@ -13,15 +14,18 @@ const formatM = (m: number) => (m >= 1000 ? `${(m / 1000).toFixed(1)}km` : `${m}
 
 type Outcome = { tone: 'good' | 'info' | 'bad'; title: string; detail?: string }
 
-function registeredOutcome(r: CheckInResult): Outcome {
+function registeredOutcome(r: CheckInResult, tier: SpotTier): Outcome {
   if (r.status === 'too_far') return { tone: 'bad', title: `まだ少し離れています（約${formatM(r.distanceM)}）`, detail: `約${formatM(r.allowedM)}以内に近づいてください。` }
   if (r.status === 'low_accuracy') return { tone: 'bad', title: '位置の誤差が大きすぎます', detail: '屋外で少し待ってから、もう一度お試しください。' }
   const item = r.firstVisit ? getItem(r.rewardItemId) : undefined
-  if (r.rewardCoins === 0) return { tone: 'info', title: '今日の分は受け取り済みです', detail: 'また明日来るとコインがもらえます。' }
+  if (r.rewardCoins === 0) {
+    const next = formatNextReward(r.nextRewardAt)
+    return { tone: 'info', title: 'コインは受け取り済みです', detail: `${repeatRuleText(tier)}。${next ? `次は ${next}。` : ''}` }
+  }
   return {
     tone: 'good',
     title: `チェックイン成功！ +${r.rewardCoins}コイン`,
-    detail: item ? `限定アイテム「${item.name}」を手に入れました！` : r.firstVisit ? 'はじめての訪問です。図鑑に登録しました。' : '今日の分のコインを受け取りました。',
+    detail: item ? `限定アイテム「${item.name}」を手に入れました！` : r.firstVisit ? 'はじめての訪問です。図鑑に登録しました。' : '再獲得のコインを受け取りました。',
   }
 }
 
@@ -29,7 +33,10 @@ function smallOutcome(r: SmallSpotCheckInResult): Outcome {
   if (r.status === 'too_far') return { tone: 'bad', title: `まだ少し離れています（約${formatM(r.distanceM)}）`, detail: `お店から約${formatM(r.allowedM)}以内に近づいてください。` }
   if (r.status === 'low_accuracy') return { tone: 'bad', title: '位置の誤差が大きすぎます', detail: '屋外で少し待ってから、もう一度お試しください。' }
   if (r.status === 'limit_reached') return { tone: 'info', title: `今日の小スポットは${r.dailyLimit}か所まで受け取りました`, detail: 'また明日、近くのお店をめぐってみよう。' }
-  if (r.alreadyToday) return { tone: 'info', title: 'このお店は今日チェックイン済みです', detail: '同じお店は1日1回です。' }
+  if (r.alreadyToday) {
+    const next = formatNextReward(r.nextRewardAt)
+    return { tone: 'info', title: 'このお店のコインは受け取り済みです', detail: `同じお店は${SPOT_TIERS.small.repeatMinHours}時間あけるとまた受け取れます。${next ? `次は ${next}。` : ''}` }
+  }
   return { tone: 'good', title: `チェックイン成功！ +${r.rewardCoins}コイン`, detail: `今日の小スポット ${r.todayCount} / ${r.dailyLimit}` }
 }
 
@@ -70,7 +77,7 @@ export function ArrivalBanner({
         playSound(o.tone === 'good' ? 'success' : o.tone === 'bad' ? 'error' : 'tap')
       } else {
         const r = await api.checkIn({ spotId: target.spot.spotId, ...here, via: 'list', demoLocation: demo })
-        const o = registeredOutcome(r)
+        const o = registeredOutcome(r, target.tier)
         setOutcome(o)
         playSound(o.tone === 'good' ? (r.status === 'success' && r.firstVisit && target.tier === 'large' ? 'fanfare' : 'success') : o.tone === 'bad' ? 'error' : 'tap')
       }

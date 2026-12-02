@@ -145,8 +145,14 @@ export interface TouristSpot {
   longitude: number
   /** チェックイン判定の半径（m） */
   checkinRadiusM: number
-  /** 登録スポットは大か中（小スポットは登録せず、近くのお店から探す） */
+  /** 登録スポットは大か中（小スポットは別のデータ。近くのお店などから探す） */
   tier: Exclude<SpotTier, 'small'>
+  /** 東予・中予・南予 */
+  region?: string
+  /** 分類（domain/spotCategories.ts）。フィルターに使う */
+  category?: string
+  /** false：閉館・休館などで、いまはチェックインできない（図鑑・地図には出さない） */
+  isActive?: boolean
   kind: SpotKind
   tags: string[]
   description: string

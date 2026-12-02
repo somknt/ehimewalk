@@ -1,11 +1,12 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Link, useParams, useSearchParams } from 'react-router'
-import { api, type CheckInResult, type SpotGuide } from '../api'
+import { api, type CheckInResult, type SpotGuide, type SpotStatus } from '../api'
 import { Badge, Card, CardTitle, ErrorMessage, LoadingCards } from '../components/ui'
-import { getItem } from '../data/items'
+import { getItem, RARITY_LABELS } from '../data/items'
 import { getSpot } from '../data/spots'
 import { MAX_ACCEPTABLE_ACCURACY_M } from '../domain/checkin'
-import { SPOT_TIERS, TIER_STYLES, tierRewardText } from '../domain/spotTiers'
+import { categoryLabel, spotCategory } from '../domain/spotCategories'
+import { formatNextReward, SPOT_TIERS, TIER_STYLES, tierRewardText } from '../domain/spotTiers'
 import { googleMapsWalkingUrl } from '../domain/questPlanner'
 import type { TouristSpot, Visit } from '../domain/types'
 import { ItemThumbnail } from '../features/character/ItemThumbnail'
@@ -34,10 +35,15 @@ function CheckInResultMessage({ result }: { result: CheckInResult }) {
         )}
       </div>
     ) : (
-      <p role="status" className="rounded-xl bg-leaf-50 p-3 font-bold text-leaf-700">
-        {label}に到着！ また来てくれたね！
-        {result.rewardCoins > 0 ? ` 今日の分の +${result.rewardCoins}コインを受け取りました。` : ' 今日の分のコインは受け取り済みです（また明日）。'}
-      </p>
+      <div role="status" className="rounded-xl bg-leaf-50 p-3 font-bold text-leaf-700">
+        <p>
+          {label}に到着！ また来てくれたね！
+          {result.rewardCoins > 0 ? ` 再獲得の +${result.rewardCoins}コインを受け取りました。` : ' 再獲得のコインは、まだ受け取れません。'}
+        </p>
+        {formatNextReward(result.nextRewardAt) && (
+          <p className="mt-1 text-sm font-normal text-ink">次にコインを受け取れるのは {formatNextReward(result.nextRewardAt)}</p>
+        )}
+      </div>
     )
   }
   if (result.status === 'too_far') {
@@ -67,7 +73,24 @@ function CheckInCard({
   const via = params.get('via') === 'ai_quest' ? 'ai_quest' : 'list'
   const questId = params.get('questId') ?? undefined
   const [result, setResult] = useState<CheckInResult | null>(null)
+  const [status, setStatus] = useState<SpotStatus | null>(null)
   const reward = getItem(spot.rewardItemId)
+  const inactive = spot.isActive === false
+
+  // いま受け取れる報酬（初回か再獲得か、次はいつか）。チェックインのあとも読み直す
+  useEffect(() => {
+    if (inactive) return
+    let alive = true
+    api.getSpotStatuses([spot.spotId]).then(
+      (list) => {
+        if (alive) setStatus(list.find((s) => s.spotId === spot.spotId) ?? null)
+      },
+      () => undefined,
+    )
+    return () => {
+      alive = false
+    }
+  }, [spot.spotId, inactive, result])
 
   const checkIn = useAction(async (demoLocation: boolean) => {
     const position = demoLocation ? { latitude: 0, longitude: 0, accuracyM: 0 } : await getCurrentPosition()
@@ -84,27 +107,47 @@ function CheckInCard({
       {via === 'ai_quest' && (
         <p className="mb-3 rounded-lg bg-seto-50 px-3 py-2 text-sm">AIクエストから来ました。チェックインするとAI経由の訪問として記録します。</p>
       )}
-      {reward ? (
+      {inactive && (
+        <p className="mb-3 rounded-lg bg-mikan-50 px-3 py-2 font-bold text-mikan-800">
+          このスポットは、いまは休館などのためチェックインできません。
+        </p>
+      )}
+      {reward && (
         <div className="flex items-center gap-3">
           <div className="flex size-24 shrink-0 items-center justify-center rounded-lg border-2 border-ink/20 bg-mikan-50">
-            <ItemThumbnail item={reward} size={80} />
+            {/* まだ手に入れていない限定アイテムはシルエットで見せる */}
+            <span style={visit ? undefined : { filter: 'brightness(0)', opacity: 0.35 }}>
+              <ItemThumbnail item={reward} size={80} />
+            </span>
           </div>
           <div>
-            <p className="text-sm text-ink-soft">はじめて訪れるともらえる限定アイテム</p>
-            <p className="font-pixel text-xl text-mikan-800">{reward.name}</p>
+            <p className="text-sm text-ink-soft">{visit ? '手に入れた限定アイテム' : 'はじめて訪れるともらえる限定アイテム'}</p>
+            <p className="font-pixel text-xl text-mikan-800">{visit ? reward.name : '？？？'}</p>
+            <p className="text-sm">{RARITY_LABELS[reward.rarity]}（{reward.rarity}）</p>
+            {reward.artStatus === 'placeholder' && <p className="text-xs text-ink-soft">いまは仮の絵です</p>}
           </div>
         </div>
-      ) : (
-        <p className="rounded-lg bg-seto-50 px-3 py-2 font-bold text-seto-700">中スポットは限定アイテムのかわりに、コインがもらえます。</p>
       )}
       <p className="mt-2 rounded-lg bg-mikan-50 px-3 py-2 text-sm font-bold text-mikan-800">{tierRewardText(spot.tier)}</p>
-      <p className="mt-3 text-sm">
-        スポットから約{spot.checkinRadiusM}m以内（GPSの誤差を少し考慮します）でチェックインできます。
-      </p>
+      {!result && status && !status.firstReward && (
+        <p className="mt-1 text-sm">
+          {status.claimable
+            ? `いま行くと、再獲得の ${status.rewardCoins}コインを受け取れます。`
+            : `再獲得のコインは ${formatNextReward(status.nextRewardAt) ?? 'もう少しあとから'}受け取れます。`}
+        </p>
+      )}
+      {result?.status === 'success' && formatNextReward(result.nextRewardAt) && (
+        <p className="mt-1 text-sm">次に再獲得できるのは {formatNextReward(result.nextRewardAt)}</p>
+      )}
+      {!inactive && (
+        <p className="mt-3 text-sm">
+          スポットから約{spot.checkinRadiusM}m以内（GPSの誤差を少し考慮します）でチェックインできます。
+        </p>
+      )}
       <button
         type="button"
         onClick={() => void checkIn.run(false)}
-        disabled={checkIn.pending}
+        disabled={checkIn.pending || inactive}
         className="rpg-button mt-3 w-full bg-mikan-500 text-xl text-white [text-shadow:1px_1px_0_var(--color-ink)] disabled:opacity-60"
       >
         {checkIn.pending ? '位置を確認しています…' : '現在地でチェックインする'}
@@ -114,7 +157,7 @@ function CheckInCard({
         <button
           type="button"
           onClick={() => void checkIn.run(true)}
-          disabled={checkIn.pending}
+          disabled={checkIn.pending || inactive}
           data-tour="demo-checkin"
           className="rpg-button mt-2 w-full bg-white text-base disabled:opacity-60"
         >
@@ -212,7 +255,8 @@ export function SpotDetailPage() {
             <div className="p-4">
               <p className="flex items-center gap-2 text-sm text-ink-soft">
                 <span className={`rounded-full border-2 px-2 text-xs font-bold ${TIER_STYLES[spot.tier].badge}`}>{SPOT_TIERS[spot.tier].label}</span>
-                {spot.municipality}
+                {categoryLabel(spotCategory(spot))}・{spot.municipality}
+                {spot.region && `（${spot.region}）`}
               </p>
               <h1 className="font-pixel text-2xl">{spot.name}</h1>
               <div className="mt-2 flex flex-wrap gap-1.5">

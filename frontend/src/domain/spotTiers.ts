@@ -1,43 +1,61 @@
-// 大・中・小スポットの報酬と表示。サーバー（Supabase の SQL）とモックで同じ値を使う
+// 大・中・小スポットの報酬と表示。サーバー（Supabase の public.spot_reward_rules、011）とモックで同じ値を使う
 import { distanceMeters, type LatLng } from './geo'
 import type { SpotTier } from './types'
 import { MAX_ACCEPTABLE_ACCURACY_M, type CheckInJudgement, type PositionReading } from './checkin'
 
+/**
+ * 再獲得を 1 回に限る期間
+ * none：期間の制限なし（時間をあけるだけ）/ weekly：月曜始まりの 1 週間 / monthly：日本時間の 1 か月
+ */
+export type RepeatPeriod = 'none' | 'weekly' | 'monthly'
+
 export interface TierInfo {
   label: string
-  /** はじめての訪問のコイン（小スポットは毎回この値） */
+  /** 初回の報酬（小：そのスポットではじめて受け取るとき / 中・大：はじめて訪れたとき） */
   firstCoins: number
-  /** 2 回目からの訪問で、1 日 1 回もらえるコイン */
+  /** 再獲得の報酬 */
   repeatCoins: number
-  /** 大スポットだけ、はじめての訪問で限定アイテムがもらえる */
+  /** 再獲得までにあける時間（前に受け取ってから） */
+  repeatMinHours: number
+  repeatPeriod: RepeatPeriod
+  /** 中・大スポットは、はじめての訪問で限定アイテムがもらえる */
   hasItem: boolean
 }
 
+/** 2026-12-02 決定 */
 export const SPOT_TIERS: Record<SpotTier, TierInfo> = {
-  large: { label: '大スポット', firstCoins: 100, repeatCoins: 20, hasItem: true },
-  medium: { label: '中スポット', firstCoins: 50, repeatCoins: 10, hasItem: false },
-  small: { label: '小スポット', firstCoins: 5, repeatCoins: 5, hasItem: false },
+  large: { label: '大スポット', firstCoins: 200, repeatCoins: 150, repeatMinHours: 0, repeatPeriod: 'monthly', hasItem: true },
+  medium: { label: '中スポット', firstCoins: 100, repeatCoins: 75, repeatMinHours: 72, repeatPeriod: 'weekly', hasItem: true },
+  small: { label: '小スポット', firstCoins: 25, repeatCoins: 20, repeatMinHours: 10, repeatPeriod: 'none', hasItem: false },
 }
 
-/** 小スポット（近くのお店）は、同じお店で 1 日 1 回、1 日あわせてこの回数まで */
+/** 小スポットで報酬を受け取れるのは、1 日あわせてこの数まで */
 export const SMALL_SPOT_DAILY_LIMIT = 10
-/** 小スポットのチェックイン半径（お店は小さいので狭くする） */
-export const SMALL_SPOT_RADIUS_M = 40
+/** 小スポットのチェックイン半径 */
+export const SMALL_SPOT_RADIUS_M = 50
 /** 小スポットで、GPS の誤差として足す距離の上限 */
 export const SMALL_SPOT_ACCURACY_CAP_M = 30
 
-/** 表示の色（Tailwind のクラス） */
+/** 表示の色（Tailwind のクラス）。大：金、中：青、小：緑 */
 export const TIER_STYLES: Record<SpotTier, { badge: string; ring: string; banner: string; hex: string }> = {
-  large: { badge: 'border-mikan-600 bg-mikan-100 text-mikan-800', ring: 'border-mikan-500', banner: 'bg-mikan-500', hex: '#f39800' },
-  medium: { badge: 'border-seto-600 bg-seto-100 text-seto-700', ring: 'border-seto-500', banner: 'bg-seto-500', hex: '#2aa5bd' },
+  large: { badge: 'border-mikan-600 bg-mikan-100 text-mikan-800', ring: 'border-mikan-500', banner: 'bg-mikan-500', hex: '#e0a100' },
+  medium: { badge: 'border-seto-600 bg-seto-100 text-seto-700', ring: 'border-seto-500', banner: 'bg-seto-500', hex: '#2a7fd4' },
   small: { badge: 'border-leaf-600 bg-leaf-100 text-leaf-700', ring: 'border-leaf-500', banner: 'bg-leaf-500', hex: '#4caf50' },
 }
 
-/** 報酬の説明（「はじめて100コイン＋限定アイテム・2回目から1日1回20コイン」など） */
+/** 再獲得の条件の説明 */
+export function repeatRuleText(tier: SpotTier): string {
+  const t = SPOT_TIERS[tier]
+  if (t.repeatPeriod === 'monthly') return `月が替わるごとに1回 ${t.repeatCoins}コイン`
+  if (t.repeatPeriod === 'weekly') return `${t.repeatMinHours / 24}日あけて週1回 ${t.repeatCoins}コイン`
+  return `${t.repeatMinHours}時間あけるとまた ${t.repeatCoins}コイン`
+}
+
+/** 報酬の説明（「はじめて 200コイン＋限定アイテム・月が替わるごとに1回 150コイン」など） */
 export function tierRewardText(tier: SpotTier): string {
   const t = SPOT_TIERS[tier]
-  if (tier === 'small') return `1日1回 ${t.firstCoins}コイン（1日${SMALL_SPOT_DAILY_LIMIT}か所まで）`
-  return `はじめて ${t.firstCoins}コイン${t.hasItem ? '＋限定アイテム' : ''}・2回目から1日1回 ${t.repeatCoins}コイン`
+  const limit = tier === 'small' ? `（1日${SMALL_SPOT_DAILY_LIMIT}か所まで）` : ''
+  return `はじめて ${t.firstCoins}コイン${t.hasItem ? '＋限定アイテム' : ''}・${repeatRuleText(tier)}${limit}`
 }
 
 /** 中スポットに出す軽い説明（説明文の最初の 1 文） */
@@ -46,10 +64,70 @@ export function shortDescription(spot: { description: string }): string {
   return end === -1 ? spot.description : spot.description.slice(0, end + 1)
 }
 
-/** 一覧などに出す報酬の短い説明（大：限定アイテム名、中：コイン） */
+/** 一覧などに出す報酬の短い説明 */
 export function spotRewardLabel(tier: SpotTier, itemName: string | undefined): string {
-  if (tier === 'large') return `限定アイテム：${itemName ?? '―'}＋${SPOT_TIERS.large.firstCoins}コイン`
-  return `${SPOT_TIERS[tier].label}：はじめて${SPOT_TIERS[tier].firstCoins}コイン`
+  const coins = SPOT_TIERS[tier].firstCoins
+  if (itemName) return `限定アイテム：${itemName}＋${coins}コイン`
+  return `${SPOT_TIERS[tier].label}：はじめて${coins}コイン`
+}
+
+/** 日本時間の日付（YYYY-MM-DD） */
+function jstDate(at: Date): string {
+  return new Date(at.getTime() + 9 * 3600_000).toISOString().slice(0, 10)
+}
+/** 日本時間の日付 YYYY-MM-DD の 0 時（UTC の Date） */
+function jstMidnight(dateKey: string): Date {
+  return new Date(`${dateKey}T00:00:00+09:00`)
+}
+function addDays(dateKey: string, days: number): string {
+  const d = new Date(`${dateKey}T00:00:00Z`)
+  d.setUTCDate(d.getUTCDate() + days)
+  return d.toISOString().slice(0, 10)
+}
+/** その週の月曜日（YYYY-MM-DD） */
+function weekStart(dateKey: string): string {
+  const dow = new Date(`${dateKey}T00:00:00Z`).getUTCDay() // 0 = 日曜
+  return addDays(dateKey, -((dow + 6) % 7))
+}
+
+/**
+ * 次に再獲得できる日時（サーバーの private.spot_next_claim_at と同じ規則）。
+ * lastClaimAt が null なら、まだ受け取ったことがない（初回の報酬になる）ので null を返す
+ */
+export function nextClaimAt(tier: SpotTier, lastClaimAt: Date | null, now: Date): Date | null {
+  if (!lastClaimAt) return null
+  const t = SPOT_TIERS[tier]
+  let next = new Date(lastClaimAt.getTime() + t.repeatMinHours * 3600_000)
+  const today = jstDate(now)
+  const lastDate = jstDate(lastClaimAt)
+  if (t.repeatPeriod === 'weekly' && lastDate >= weekStart(today)) {
+    const nextWeek = jstMidnight(addDays(weekStart(today), 7))
+    if (nextWeek > next) next = nextWeek
+  }
+  if (t.repeatPeriod === 'monthly' && lastDate.slice(0, 7) === today.slice(0, 7)) {
+    const [y, m] = today.split('-').map(Number)
+    const nextMonth = jstMidnight(`${m === 12 ? y + 1 : y}-${String(m === 12 ? 1 : m + 1).padStart(2, '0')}-01`)
+    if (nextMonth > next) next = nextMonth
+  }
+  return next
+}
+
+/** 再獲得の期間キー（サーバーの private.repeat_period_key と同じ形） */
+export function repeatPeriodKey(tier: SpotTier, now: Date): string {
+  const t = SPOT_TIERS[tier]
+  const today = jstDate(now)
+  if (t.repeatPeriod === 'weekly') return `W:${weekStart(today)}`
+  if (t.repeatPeriod === 'monthly') return `M:${today.slice(0, 7)}`
+  return `H:${new Date(now.getTime() + 9 * 3600_000).toISOString().replace(/\D/g, '').slice(0, 14)}`
+}
+
+/** 次に受け取れる日時の表示（「12月3日 4:30 から」など。日本時間） */
+export function formatNextReward(iso: string | null | undefined): string | null {
+  if (!iso) return null
+  const d = new Date(iso)
+  if (Number.isNaN(d.getTime())) return null
+  const parts = new Intl.DateTimeFormat('ja-JP', { timeZone: 'Asia/Tokyo', month: 'numeric', day: 'numeric', hour: 'numeric', minute: '2-digit' }).format(d)
+  return `${parts} から`
 }
 
 /** 小スポットのチェックイン判定（登録スポットと同じ考え方で、半径と誤差の上限を小さくする） */

@@ -48,6 +48,8 @@ import {
   type SmallSpotCheckInRequest,
   type SmallSpotCheckInResult,
   type SmallSpotStatus,
+  type SpotStatus,
+  type SmallSpotActivity,
   type SpotGuide,
   type StepSyncResult,
   type WeeklyMission,
@@ -370,6 +372,28 @@ export class SupabaseGameApi implements GameApi {
 
   getSmallSpotStatus(): Promise<SmallSpotStatus> {
     return this.rpc<SmallSpotStatus>('get_small_spot_status')
+  }
+
+  async getSmallSpotActivity(): Promise<SmallSpotActivity> {
+    const summary = await this.rpc<{ small?: Partial<SmallSpotActivity> }>('get_zukan_summary')
+    return {
+      totalVisits: summary.small?.totalVisits ?? 0,
+      distinctPlaces: summary.small?.distinctPlaces ?? 0,
+      thisWeek: summary.small?.thisWeek ?? 0,
+    }
+  }
+
+  async getSpotStatuses(spotIds: readonly string[]): Promise<SpotStatus[]> {
+    const rows = await this.rpc<Partial<SpotStatus>[]>('get_spot_statuses', { p_spot_ids: spotIds.slice(0, 200) })
+    // 008 の関数は firstReward を返さないので、訪問の有無から補う
+    return rows.map((row) => ({
+      spotId: row.spotId ?? '',
+      visitedAt: row.visitedAt ?? null,
+      firstReward: row.firstReward ?? !row.visitedAt,
+      rewardCoins: row.rewardCoins ?? 0,
+      claimable: row.claimable ?? false,
+      nextRewardAt: row.nextRewardAt ?? null,
+    }))
   }
 
   async getSpotGuide(spotId: string): Promise<SpotGuide> {
