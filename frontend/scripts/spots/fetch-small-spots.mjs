@@ -57,7 +57,7 @@ export const SMALL_SPOT_TAGS = [
 const WORSHIP = { shinto: { category: 'shrine', label: '神社' }, buddhist: { category: 'temple', label: '寺院' } }
 /** 名前にこれが入るものは、学校・子どもの施設・個人の敷地・事業所の可能性が高いので取らない */
 const EXCLUDE_NAME = /(学校|小学校|中学校|高校|高等学校|大学|保育|幼稚園|こども園|学童|児童クラブ|病院|医院|クリニック|診療所|介護|老人ホーム|社宅|寮|宅$|邸$|私有地|工場|営業所|事務所|変電所|墓地|霊園|納骨)/
-/** 公園の外形の対角がこれを超えたら、中心が安全とは限らないので要確認にする */
+/** 外形（公園・境内・建物など）の対角がこれを超えたら、中心が安全とは限らないので要確認にする */
 const LARGE_PARK_DIAGONAL_M = 600
 /** 同じ名前で、これより近い地物はまとめる（バス停の上り・下りなど） */
 const MERGE_SAME_NAME_M = 80
@@ -131,8 +131,11 @@ const picked = []
 for (const el of data.elements) {
   const tags = el.tags ?? {}
   const name = String(tags.name ?? '').trim().slice(0, 60)
-  const lat = el.lat ?? el.center?.lat
-  const lon = el.lon ?? el.center?.lon
+  // way・relation は、問い合わせの「out center bb」では bb（外形の範囲）だけが返る（center は付かない）。
+  // Overpass の center も外形の範囲の中心なので、同じ点を bb から求める
+  const b = el.bounds
+  const lat = el.lat ?? el.center?.lat ?? (b ? (b.minlat + b.maxlat) / 2 : null)
+  const lon = el.lon ?? el.center?.lon ?? (b ? (b.minlon + b.maxlon) / 2 : null)
   if (!name || lat == null || lon == null) continue
   const kind = SMALL_SPOT_TAGS.find((t) => {
     const [k, v] = t.tag.split('=')
@@ -149,10 +152,11 @@ for (const el of data.elements) {
     ;({ category, label } = w)
   }
   const source = { osmId: `${el.type}/${el.id}`, lastEdit: el.timestamp ?? null }
-  if (category === 'park' && el.bounds) {
+  // 外形の大きなもの（公園・境内・大きな店など）は、中心が入口から遠かったり立入禁止だったりするので要確認にする
+  if (el.bounds) {
     const d = distanceM(el.bounds.minlat, el.bounds.minlon, el.bounds.maxlat, el.bounds.maxlon)
     if (d > LARGE_PARK_DIAGONAL_M) {
-      review.push({ ...source, name, municipality: muni.name, reason: `大きな公園（対角約${Math.round(d)}m）。安全なチェックイン地点を人が選ぶ` })
+      review.push({ ...source, name, municipality: muni.name, reason: `大きな${label}（対角約${Math.round(d)}m）。安全なチェックイン地点を人が選ぶ` })
       continue
     }
   }

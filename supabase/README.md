@@ -139,12 +139,12 @@ select public.admin_set_demo_account('<ユーザーの UUID>', true);
 |---|---|---|
 | `migrations/008_spot_system_v2.sql` | spots の拡張（小スポットも入れる）、報酬の設定 `spot_reward_rules`、報酬の履歴の期間キー、二重付与の防止、チェックインの置き換え、範囲の検索・状況・図鑑の RPC | 手で書いたもの |
 | `migrations/009_major_spots_data.sql` | 中・大スポット（20 市町）と限定アイテム | `node frontend/scripts/spots/build-major-spots.mjs` |
-| `migrations/010_small_spots_v2_data.sql` | 小スポット（OSM、県全域） | `node frontend/scripts/spots/fetch-small-spots.mjs --confirm`（まだ作っていない） |
+| `migrations/010_small_spots_v2_data.sql` | 小スポット 4,726 件（OSM、県全域。2026-12-02 取得） | `node frontend/scripts/spots/fetch-small-spots.mjs --confirm` |
 | `migrations/011_spot_rewards_v3.sql` | 報酬の規則を「初回・再獲得」の形に変える。訪問済みの人に限定アイテムを配る。SSR の 3 件 | 手で書いたもの |
 | `tests/008_spot_system_v2_test.sql` | 008 の動作確認（最後に ROLLBACK）。011 のあとは通らない | |
 | `tests/011_spot_rewards_v3_test.sql` | 011 の動作確認（最後に ROLLBACK） | |
 
-- 実行の状況：008・009 は 2026-12-02 に本番で実行済み。**011 は未実行**（実行するまで、本番の報酬は 008 の額のまま）。010 は小スポットの取得が終わってから。
+- 実行の状況：008・009 は 2026-12-02 に本番で実行済み。**010・011 は未実行**（011 を実行するまで、本番の報酬は 008 の額のまま）。010 は約 0.8MB あるので、SQL Editor に貼り付けて実行する（011 の前でも後でもよい）。
 - 011 の規則（2026-12-02 決定。`frontend/src/domain/spotTiers.ts` と同じ値）
   - 小：初回 25 コイン。同じお店は前に受け取ってから 10 時間あけると 20 コイン。1 日 10 回まで
   - 中：初回 100 コイン＋限定アイテム。前に受け取ってから 3 日（72 時間）あけ、月曜始まりの 1 週間に 1 回 75 コイン
