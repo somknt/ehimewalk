@@ -4,6 +4,10 @@ import type { TouristSpot } from '../../domain/types'
 
 export const SPOT_OBJECT_SIZE = 12
 
+/** 地図のこの拡大率から中スポット、小スポットを出す（SpotMap と、小スポットを読み込む冒険の画面で使う） */
+export const MEDIUM_MIN_ZOOM = 11
+export const SMALL_SPOT_MIN_ZOOM = 14
+
 const OUTLINE = '#3d2b1f'
 
 const OBJECTS = {

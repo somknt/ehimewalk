@@ -77,7 +77,14 @@ export function filterSmallSpots(
   const q = normalize(f.query.trim())
   return spots.filter((spot) => {
     if ((f.visit === 'claimable' || f.visit === 'unvisited') && claimedIds.has(spot.osmId)) return false
-    if (f.category && (SMALL_CATEGORY_FILTER[spot.category] ?? 'commercial') !== f.category) return false
+    if (f.category) {
+      // 分類のコードがあればそれで（郵便局・駅などは、どのまとまりにも入らない）。古い形のデータは日本語の分類から
+      const ok = spot.categoryCode
+        ? matchesCategoryFilter(spot.categoryCode, f.category)
+        : (SMALL_CATEGORY_FILTER[spot.category] ?? 'commercial') === f.category
+      if (!ok) return false
+    }
+    if (f.municipalityCode && spot.municipalityCode && spot.municipalityCode !== f.municipalityCode) return false
     if (q && !normalize(spot.name).includes(q)) return false
     return true
   })

@@ -21,16 +21,13 @@ import { shortDescription, SPOT_TIERS, TIER_STYLES, tierRewardText } from '../..
 import type { Character, SpotTier, TouristSpot, Visit } from '../../domain/types'
 import { buildCharacterLayers } from '../character/characterLayers'
 import { CHARACTER_HEIGHT, CHARACTER_WIDTH } from '../character/sprites'
-import { CROWN_MARK, SHOP_OBJECT, SPOT_OBJECT_SIZE, STAR_MARK, spotObject } from './spotObjects'
+import { CROWN_MARK, MEDIUM_MIN_ZOOM, SHOP_OBJECT, SMALL_SPOT_MIN_ZOOM, SPOT_OBJECT_SIZE, STAR_MARK, spotObject } from './spotObjects'
 
 /** 愛媛県の中心付近 */
 const EHIME_CENTER: L.LatLngTuple = [33.84, 132.77]
 /** 現在地がこの範囲（愛媛県のまわり）なら、現在地に地図を寄せる */
 const EHIME_BOUNDS = L.latLngBounds([32.8, 131.9], [34.5, 133.8])
 
-/** この拡大率から中スポット、小スポットを出す */
-export const MEDIUM_MIN_ZOOM = 11
-export const SMALL_SPOT_MIN_ZOOM = 14
 
 export interface MapPosition {
   latitude: number

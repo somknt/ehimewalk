@@ -283,8 +283,11 @@ export interface SmallSpot {
   /** OpenStreetMap の ID（例：node/123456） */
   osmId: string
   name: string
-  /** コンビニ・カフェなど */
+  /** コンビニ・カフェなど（表示用の日本語） */
   category: string
+  /** 分類のコード（convenience・park など。domain/spotCategories.ts） */
+  categoryCode?: string
+  municipalityCode?: string
   latitude: number
   longitude: number
 }

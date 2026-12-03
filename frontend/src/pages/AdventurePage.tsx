@@ -12,7 +12,7 @@ import { activeFilterCount, EMPTY_FILTER, filterSmallSpots, filterSpots, type Sp
 import { SpotFilterPanel } from '../features/map/SpotFilters'
 import { useLocationPermission, type LocationPermission } from '../features/geo/useLocationPermission'
 import type { MapPosition } from '../features/map/SpotMap'
-import { SPOT_OBJECT_SIZE, spotObject } from '../features/map/spotObjects'
+import { SMALL_SPOT_MIN_ZOOM, SPOT_OBJECT_SIZE, spotObject } from '../features/map/spotObjects'
 import { arrivalKey, findArrival, type ArrivalTarget } from '../features/smallSpots/arrival'
 import { ArrivalBanner } from '../features/smallSpots/ArrivalBanner'
 import { SmallSpotList } from '../features/smallSpots/SmallSpotList'
@@ -38,6 +38,8 @@ const formatDistance = (m: number) => (m >= 1000 ? `${(m / 1000).toFixed(1)}km` 
 /** デモモードで現在地が無いときに、近くのお店を探す場所（松山市の中心部・大街道のあたり） */
 const DEMO_SMALL_SPOT_CENTER = { latitude: 33.8435, longitude: 132.7705 }
 const NO_SMALL_SPOTS: never[] = []
+/** 地図で見ている場所のまわりの小スポット（現在地のまわりより多めに出す） */
+const VIEW_SMALL_OPTIONS = { maxShown: 200, maxDistanceM: 2500 }
 const NO_VISITS: never[] = []
 
 /** 一覧に一度に出す数（スマホで重くならないように。もっと見るで増やす） */
@@ -200,6 +202,14 @@ export function AdventurePage() {
   // チェックインした知らせは、結果を読めるよう、閉じるまで出したままにする
   const [pinnedArrival, setPinnedArrival] = useState<ArrivalTarget | null>(null)
   const readySmallSpots = smallSpots.status === 'ready' ? smallSpots.spots : NO_SMALL_SPOTS
+  // 地図を拡大して見ている場所のまわりの小スポットも、地図に出す（現在地から離れた場所を見ているとき）
+  const [mapView, setMapView] = useState<{ latitude: number; longitude: number; zoom: number } | null>(null)
+  const viewSmall = useSmallSpots(mapView && mapView.zoom >= SMALL_SPOT_MIN_ZOOM ? mapView : null, VIEW_SMALL_OPTIONS)
+  const mapSmallSpots = useMemo(() => {
+    if (viewSmall.status !== 'ready') return readySmallSpots
+    const seen = new Set(readySmallSpots.map((s) => s.osmId))
+    return [...readySmallSpots, ...viewSmall.spots.filter((s) => !seen.has(s.osmId))]
+  }, [readySmallSpots, viewSmall])
 
   // ---- 絞り込み ----
   const [filter, setFilter] = useState<SpotFilterState>(EMPTY_FILTER)
@@ -225,7 +235,7 @@ export function AdventurePage() {
   }, [wantStatuses, visitedKey])
   const filteredSpots = useMemo(() => filterSpots(SPOTS, filter, visitedIds, statuses), [filter, visitedIds, statuses])
   const claimedSet = useMemo(() => new Set(claimedToday), [claimedToday])
-  const filteredSmall = useMemo(() => filterSmallSpots(readySmallSpots, filter, claimedSet), [readySmallSpots, filter, claimedSet])
+  const filteredSmall = useMemo(() => filterSmallSpots(mapSmallSpots, filter, claimedSet), [mapSmallSpots, filter, claimedSet])
   const filterCount = activeFilterCount(filter)
   const skip = new Set([...dismissed, ...claimedToday.map((id) => `small:${id}`)])
   const realArrival = position ? findArrival(position, readySmallSpots, skip) : null
@@ -271,6 +281,7 @@ export function AdventurePage() {
             claimedSmallSpotIds={claimedToday}
             onSmallSpotDemo={demoMode ? demoArrive : undefined}
             focusPoint={focusPoint}
+            onViewChange={setMapView}
           />
         </Suspense>
       ) : (

@@ -44,7 +44,7 @@ export function SmallSpotList({
         近くの小スポット
       </CardTitle>
       <p className="text-sm">
-        近くのお店に着くと、はじめて {SPOT_TIERS.small.firstCoins}コイン。同じお店は{SPOT_TIERS.small.repeatMinHours}時間あけるとまた {SPOT_TIERS.small.repeatCoins}コイン（1日{SMALL_SPOT_DAILY_LIMIT}回まで）。
+        近くのお店・公園・神社などに着くと、はじめて {SPOT_TIERS.small.firstCoins}コイン。同じお店は{SPOT_TIERS.small.repeatMinHours}時間あけるとまた {SPOT_TIERS.small.repeatCoins}コイン（1日{SMALL_SPOT_DAILY_LIMIT}回まで）。
       </p>
       {usingDemoCenter && (
         <p className="mt-2 rounded-lg bg-white px-3 py-2 text-xs font-bold text-seto-700">
@@ -78,7 +78,7 @@ export function SmallSpotList({
                 <span className="min-w-0 flex-1">
                   <span className="block font-bold leading-snug break-words">{spot.name}</span>
                   <span className="block text-xs text-ink-soft">
-                    約{formatM(spot.distanceM)}
+                    {spot.category}・約{formatM(spot.distanceM)}
                     {done && <span className="ml-1 font-bold text-leaf-700">受け取り済み（{SPOT_TIERS.small.repeatMinHours}時間後にまた）</span>}
                   </span>
                 </span>
@@ -102,7 +102,7 @@ export function SmallSpotList({
           })}
         </ul>
       )}
-      <p className="mt-2 text-xs text-ink-soft">お店の情報：© OpenStreetMap contributors（2026年11月時点）。現在地は外に送りません。</p>
+      <p className="mt-2 text-xs text-ink-soft">小スポットの情報：© OpenStreetMap contributors（2026年12月時点）。現在地は外に送りません。</p>
     </Card>
   )
 }
