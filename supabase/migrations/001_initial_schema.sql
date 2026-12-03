@@ -15,7 +15,19 @@
 -- 再実行について
 -- - create ... if not exists / create or replace / on conflict do update で、2 回実行しても壊れないようにしている
 -- - DROP TABLE・TRUNCATE は使わない。ポリシーとトリガーだけは drop if exists → create で作り直す
+-- - 006 を実行したあとは、実行し直さない（チェックインなどの関数が 001 の古い規則に戻るため、下で止める）
 -- =============================================================================
+
+-- 006 以降を実行済みなら、ここで止める（このあとの文は実行されない）
+do $$
+begin
+  if exists (select 1 from information_schema.columns
+              where table_schema = 'public' and table_name = 'spots' and column_name = 'tier') then
+    raise exception '001 は、006 以降を実行したあとは実行し直せません'
+      using hint = 'チェックインなどの関数が古い規則に戻るためです。関数を作り直したいときは、008 以降で最後に実行したもの（011 など）を実行し直してください。';
+  end if;
+end;
+$$;
 
 create schema if not exists private;
 
