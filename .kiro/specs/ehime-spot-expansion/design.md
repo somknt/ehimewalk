@@ -314,7 +314,7 @@ flowchart LR
   - 対角 600m を超える大きな公園（要確認の一覧に出す）
 - **重複の除去**：同じ名前で 80m 以内のものを 1 件にまとめる（バス停の上り・下りなど）。
 - **出力**
-  - `010_small_spots_v2_data.sql`：`public.spots` に `tier='small'` で upsert する。今回のデータにない OSM の小は `is_active = false` にする。
+  - `010_small_spots_v2_data_1.sql`〜`_3.sql`：`public.spots` に `tier='small'` で upsert する。SQL Editor の大きさの上限のため 3 つに分ける。最後のファイルで、3 つとも入っていれば、今回のデータにない OSM の小を `is_active = false` にする。
   - 0.05 度のマスの JSON
   - 市町・分類ごとの件数
 

@@ -41,7 +41,7 @@
 - [x] 2-9 小スポットを県全域から取得する（`--confirm`）
   - 2026-12-02：種類ごとに 23 回の問い合わせ（10 秒ずつあけ、失敗は 1 分あけて 3 回まで）。OSM の要素 4,919 件
   - 結果：小スポット 4,726 件（20 市町すべて）、要確認 40 件（外形の対角が 600m を超えるもの）、バス停は取らない
-  - 作ったもの：`supabase/migrations/010_small_spots_v2_data.sql`、`frontend/public/data/small-spots/`（246 マス）、`docs/spot-research/small-spots-summary.json`・`small-spots-review.json`
+  - 作ったもの：`supabase/migrations/010_small_spots_v2_data_1.sql`〜`_3.sql`（SQL Editor の大きさの上限のため 3 つに分けた）、`frontend/public/data/small-spots/`（246 マス）、`docs/spot-research/small-spots-summary.json`・`small-spots-review.json`
   - 006 の小スポット（1,931 件）のうち 1,354 件は同じ OSM の ID。残りは 006 のデータで判定を続ける（008 の互換）
 
 ## フェーズ3：バックエンド（Supabase）

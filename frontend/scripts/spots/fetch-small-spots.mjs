@@ -213,50 +213,66 @@ writeFileSync(join(tileDir, 'index.json'), JSON.stringify({ source: 'OpenStreetM
 
 // Supabase に入れる SQL（public.spots に tier = 'small' で入れる。閉店・移転で OSM から消えたものは is_active = false にする）
 const sqlString = (s) => `'${String(s).replace(/'/g, "''")}'`
-const spotId = (osmId) => `osm_${osmId.replace('/', '_')}`
-const kindOf = (category) => (['convenience', 'supermarket', 'drugstore', 'bookstore', 'bakery', 'clothes', 'general_store', 'restaurant', 'cafe', 'fast_food', 'pharmacy'].includes(category) ? 'shop' : 'landmark')
-const muniName = Object.fromEntries(MUNICIPALITIES.map((m) => [m.code, m.name]))
-const chunks = []
-for (let i = 0; i < merged.length; i += 500) chunks.push(merged.slice(i, i + 500))
-const sql = `-- =============================================================================
--- EhimeWalk：010 小スポット（愛媛県全域・OpenStreetMap）。008 のあとに実行する。何回実行してもよい
--- frontend/scripts/spots/fetch-small-spots.mjs が作ったファイル（手で直さない）。${merged.length} 件
+// Supabase の SQL Editor は大きな SQL を実行できない（1.2MB で「Query is too large」）。
+// 1 行を短くし（決まった値と ID・URL は SQL の中で作る）、いくつかのファイルに分ける。どのファイルも単独で実行できる
+const SQL_PARTS = 3
+const KIND_SHOP = ['convenience', 'supermarket', 'drugstore', 'bookstore', 'bakery', 'clothes', 'general_store', 'restaurant', 'cafe', 'fast_food', 'pharmacy']
+const muniValues = MUNICIPALITIES.map((m) => `(${sqlString(m.code)}, ${sqlString(m.name)}, ${sqlString(m.region)})`).join(', ')
+const perPart = Math.ceil(merged.length / SQL_PARTS)
+const parts = []
+for (let i = 0; i < merged.length; i += perPart) parts.push(merged.slice(i, i + perPart))
+const migrationsDir = join(root, 'supabase', 'migrations')
+parts.forEach((part, index) => {
+  const n = index + 1
+  const last = n === parts.length
+  const sql = `-- =============================================================================
+-- EhimeWalk：010 小スポット（愛媛県全域・OpenStreetMap）${n} / ${parts.length}。008 のあとに実行する。何回実行してもよい
+-- 1 から順に実行する。全部で ${merged.length} 件、このファイルは ${part.length} 件
+-- frontend/scripts/spots/fetch-small-spots.mjs が作ったファイル（手で直さない）
 -- データ：© OpenStreetMap contributors（ODbL） https://www.openstreetmap.org/copyright
 -- OpenStreetMap のデータの取得日時：${fetchedAt}
 -- - spot_id は osm_<種類>_<番号>。同じ ID は上書きする（名前・位置・分類の更新）
--- - 今回のデータにない OSM の小スポットは is_active = false にする（閉店・移転。訪問の記録は消さない）
--- =============================================================================
+${last ? `-- - 最後のファイル：${parts.length} つとも入っていれば、今回のデータにない OSM の小スポットを is_active = false にする（閉店・移転。記録は消さない）\n` : ''}-- =============================================================================
 
 begin;
-create temporary table _small_import (like public.spots including defaults) on commit drop;
-${chunks
-  .map(
-    (chunk) => `insert into _small_import (spot_id, name, prefecture_code, municipality_code, municipality, region, latitude, longitude,
-  checkin_radius_m, kind, tags, reward_item_id, tier, category, source, source_id, source_url, verified_at, is_active) values
-${chunk
-  .map(
-    (s) =>
-      `  (${sqlString(spotId(s.osmId))}, ${sqlString(s.name)}, '38', '${s.municipalityCode}', ${sqlString(muniName[s.municipalityCode])}, ${sqlString(s.region)}, ${s.lat}, ${s.lon}, 50, '${kindOf(s.category)}', '{}', null, 'small', '${s.category}', 'osm', ${sqlString(s.osmId)}, ${sqlString(`https://www.openstreetmap.org/${s.osmId}`)}, ${sqlString(fetchedAt)}, true)`,
-  )
-  .join(',\n')};`,
-  )
-  .join('\n')}
 insert into public.spots (spot_id, name, prefecture_code, municipality_code, municipality, region, latitude, longitude,
                           checkin_radius_m, kind, tags, reward_item_id, tier, category, source, source_id, source_url, verified_at, is_active)
-select spot_id, name, prefecture_code, municipality_code, municipality, region, latitude, longitude,
-       checkin_radius_m, kind, tags, reward_item_id, tier, category, source, source_id, source_url, verified_at, is_active
-  from _small_import
+select 'osm_' || replace(v.osm_id, '/', '_'), v.name, '38', v.code, m.name, m.region, v.lat, v.lon,
+       50, (case when v.category in (${KIND_SHOP.map(sqlString).join(', ')}) then 'shop' else 'landmark' end)::public.spot_kind, '{}', null, 'small', v.category,
+       'osm', v.osm_id, 'https://www.openstreetmap.org/' || v.osm_id, ${sqlString(fetchedAt)}::timestamptz, true
+  from (values
+${part.map((s) => `  (${sqlString(s.osmId)}, ${sqlString(s.name)}, '${s.municipalityCode}', ${s.lat}, ${s.lon}, '${s.category}')`).join(',\n')}
+  ) as v(osm_id, name, code, lat, lon, category)
+  join (values ${muniValues}) as m(code, name, region) on m.code = v.code
 on conflict (spot_id) do update set
   name = excluded.name, municipality_code = excluded.municipality_code, municipality = excluded.municipality,
   region = excluded.region, latitude = excluded.latitude, longitude = excluded.longitude, kind = excluded.kind,
   category = excluded.category, source_url = excluded.source_url, verified_at = excluded.verified_at,
   is_active = true, updated_at = pg_catalog.now()
 where public.spots.tier = 'small';
-update public.spots s set is_active = false, updated_at = pg_catalog.now()
- where s.tier = 'small' and s.source = 'osm' and s.is_active
-   and not exists (select 1 from _small_import i where i.spot_id = s.spot_id);
-commit;
+${
+  last
+    ? `-- ${parts.length} つのファイルがすべて入ったときだけ、今回のデータにないものを無効にする（途中までのときは何もしない）
+do $$
+declare
+  v_loaded integer;
+begin
+  select count(*) into v_loaded from public.spots
+   where tier = 'small' and source = 'osm' and verified_at = ${sqlString(fetchedAt)}::timestamptz;
+  if v_loaded < ${merged.length} then
+    raise notice '小スポットは % / ${merged.length} 件。1〜${parts.length - 1} を実行してから、このファイルをもう一度実行してください', v_loaded;
+    return;
+  end if;
+  update public.spots set is_active = false, updated_at = pg_catalog.now()
+   where tier = 'small' and source = 'osm' and is_active
+     and verified_at is distinct from ${sqlString(fetchedAt)}::timestamptz;
+end;
+$$;
 `
-writeFileSync(join(root, 'supabase', 'migrations', '010_small_spots_v2_data.sql'), sql)
+    : ''
+}commit;
+`
+  writeFileSync(join(migrationsDir, `010_small_spots_v2_data_${n}.sql`), sql)
+})
 console.log(`小スポット ${merged.length} 件（同じ名前の近い地物 ${picked.length - merged.length} 件をまとめた）、要確認 ${review.length} 件`)
-console.log(`→ docs/spot-research/small-spots-summary.json、frontend/public/data/small-spots/（${cells.size} マス）、supabase/migrations/010_small_spots_v2_data.sql`)
+console.log(`→ docs/spot-research/small-spots-summary.json、frontend/public/data/small-spots/（${cells.size} マス）、supabase/migrations/010_small_spots_v2_data_1〜${parts.length}.sql`)
