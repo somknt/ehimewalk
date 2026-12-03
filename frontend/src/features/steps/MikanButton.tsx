@@ -1,33 +1,16 @@
 import type { ReactNode } from 'react'
 import { Link } from 'react-router'
 
-/** 小さなへたと葉（みかんの枠の上の真ん中に付ける） */
-function TinyCalyx({ className = '' }: { className?: string }) {
-  return (
-    <svg viewBox="0 0 28 16" className={`pointer-events-none absolute left-1/2 h-3.5 w-6 -translate-x-1/2 ${className}`} aria-hidden="true">
-      <path d="M15 8 C 18 2, 23 1, 27 3 C 24 7, 19 9, 15 8 Z" fill="#4caf50" stroke="var(--color-ink)" strokeWidth={1.6} strokeLinejoin="round" />
-      <polygon
-        points="12,1.5 14.4,6.2 19.8,6.8 15.6,9.4 17,14 12,11.4 7,14 8.4,9.4 4.2,6.8 9.6,6.2"
-        fill="#3b8f3f"
-        stroke="var(--color-ink)"
-        strokeWidth={1.6}
-        strokeLinejoin="round"
-      />
-    </svg>
-  )
-}
-
 /** みかんの皮の色 */
 const PEEL = 'linear-gradient(135deg, #ffbb47 0%, #f39800 60%, #e07f00 100%)'
 
-/** みかんの枠の丸（皮の色の輪＋へた）。中にアイコン */
+/** みかんの枠の丸（皮の色の輪）。中にアイコン */
 function MikanRing({ children }: { children: ReactNode }) {
   return (
     <span
       className="relative inline-flex size-[3.1rem] rounded-full border-[3px] border-ink p-[4px] [@media(max-height:700px)]:size-[2.6rem] [@media(max-height:700px)]:p-[3px]"
       style={{ backgroundImage: PEEL }}
     >
-      <TinyCalyx className="-top-2" />
       <span className="flex size-full items-center justify-center rounded-full border-2 border-ink bg-cream text-mikan-700">{children}</span>
     </span>
   )
@@ -36,7 +19,7 @@ function MikanRing({ children }: { children: ReactNode }) {
 /** みかんの枠のアイコンと、名前・値（消費カロリー・移動距離・時間） */
 export function MikanStat({ icon, label, value, unit }: { icon: ReactNode; label: string; value: string; unit: string }) {
   return (
-    <div className="flex flex-col items-center pt-1.5 text-center">
+    <div className="flex flex-col items-center text-center">
       <MikanRing>{icon}</MikanRing>
       <p className="mt-1 text-xs font-bold text-ink-soft">{label}</p>
       <p className="leading-none whitespace-nowrap">
@@ -56,7 +39,6 @@ export function MikanLinkButton({ to, tour, children }: { to: string; tour?: str
       className="relative flex min-h-12 items-center justify-center gap-2 rounded-full border-[3px] border-ink px-4 font-pixel text-lg text-white [@media(max-height:700px)]:min-h-10 [@media(max-height:700px)]:text-base shadow-[0_4px_0_0_var(--color-ink)] [text-shadow:1px_1px_0_var(--color-ink)] active:translate-y-[3px] active:shadow-[0_1px_0_0_var(--color-ink)]"
       style={{ backgroundImage: PEEL }}
     >
-      <TinyCalyx className="-top-2.5" />
       {children}
     </Link>
   )

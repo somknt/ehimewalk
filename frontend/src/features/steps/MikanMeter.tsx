@@ -5,29 +5,43 @@ import type { Character } from '../../domain/types'
 import { buildCharacterLayers } from '../character/characterLayers'
 import { CHARACTER_HEIGHT, CHARACTER_WIDTH } from '../character/sprites'
 
-// メーターの座標（SVG の viewBox）。下が開いた C の形の輪（270 度）
+// メーターの座標（SVG の viewBox）。下が開いた C の形の輪（270 度）を、みかんのシルエットの形にする
 const W = 300
 const H = 262
 const CX = 150
 const CY = 150
-const R = 118
+/** みかんは少し横に広い */
+const RX = 124
+const RY = 112
+/** 上の真ん中の、へたのところのくぼみ（深さと広がり） */
+const DIP_DEPTH = 11
+const DIP_WIDTH_DEG = 16
 const STROKE = 26
 const rad = (deg: number) => (deg * Math.PI) / 180
-const START = { x: CX + R * Math.cos(rad(135)), y: CY + R * Math.sin(rad(135)) }
-const END = { x: CX + R * Math.cos(rad(45)), y: CY + R * Math.sin(rad(45)) }
-/** 左下から上を通って右下までの輪 */
-const ARC = `M ${START.x.toFixed(2)} ${START.y.toFixed(2)} A ${R} ${R} 0 1 1 ${END.x.toFixed(2)} ${END.y.toFixed(2)}`
 
-/** へた（輪の上の真ん中）。5 つの角の星を横につぶした形 */
-function calyxPoints(cx: number, cy: number, outer: number, inner: number, squash: number): string {
-  const points: string[] = []
-  for (let i = 0; i < 10; i++) {
-    const r = i % 2 === 0 ? outer : inner
-    const a = -Math.PI / 2 + (i * Math.PI) / 5
-    points.push(`${(cx + r * Math.cos(a)).toFixed(1)},${(cy + r * Math.sin(a) * squash).toFixed(1)}`)
-  }
-  return points.join(' ')
+/** みかんの輪郭の上の点（角度は右が 0 度・下が 90 度・上が 270 度） */
+function outline(deg: number, inset = 0): { x: number; y: number } {
+  const dip = DIP_DEPTH * Math.exp(-(((deg - 270) / DIP_WIDTH_DEG) ** 2))
+  const k = 1 - (dip + inset) / RY
+  return { x: CX + (RX - inset) * k * Math.cos(rad(deg)), y: CY + (RY - inset) * k * Math.sin(rad(deg)) }
 }
+/** from から to 度まで、1 度ごとの点でつないだ線 */
+function outlinePath(from: number, to: number, inset = 0): string {
+  const parts: string[] = []
+  for (let deg = from; deg <= to; deg += 1) {
+    const p = outline(deg, inset)
+    parts.push(`${parts.length === 0 ? 'M' : 'L'} ${p.x.toFixed(2)} ${p.y.toFixed(2)}`)
+  }
+  return parts.join(' ')
+}
+/** 左下（135 度）から上を通って右下（405 度 = 45 度）までの輪 */
+const ARC = outlinePath(135, 405)
+/** 皮のつや（左上） */
+const SHINE = outlinePath(200, 236, -6)
+/** 葉の付け根：くぼみのいちばん下の、輪の外側のふち */
+const TOP = outline(270)
+const LEAF_X = TOP.x
+const LEAF_Y = TOP.y - STROKE / 2
 
 // キャラクターを置く場所（viewBox の単位）。輪の内側の下、C の開いたところに足元が来る
 const CHAR_BOTTOM = 252
@@ -71,7 +85,8 @@ function MeterCharacter({ character }: { character: Character }) {
 }
 
 /**
- * ホームの今日の歩数のメーター。下が開いた C の形の輪を、みかんの皮の色とつぶつぶ、上のへたと葉で、みかんらしくした。
+ * ホームの今日の歩数のメーター。下が開いた C の形の輪を、みかんのシルエット（少し横に広く、上の真ん中が少しくぼむ）にし、
+ * 皮の色とつぶつぶ、上の葉っぱ 1 枚で、みかんらしくした。
  * 輪の色の付いたところが達成率（目標を超えたら満タン）。中に今日の歩数・達成率と、自分のキャラクター（ペットも）。
  * 置かれた場所の幅と高さの両方に収まる大きさになる（ホームはスクロールしないため）
  */
@@ -114,9 +129,9 @@ export function MikanMeter({
             </linearGradient>
           </defs>
           {/* 輪のふち（墨） */}
-          <path d={ARC} fill="none" stroke="var(--color-ink)" strokeWidth={STROKE + 7} strokeLinecap="round" />
+          <path d={ARC} fill="none" stroke="var(--color-ink)" strokeWidth={STROKE + 7} strokeLinecap="round" strokeLinejoin="round" />
           {/* まだのところ（うすいみかん色） */}
-          <path d={ARC} fill="none" stroke="#ffe8c2" strokeWidth={STROKE} strokeLinecap="round" />
+          <path d={ARC} fill="none" stroke="#ffe8c2" strokeWidth={STROKE} strokeLinecap="round" strokeLinejoin="round" />
           {/* 達成したところ（みかんの皮） */}
           {shown > 0 && (
             <path
@@ -125,6 +140,7 @@ export function MikanMeter({
               stroke={`url(#${id}-peel)`}
               strokeWidth={STROKE}
               strokeLinecap="round"
+              strokeLinejoin="round"
               pathLength={100}
               strokeDasharray={`${shown * 100} 100`}
               className="motion-safe:transition-[stroke-dasharray] motion-safe:duration-700"
@@ -132,31 +148,26 @@ export function MikanMeter({
           )}
           {/* 皮のつぶつぶと、つや */}
           <path d={ARC} fill="none" stroke="#fff" strokeOpacity={0.45} strokeWidth={2.6} strokeLinecap="round" strokeDasharray="0.1 9" />
+          <path d={SHINE} fill="none" stroke="#fff" strokeOpacity={0.55} strokeWidth={4} strokeLinecap="round" />
+          {/* 葉っぱ 1 枚（くぼみのところから右上へ）。へた・軸は付けない */}
           <path
-            d={`M ${CX - 92} ${CY - 70} A ${R - 6} ${R - 6} 0 0 1 ${CX - 40} ${CY - 108}`}
-            fill="none"
-            stroke="#fff"
-            strokeOpacity={0.55}
-            strokeWidth={4}
-            strokeLinecap="round"
-          />
-          {/* へた・軸・葉（輪の上の真ん中） */}
-          <path d={`M ${CX} 22 C ${CX + 1} 14, ${CX + 4} 8, ${CX + 10} 3`} fill="none" stroke="var(--color-ink)" strokeWidth={7} strokeLinecap="round" />
-          <path d={`M ${CX} 22 C ${CX + 1} 14, ${CX + 4} 8, ${CX + 10} 3`} fill="none" stroke="#6b8e23" strokeWidth={3.5} strokeLinecap="round" />
-          <path
-            d={`M ${CX + 11} 7 C ${CX + 28} -10, ${CX + 56} -8, ${CX + 68} 2 C ${CX + 54} 18, ${CX + 28} 22, ${CX + 11} 7 Z`}
+            d={`M ${LEAF_X} ${LEAF_Y} C ${LEAF_X + 12} ${LEAF_Y - 22}, ${LEAF_X + 40} ${LEAF_Y - 27}, ${LEAF_X + 58} ${LEAF_Y - 19} C ${LEAF_X + 46} ${LEAF_Y - 2}, ${LEAF_X + 18} ${LEAF_Y + 3}, ${LEAF_X} ${LEAF_Y} Z`}
             fill="#4caf50"
             stroke="var(--color-ink)"
             strokeWidth={3}
             strokeLinejoin="round"
           />
-          <path d={`M ${CX + 16} 7 C ${CX + 32} 3, ${CX + 48} 1, ${CX + 62} 2`} fill="none" stroke="#2e7031" strokeWidth={2} strokeLinecap="round" />
-          <polygon points={calyxPoints(CX, CY - R + 2, 26, 11, 0.6)} fill="#3b8f3f" stroke="var(--color-ink)" strokeWidth={3} strokeLinejoin="round" />
-          <circle cx={CX} cy={CY - R + 2} r={4} fill="#2e7031" stroke="var(--color-ink)" strokeWidth={2} />
+          <path
+            d={`M ${LEAF_X + 4} ${LEAF_Y - 3} C ${LEAF_X + 18} ${LEAF_Y - 12}, ${LEAF_X + 36} ${LEAF_Y - 17}, ${LEAF_X + 52} ${LEAF_Y - 18}`}
+            fill="none"
+            stroke="#2e7031"
+            strokeWidth={2}
+            strokeLinecap="round"
+          />
         </svg>
 
         {/* 輪の中：歩数・達成率 */}
-        <div className="absolute inset-x-0 flex flex-col items-center" style={{ top: pct(62, H) }}>
+        <div className="absolute inset-x-0 flex flex-col items-center" style={{ top: pct(70, H) }}>
           <p className="font-pixel leading-none whitespace-nowrap text-ink">
             <span style={{ fontSize: '14cqw' }}>{steps.toLocaleString('ja-JP')}</span>
             <span className="ml-1" style={{ fontSize: '6cqw' }}>
