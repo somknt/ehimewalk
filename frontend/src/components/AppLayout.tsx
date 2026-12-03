@@ -31,6 +31,8 @@ export function AppLayout() {
   const { pathname } = useLocation()
   // 冒険の画面は、地図を画面いっぱいに出す（ページはスクロールしない）
   const fullScreen = pathname === '/adventure'
+  // ホームは、ヘッダーと下のメニューの間に収める（ページはスクロールしない。収まらない小さな画面だけ中でスクロール）
+  const fitScreen = pathname === '/'
   // 操作ガイドを出している間は、ページの最後までガイドに隠れずに見えるよう下を空ける
   const guiding = tour.active && api.demo !== null
 
@@ -38,7 +40,7 @@ export function AppLayout() {
   if (!session.profile.onboarded) return <Navigate to="/welcome" replace />
 
   return (
-    <div className={fullScreen ? 'flex h-dvh flex-col overflow-hidden' : 'min-h-dvh'}>
+    <div className={fullScreen || fitScreen ? 'flex h-dvh flex-col overflow-hidden' : 'min-h-dvh'}>
       <header className="sticky top-0 z-30 shrink-0 border-b-[3px] border-ink bg-mikan-500">
         <div className="mx-auto flex max-w-md items-center justify-between gap-2 px-4 py-2 md:max-w-3xl lg:max-w-6xl lg:px-6 lg:py-3">
           <Link
@@ -72,6 +74,13 @@ export function AppLayout() {
         <div className="flex min-h-0 w-full flex-1 lg:mx-auto lg:max-w-6xl lg:gap-6 lg:px-6 lg:py-6">
           <SideNav />
           <main className="relative min-h-0 min-w-0 flex-1 pb-[calc(4.4rem+3px+env(safe-area-inset-bottom))] lg:pb-0">
+            <Outlet />
+          </main>
+        </div>
+      ) : fitScreen ? (
+        <div className="mx-auto flex min-h-0 w-full max-w-md flex-1 md:max-w-3xl lg:max-w-6xl lg:gap-6 lg:px-6 lg:py-6">
+          <SideNav />
+          <main className="min-h-0 min-w-0 flex-1 overflow-y-auto px-4 pt-2 pb-[calc(4.4rem+3px+env(safe-area-inset-bottom)+0.5rem)] lg:px-0 lg:pt-0 lg:pb-0">
             <Outlet />
           </main>
         </div>

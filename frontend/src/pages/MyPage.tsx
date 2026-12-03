@@ -13,7 +13,9 @@ import type { StepRecord, Visit } from '../domain/types'
 import { AppearanceFields } from '../features/character/AppearanceFields'
 import { CharacterAvatar } from '../features/character/CharacterAvatar'
 import { CharacterStage } from '../features/character/CharacterStage'
+import { DemoToolsCard } from '../features/demo/DemoToolsCard'
 import { ShowcaseCard } from '../features/demo/ShowcaseCard'
+import { StepCounterCard } from '../features/pedometer/StepCounterCard'
 import { pedometer } from '../features/pedometer/pedometer'
 import { aiQuestHistory } from '../features/quests/aiQuestHistory'
 import { SoundSettingsCard } from '../features/sound/SoundControls'
@@ -421,6 +423,8 @@ export function MyPage() {
           <ProfileCard />
           <GoalCard />
           <TitlesCard />
+          {/* デモ操作（コインの追加・最近の操作など。デモモードだけ）。歩数の追加はホームにもある */}
+          <DemoToolsCard />
         </div>
         <div className="space-y-4">
           {state.status === 'loading' && <LoadingCards count={2} />}
@@ -484,6 +488,8 @@ export function MySettingsPage() {
       </div>
       <div className="grid gap-4 md:grid-cols-2 md:items-start">
         <div className="space-y-4">
+          {/* 歩数の計測（止める・はじめる）。以前はホームにあった */}
+          <StepCounterCard />
           <SoundSettingsCard />
           <SettingsCard />
         </div>
