@@ -25,7 +25,7 @@ const SpotMap = lazy(() => import('../features/map/SpotMap').then((m) => ({ defa
 
 /** 以前の冒険画面のタブ（?tab=…）は、移った先の画面を開く */
 const LEGACY_TABS: Record<string, string> = {
-  quests: '/quests',
+  quests: '/quests?tab=common',
   ai: '/quests?tab=ai',
   quest: '/quests?tab=ai',
   zukan: '/mypage/zukan',

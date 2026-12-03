@@ -7,11 +7,12 @@ import { PixelArt } from '../components/PixelArt'
 import { Badge, Card, CardTitle, ErrorMessage, LoadingCards, PageTitle } from '../components/ui'
 import { getSpot, SPOTS } from '../data/spots'
 import { addDays, formatMonthDay, toJstDateKey, weekdayLabel } from '../domain/date'
-import { MAX_DAILY_GOAL, MIN_DAILY_GOAL } from '../domain/steps'
+import { MAX_DAILY_GOAL, MIN_DAILY_GOAL, summarizeSteps } from '../domain/steps'
 import { titleName } from '../domain/titles'
 import type { StepRecord, Visit } from '../domain/types'
 import { AppearanceFields } from '../features/character/AppearanceFields'
 import { CharacterAvatar } from '../features/character/CharacterAvatar'
+import { CharacterStage } from '../features/character/CharacterStage'
 import { ShowcaseCard } from '../features/demo/ShowcaseCard'
 import { pedometer } from '../features/pedometer/pedometer'
 import { aiQuestHistory } from '../features/quests/aiQuestHistory'
@@ -408,6 +409,15 @@ export function MyPage() {
 
       <div className="grid gap-4 md:grid-cols-2 md:items-start">
         <div className="space-y-4">
+          {/* キャラクター（以前はホームにあった）。ひとことは今日の歩数から決める */}
+          <CharacterStage
+            character={session.character}
+            profile={session.profile}
+            steps={summarizeSteps(state.status === 'ready' ? state.data.records : [], toJstDateKey(), session.profile.dailyGoal)}
+          />
+          <Link to="/gacha/wardrobe" className="rpg-button w-full bg-seto-300">
+            着せ替えする
+          </Link>
           <ProfileCard />
           <GoalCard />
           <TitlesCard />

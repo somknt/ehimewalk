@@ -1,18 +1,25 @@
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { useSearchParams } from 'react-router'
+import { api } from '../api'
 import { checkAiQuestApi } from '../api/aiQuestClient'
 import { Tabs } from '../components/Tabs'
-import { LoadingCards, PageTitle } from '../components/ui'
+import { ErrorMessage, LoadingCards, PageTitle } from '../components/ui'
+import { toJstDateKey } from '../domain/date'
 import { AiQuestPlanner } from '../features/quests/AiQuestPlanner'
 import { CommonQuests } from '../features/quests/CommonQuests'
 import { QuestPlanner } from '../features/quests/QuestPlanner'
+import { RecommendedQuestCard } from '../features/quests/RecommendedQuestCard'
+import { MissionCard } from '../features/steps/MissionCard'
+import { useAsyncData } from '../hooks/useAsyncData'
 
 const TABS = [
-  { id: 'quests', label: 'みんなのクエスト' },
+  { id: 'pick', label: 'おすすめ' },
+  { id: 'common', label: 'みんなのクエスト' },
   { id: 'ai', label: 'AIクエスト' },
 ] as const
 type TabId = (typeof TABS)[number]['id']
-const toTab = (value: string | null): TabId => (value === 'ai' ? 'ai' : 'quests')
+// 以前の ?tab=quests はみんなのクエスト
+const toTab = (value: string | null): TabId => (value === 'ai' ? 'ai' : value === 'common' || value === 'quests' ? 'common' : 'pick')
 
 /** AI の API（backend）が使える環境では Bedrock 経由の提案、使えない環境では従来のブラウザ内の提案 */
 function AiQuestTab() {
@@ -30,21 +37,48 @@ function AiQuestTab() {
   return aiAvailable ? <AiQuestPlanner /> : <QuestPlanner />
 }
 
-/** クエスト：みんな共通のクエストと、AI が提案する散策クエスト */
+/** おすすめ：今週の健康ミッション（目標の提案）と、AIおすすめクエスト（以前はホームの 2 ページ目にあった） */
+function PickTab() {
+  const loader = useCallback(async () => {
+    const today = toJstDateKey()
+    const [mission, quest, records, visits] = await Promise.all([
+      api.getWeeklyMission(),
+      api.getRecommendedQuest(),
+      api.getStepRecords(today, today),
+      api.getVisits(),
+    ])
+    return { mission, quest, todaySteps: records[0]?.steps ?? 0, visitedSpotIds: visits.map((v) => v.spotId) }
+  }, [])
+  const { state, reload } = useAsyncData(loader)
+  if (state.status === 'loading') return <LoadingCards count={2} />
+  if (state.status === 'error') return <ErrorMessage message={state.message} onRetry={reload} />
+  const { mission, quest, todaySteps, visitedSpotIds } = state.data
+  return (
+    <div className="grid gap-4 md:grid-cols-2 md:items-start">
+      {/* 目標を変えたら、提案を読み直す */}
+      <MissionCard mission={mission} onAccepted={reload} />
+      <RecommendedQuestCard quest={quest} todaySteps={todaySteps} visitedSpotIds={visitedSpotIds} />
+    </div>
+  )
+}
+
+/** クエスト：おすすめ（健康ミッション・AIおすすめ）、みんな共通のクエスト、AI が提案する散策クエスト */
 export function QuestsPage() {
   const [params, setParams] = useSearchParams()
   const tab = toTab(params.get('tab'))
   return (
     <div className="space-y-4">
-      <PageTitle lead="みんなで同じ目標をめざすクエストと、AIがあなたに合わせて作る散策クエストがあります。">クエスト</PageTitle>
+      <PageTitle lead="今週の目標とおすすめ、みんなで同じ目標をめざすクエスト、AIがあなたに合わせて作る散策クエストがあります。">
+        クエスト
+      </PageTitle>
       <Tabs
         label="クエストの切り替え"
         tabs={TABS}
         active={tab}
-        onChange={(id) => setParams(id === 'quests' ? {} : { tab: id }, { replace: true })}
+        onChange={(id) => setParams(id === 'pick' ? {} : { tab: id }, { replace: true })}
         tour="quests-tab"
       >
-        {tab === 'quests' ? <CommonQuests /> : <AiQuestTab />}
+        {tab === 'pick' ? <PickTab /> : tab === 'common' ? <CommonQuests /> : <AiQuestTab />}
       </Tabs>
       <p className="text-xs text-ink-soft">歩きスマホはやめましょう。体調に合わせて、無理のない範囲で歩きましょう。</p>
     </div>
