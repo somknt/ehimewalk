@@ -9,8 +9,8 @@ import { MikanMeter } from '../features/steps/MikanMeter'
 import { useHomeData } from '../hooks/useHomeData'
 import { useSession } from '../session/sessionContext'
 
-/** 分の表示（1 分に満たなければ「1未満」） */
-const formatMinutes = (minutes: number) => (minutes > 0 && minutes < 1 ? '1未満' : Math.round(minutes).toLocaleString('ja-JP'))
+/** 分の表示（1 分に満たなければ「1分未満」） */
+const formatMinutes = (minutes: number) => (minutes > 0 && minutes < 1 ? '1分未満' : `${Math.round(minutes).toLocaleString('ja-JP')}分`)
 
 /** 今日の消費カロリー・移動距離・時間（センサーで測った時間と、からだの情報を使う） */
 function TodayActivity({ steps, goal }: { steps: number; goal: number }) {
@@ -22,11 +22,16 @@ function TodayActivity({ steps, goal }: { steps: number; goal: number }) {
       <section aria-label="今日の記録（目安）" className="grid grid-cols-3 gap-1">
         <MikanStat icon={<FlameIcon />} label="消費カロリー" value={Math.round(a.kcal).toLocaleString('ja-JP')} unit="kcal" />
         <MikanStat icon={<PinIcon />} label="移動距離" value={a.distanceKm.toFixed(a.distanceKm < 0.1 && a.distanceKm > 0 ? 2 : 1)} unit="km" />
-        <MikanStat icon={<ClockIcon />} label={measured ? '歩いた時間' : '時間（目安）'} value={formatMinutes(a.minutes)} unit="分" />
+        <MikanStat
+          icon={<ClockIcon />}
+          label={measured ? '歩いた時間' : '時間（目安）'}
+          value={a.minutes > 0 && a.minutes < 1 ? '<1' : Math.round(a.minutes).toLocaleString('ja-JP')}
+          unit="分"
+        />
       </section>
       <p className="-mt-1 text-center text-[10px] leading-tight text-ink-soft">
         {activityBasisLabel(a)}
-        {measured ? `・センサーで${formatMinutes(a.measuredMinutes)}分計測` : '・時間は時速4kmで計算'}（
+        {measured ? `・センサーで${formatMinutes(a.measuredMinutes)}計測` : '・時間は時速4kmで計算'}（
         <Link to="/mypage#body" className="underline">
           変更
         </Link>
