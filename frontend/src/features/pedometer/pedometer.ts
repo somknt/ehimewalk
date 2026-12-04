@@ -6,6 +6,7 @@
 // - HTTPS（Vercel など）か localhost でだけ使える
 import { motionStepStore } from '../../api/stepProviders/deviceMotionStepProvider'
 import { StepDetector } from './stepDetector'
+import { walkTime } from './walkTime'
 
 export type PedometerStatus =
   /** 止めている（利用者が止めた） */
@@ -155,6 +156,7 @@ class Pedometer {
   /** データを削除したとき：計測を止め、「自動で計測する」を最初の状態（オン）に戻す */
   resetForNewUser(): void {
     this.stopListening()
+    walkTime.clear()
     try {
       globalThis.localStorage?.removeItem(AUTO_START_KEY)
     } catch {
@@ -189,6 +191,7 @@ class Pedometer {
     this.listening = false
     window.removeEventListener('devicemotion', this.onMotion)
     document.removeEventListener('visibilitychange', this.onVisibility)
+    walkTime.pause()
     void this.releaseWakeLock()
   }
 
@@ -204,6 +207,8 @@ class Pedometer {
     }
     const counted = this.detector.push(a.x, a.y, a.z, event.timeStamp || performance.now())
     if (counted > 0) {
+      // 歩いていた時間も測る（ホームの「時間」とカロリーに使う）
+      walkTime.record(counted, Date.now())
       const todaySteps = motionStepStore.add(counted)
       this.set({ todaySteps, sessionSteps: this.state.sessionSteps + counted })
     }
@@ -211,6 +216,8 @@ class Pedometer {
 
   /** 別のアプリに切り替えて戻ってきたら、画面を消さない設定をかけ直す */
   private onVisibility = () => {
+    // 画面を離れていた間は、歩いた時間に足さない
+    walkTime.pause()
     if (document.visibilityState === 'visible' && this.state.status === 'counting') {
       this.detector.reset()
       void this.requestWakeLock()

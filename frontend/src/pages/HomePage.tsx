@@ -1,11 +1,40 @@
 import { useState } from 'react'
+import { Link } from 'react-router'
 import { ErrorMessage, LoadingCards } from '../components/ui'
-import { estimateCaloriesKcal, estimateDistanceKm, WALKING_SPEED_KMH } from '../domain/health'
+import { activityBasisLabel } from '../domain/health'
+import { useTodayActivity } from '../features/health/useTodayActivity'
 import { DemoStepsBar, LoginBonusChip, PedometerChip } from '../features/home/HomeControls'
 import { ClockIcon, FlameIcon, GraphIcon, MikanLinkButton, MikanStat, PinIcon } from '../features/steps/MikanButton'
 import { MikanMeter } from '../features/steps/MikanMeter'
 import { useHomeData } from '../hooks/useHomeData'
 import { useSession } from '../session/sessionContext'
+
+/** 分の表示（1 分に満たなければ「1未満」） */
+const formatMinutes = (minutes: number) => (minutes > 0 && minutes < 1 ? '1未満' : Math.round(minutes).toLocaleString('ja-JP'))
+
+/** 今日の消費カロリー・移動距離・時間（センサーで測った時間と、からだの情報を使う） */
+function TodayActivity({ steps, goal }: { steps: number; goal: number }) {
+  const a = useTodayActivity(steps)
+  // センサーで歩いた時間を測れていれば「歩いた時間」、測れていなければ歩数からの目安
+  const measured = a.speedKmh !== null
+  return (
+    <>
+      <section aria-label="今日の記録（目安）" className="grid grid-cols-3 gap-1">
+        <MikanStat icon={<FlameIcon />} label="消費カロリー" value={Math.round(a.kcal).toLocaleString('ja-JP')} unit="kcal" />
+        <MikanStat icon={<PinIcon />} label="移動距離" value={a.distanceKm.toFixed(a.distanceKm < 0.1 && a.distanceKm > 0 ? 2 : 1)} unit="km" />
+        <MikanStat icon={<ClockIcon />} label={measured ? '歩いた時間' : '時間（目安）'} value={formatMinutes(a.minutes)} unit="分" />
+      </section>
+      <p className="-mt-1 text-center text-[10px] leading-tight text-ink-soft">
+        {activityBasisLabel(a)}
+        {measured ? `・センサーで${formatMinutes(a.measuredMinutes)}分計測` : '・時間は時速4kmで計算'}（
+        <Link to="/mypage#body" className="underline">
+          変更
+        </Link>
+        ）・目標 {goal.toLocaleString('ja-JP')} 歩
+      </p>
+    </>
+  )
+}
 
 const formatTime = (iso: string) =>
   new Intl.DateTimeFormat('ja-JP', { timeZone: 'Asia/Tokyo', hour: '2-digit', minute: '2-digit' }).format(new Date(iso))
@@ -24,8 +53,6 @@ export function HomePage() {
   if (state.status === 'error') return <ErrorMessage message={state.message} onRetry={reload} />
 
   const { profile, todaySteps, todayDemoAddedSteps, lastSync } = state.data
-  const distanceKm = estimateDistanceKm(todaySteps)
-  const minutes = Math.round((distanceKm / WALKING_SPEED_KMH) * 60)
 
   const updateSteps = async () => {
     setRefreshing(true)
@@ -63,14 +90,7 @@ export function HomePage() {
         <MikanMeter steps={todaySteps} goal={profile.dailyGoal} character={session.character} demoAddedSteps={todayDemoAddedSteps} />
       </section>
 
-      <section aria-label="今日の記録（推定）" className="grid grid-cols-3 gap-1">
-        <MikanStat icon={<FlameIcon />} label="消費カロリー" value={Math.round(estimateCaloriesKcal(todaySteps)).toLocaleString('ja-JP')} unit="kcal" />
-        <MikanStat icon={<PinIcon />} label="移動距離" value={distanceKm.toFixed(1)} unit="km" />
-        <MikanStat icon={<ClockIcon />} label="時間" value={minutes.toLocaleString('ja-JP')} unit="分" />
-      </section>
-      <p className="-mt-1 text-center text-[10px] text-ink-soft">
-        歩数からの推定（歩幅0.7m・体重60kg・時速4km）。目標 {profile.dailyGoal.toLocaleString('ja-JP')} 歩
-      </p>
+      <TodayActivity steps={todaySteps} goal={profile.dailyGoal} />
 
       <MikanLinkButton to="/steps" tour="home-graph">
         <GraphIcon />

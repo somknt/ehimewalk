@@ -4,7 +4,8 @@ import { api } from '../api'
 import { Tabs } from '../components/Tabs'
 import { Card, ErrorMessage, LoadingCards, PageTitle, Stat } from '../components/ui'
 import { addDays, formatMonthDay, startOfMonth, startOfWeek, toJstDateKey, weekdayLabel } from '../domain/date'
-import { ESTIMATE_ASSUMPTION_LABEL, estimateCaloriesKcal, estimateDistanceKm } from '../domain/health'
+import { activityBasisLabel } from '../domain/health'
+import { useTodayActivity } from '../features/health/useTodayActivity'
 import { dailyStepSeries, monthlyStepTotals, monthStartBefore } from '../domain/steps'
 import type { DailySteps, DateKey, StepRecord } from '../domain/types'
 import { StepBarChart, type StepBar } from '../features/steps/StepBarChart'
@@ -101,6 +102,7 @@ function StepsContent({
   onTab: (id: TabId) => void
 }) {
   const todaySteps = records.find((r) => r.date === today)?.steps ?? 0
+  const todayActivity = useTodayActivity(todaySteps)
   const week = dailyStepSeries(records, addDays(today, -6), today)
   const month = dailyStepSeries(records, addDays(today, -29), today)
   const monthly = monthlyStepTotals(records, today, MONTHS)
@@ -115,9 +117,20 @@ function StepsContent({
           <Stat label="今日" value={fmt(todaySteps)} unit="歩" note={`目標 ${fmt(goal)} 歩`} />
           <Stat label="今週の合計" value={fmt(thisWeek)} unit="歩" note="月曜〜今日" />
           <Stat label={`${monthNumber}月の合計`} value={fmt(thisMonth)} unit="歩" note={`${monthNumber}/1〜今日`} />
-          <Stat label="今日の推定距離" value={estimateDistanceKm(todaySteps).toFixed(1)} unit="km" note={`約 ${fmt(Math.round(estimateCaloriesKcal(todaySteps)))} kcal`} />
+          <Stat
+            label="今日の移動距離"
+            value={todayActivity.distanceKm.toFixed(1)}
+            unit="km"
+            note={`${fmt(Math.round(todayActivity.minutes))} 分・約 ${fmt(Math.round(todayActivity.kcal))} kcal`}
+          />
         </div>
-        <p className="mt-2 text-xs text-ink-soft">距離とカロリーは{ESTIMATE_ASSUMPTION_LABEL}です。医療的な判断には使わないでください。</p>
+        <p className="mt-2 text-xs text-ink-soft">
+          距離・時間・カロリーは目安です（{activityBasisLabel(todayActivity)}
+          {todayActivity.speedKmh !== null
+            ? `。時間はセンサーで${Math.max(1, Math.round(todayActivity.measuredMinutes))}分ほど計測、測れない分は時速4kmで計算`
+            : '。時間は時速4kmで計算'}
+          ）。医療的な判断には使わないでください。
+        </p>
       </Card>
 
       <Card tour="step-graph">

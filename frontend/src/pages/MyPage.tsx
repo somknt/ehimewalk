@@ -1,5 +1,5 @@
-import { useCallback, useState, type FormEvent } from 'react'
-import { Link } from 'react-router'
+import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react'
+import { Link, useLocation } from 'react-router'
 import { api, type ActivitySummary } from '../api'
 import { TextField, Toggle } from '../components/forms'
 import { NAV_ICONS, type NavIconName } from '../components/icons'
@@ -7,7 +7,9 @@ import { PixelArt } from '../components/PixelArt'
 import { Badge, Card, CardTitle, ErrorMessage, LoadingCards, PageTitle } from '../components/ui'
 import { getSpot, SPOTS } from '../data/spots'
 import { addDays, formatMonthDay, toJstDateKey, weekdayLabel } from '../domain/date'
+import { BODY_LIMITS, STRIDE_PER_HEIGHT, strideFor, weightFor } from '../domain/health'
 import { MAX_DAILY_GOAL, MIN_DAILY_GOAL, summarizeSteps } from '../domain/steps'
+import { bodySettings, useBodySettings } from '../features/health/bodySettings'
 import { titleName } from '../domain/titles'
 import type { StepRecord, Visit } from '../domain/types'
 import { AppearanceFields } from '../features/character/AppearanceFields'
@@ -174,6 +176,93 @@ function GoalCard() {
   )
 }
 
+/** からだの情報（任意）。ホームの移動距離・消費カロリーの計算に使う。この端末だけに保存する */
+function BodyCard() {
+  const body = useBodySettings()
+  const toText = (v: number | undefined) => (v === undefined ? '' : String(v))
+  const [height, setHeight] = useState(toText(body.heightCm))
+  const [weight, setWeight] = useState(toText(body.weightKg))
+  const [stride, setStride] = useState(toText(body.strideCm))
+  const [saved, setSaved] = useState(false)
+  const [error, setError] = useState<string | null>(null)
+  const used = strideFor(body)
+  const ref = useRef<HTMLDivElement>(null)
+  const { hash } = useLocation()
+  // ホームの「変更」から来たら、このカードまで動かす
+  useEffect(() => {
+    if (hash === '#body') ref.current?.scrollIntoView({ block: 'start' })
+  }, [hash])
+
+  const onSubmit = (e: FormEvent) => {
+    e.preventDefault()
+    setSaved(false)
+    const parse = (text: string, field: keyof typeof BODY_LIMITS, label: string): number | undefined | 'bad' => {
+      if (text.trim() === '') return undefined
+      const value = Number(text)
+      const { min, max } = BODY_LIMITS[field]
+      if (!Number.isFinite(value) || value < min || value > max) {
+        setError(`${label}は${min}〜${max}の数で入れてください（空欄でもかまいません）。`)
+        return 'bad'
+      }
+      return value
+    }
+    const heightCm = parse(height, 'heightCm', '身長')
+    const weightKg = parse(weight, 'weightKg', '体重')
+    const strideCm = parse(stride, 'strideCm', '歩幅')
+    if (heightCm === 'bad' || weightKg === 'bad' || strideCm === 'bad') return
+    setError(null)
+    bodySettings.set({ heightCm, weightKg, strideCm })
+    setSaved(true)
+  }
+
+  const field = (label: string, unit: string, value: string, onChange: (v: string) => void, hint?: string) => (
+    <label className="block">
+      <span className="text-sm font-bold">{label}</span>
+      <span className="mt-1 flex items-center gap-2">
+        <input
+          type="number"
+          inputMode="decimal"
+          step="0.1"
+          value={value}
+          onChange={(e) => onChange(e.target.value)}
+          className="block min-h-12 w-full rounded-xl border-[3px] border-ink bg-white px-3 text-lg"
+        />
+        <span className="shrink-0 text-sm">{unit}</span>
+      </span>
+      {hint && <span className="mt-0.5 block text-xs text-ink-soft">{hint}</span>}
+    </label>
+  )
+
+  return (
+    <Card>
+      <div id="body" ref={ref} className="scroll-mt-24" />
+      <CardTitle>からだの情報（任意）</CardTitle>
+      <p className="text-sm">ホームの移動距離と消費カロリーを、あなたに合わせて計算します。</p>
+      <p className="mt-1 text-sm">
+        いまの計算：歩幅 <span className="font-bold">{Math.round(used.strideM * 100)}cm</span>
+        {used.basis === 'height' ? '（身長から）' : used.basis === 'measured' ? '（入力した歩幅）' : '（標準）'}・体重{' '}
+        <span className="font-bold">{weightFor(body)}kg</span>
+        {body.weightKg === undefined && '（標準）'}
+      </p>
+      <form onSubmit={onSubmit} className="mt-3 space-y-3">
+        <div className="grid grid-cols-2 gap-3">
+          {field('身長', 'cm', height, setHeight)}
+          {field('体重', 'kg', weight, setWeight)}
+        </div>
+        {field('歩幅（わかれば）', 'cm', stride, setStride, `空欄なら身長 × ${STRIDE_PER_HEIGHT} を歩幅の目安にします。10歩あるいた距離を10で割ると、自分の歩幅がわかります。`)}
+        <button type="submit" className="rpg-button w-full bg-white">
+          保存する
+        </button>
+        <ErrorText message={error} />
+        <SavedText show={saved} />
+      </form>
+      <p className="mt-3 text-xs text-ink-soft">
+        この端末だけに保存し、サーバーには送りません。歩いた時間は、この端末のセンサーで歩数を数えている間だけ測れます（測れない分は時速4kmで計算）。カロリーは歩く速さに合わせたMETs（国立健康・栄養研究所「身体活動のメッツ表」）から出す目安です。
+      </p>
+    </Card>
+  )
+}
+
 function SettingsCard() {
   const { session, setSession } = useSession()
   const update = useAction(async (patch: Parameters<typeof api.updateProfile>[0]) => setSession(await api.updateProfile(patch)))
@@ -332,6 +421,8 @@ function DangerZone() {
   const remove = useAction(async () => {
     await api.deleteAllData()
     pedometer.resetForNewUser()
+    // からだの情報（身長・体重・歩幅）も消す
+    bodySettings.clear()
     // AI が提案したコース（最近の提案・お気に入り）も消す
     aiQuestHistory.clear()
     // 保存データを消したので、最初の画面から読み込み直す
@@ -422,6 +513,7 @@ export function MyPage() {
           </Link>
           <ProfileCard />
           <GoalCard />
+          <BodyCard />
           <TitlesCard />
           {/* デモ操作（コインの追加・最近の操作など。デモモードだけ）。歩数の追加はホームにもある */}
           <DemoToolsCard />
