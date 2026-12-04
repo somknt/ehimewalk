@@ -16,6 +16,7 @@ import type { SmallSpot } from '../../api'
 import { pixelSvgString } from '../../components/pixelSvg'
 import { getItem } from '../../data/items'
 import { SPOTS } from '../../data/spots'
+import { exchangePrice } from '../../domain/mikanPoints'
 import { categoryLabel, spotCategory } from '../../domain/spotCategories'
 import { shortDescription, SPOT_TIERS, TIER_STYLES, tierRewardText } from '../../domain/spotTiers'
 import type { Character, SpotTier, TouristSpot, Visit } from '../../domain/types'
@@ -134,7 +135,7 @@ function spotPopup(spot: TouristSpot, visited: boolean, onOpen: () => void): HTM
       </div>
     </div>
     <p style="margin:6px 0 0;font-size:${large ? 13 : 12}px;line-height:1.5">${escapeHtml(large ? spot.description : shortDescription(spot))}</p>
-    ${reward ? `<p style="margin:4px 0 0;font-size:13px">限定アイテム：<b>${visited ? escapeHtml(reward.name) : '？？？（はじめて訪れるともらえる）'}</b></p>` : ''}
+    ${reward ? `<p style="margin:4px 0 0;font-size:13px">限定アイテム：<b>${visited ? escapeHtml(reward.name) : '？？？'}</b>（${exchangePrice(reward.rarity).toLocaleString('ja-JP')}みかんポイントで交換${visited ? '' : '・訪れると交換できる'}）</p>` : ''}
     <p style="margin:2px 0 0;font-size:12px;color:#8a4a05;font-weight:bold">${escapeHtml(tierRewardText(spot.tier))}</p>`
   const button = document.createElement('button')
   button.type = 'button'

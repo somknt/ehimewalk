@@ -48,6 +48,7 @@ import {
   type SmallSpotCheckInRequest,
   type SmallSpotCheckInResult,
   type SmallSpotStatus,
+  type SpotItemExchangeResult,
   type SpotStatus,
   type SmallSpotActivity,
   type SpotGuide,
@@ -75,6 +76,11 @@ export function toApiError(error: PostgrestError | null | undefined): ApiError {
   }
   // 想定外のエラーの詳細（SQL・テーブル名など）は画面に出さない
   return new ApiError(NETWORK_MESSAGE, { cause: error })
+}
+
+/** みかんポイント（012）が入る前のサーバーの残高にも、mikanPoints を補う */
+function withMikan(balance: PointBalance): PointBalance {
+  return { ...balance, mikanPoints: Number.isInteger(balance.mikanPoints) ? balance.mikanPoints : 0 }
 }
 
 interface StepRow {
@@ -196,7 +202,8 @@ export class SupabaseGameApi implements GameApi {
     }
   }
 
-  private notifyBalance(balance: PointBalance): PointBalance {
+  private notifyBalance(raw: PointBalance): PointBalance {
+    const balance = withMikan(raw)
     this.balanceListeners.forEach((listener) => listener(balance))
     return balance
   }
@@ -275,8 +282,8 @@ export class SupabaseGameApi implements GameApi {
     return rows.map(toStepRecord)
   }
 
-  getPointBalance(): Promise<PointBalance> {
-    return this.rpc<PointBalance>('get_point_balance')
+  async getPointBalance(): Promise<PointBalance> {
+    return withMikan(await this.rpc<PointBalance>('get_point_balance'))
   }
 
   async claimLoginBonus(): Promise<LoginBonusResult> {
@@ -352,6 +359,12 @@ export class SupabaseGameApi implements GameApi {
     const { balance, ...rest } = result
     if (balance && rest.rewardCoins > 0) this.notifyBalance(balance)
     return { ...rest, tier: rest.tier ?? getSpot(request.spotId)?.tier ?? 'large', rewardCoins: rest.rewardCoins ?? 0 }
+  }
+
+  async exchangeSpotItem(spotId: string): Promise<SpotItemExchangeResult> {
+    const result = await this.rpc<SpotItemExchangeResult>('exchange_spot_item', { p_spot_id: spotId })
+    const balance = result.exchanged ? this.notifyBalance(result.balance) : withMikan(result.balance)
+    return { ...result, balance }
   }
 
   async checkInSmallSpot(request: SmallSpotCheckInRequest): Promise<SmallSpotCheckInResult> {

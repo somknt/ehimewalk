@@ -96,7 +96,7 @@ function DemoStepsButtons({ demo, onStepsChanged }: { demo: DemoTools; onStepsCh
     setBusy(true)
     try {
       const result = await demo.addSteps(steps)
-      setMessage(`+${result.awardedPoints}コイン`)
+      setMessage(`+${result.awardedPoints.toLocaleString('ja-JP')}pt`)
       onStepsChanged()
     } catch (e) {
       setMessage(e instanceof ApiError ? e.userMessage : '追加できませんでした')

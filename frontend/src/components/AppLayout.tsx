@@ -7,7 +7,7 @@ import { TourGuide } from '../features/tour/TourGuide'
 import { useTour } from '../features/tour/tourStore'
 import { useSession } from '../session/sessionContext'
 import { BottomNav } from './BottomNav'
-import { CoinBadge } from './CoinBadge'
+import { CoinBadge, MikanPointBadge } from './CoinBadge'
 import { SideNav } from './SideNav'
 
 /** 画面を切り替えたら先頭から表示する（前の画面のスクロール位置が残らないようにする） */
@@ -49,10 +49,11 @@ export function AppLayout() {
           >
             EhimeWalk
           </Link>
-          <div className="flex shrink-0 items-center gap-2 lg:gap-4">
+          <div className="flex shrink-0 items-center gap-1.5 min-[400px]:gap-2 lg:gap-4">
             <p className="hidden font-pixel text-white [text-shadow:1px_1px_0_var(--color-ink)] lg:block">
               歩く楽しさが、健康と愛媛の未来をつくる。
             </p>
+            <MikanPointBadge />
             <CoinBadge />
             <SoundToggleButton />
           </div>

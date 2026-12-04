@@ -11,7 +11,19 @@
 -- - 値は public.spot_reward_rules で変えられる（first_coin_reward・coin_reward・repeat_min_hours・reward_interval）
 -- - すでに中・大スポットを訪れていた人には、そのスポットの限定アイテムを配る（009 で限定アイテムが付いたスポットのため）
 -- - データは消さない
+-- - 012 を実行したあとは、実行し直さない（チェックインが限定アイテムを無料で配る形に戻るため、下で止める）
 -- =============================================================================
+
+-- 012 を実行済みなら、ここで止める（このあとの文は実行されない）
+do $$
+begin
+  if exists (select 1 from information_schema.columns
+              where table_schema = 'public' and table_name = 'coin_balances' and column_name = 'mikan_points') then
+    raise exception '011 は、012 を実行したあとは実行し直せません'
+      using hint = 'チェックインが限定アイテムを無料で配る形に戻るためです。関数を作り直したいときは、012 を実行し直してください。';
+  end if;
+end;
+$$;
 
 -- ---- 設定の表を広げる ----
 

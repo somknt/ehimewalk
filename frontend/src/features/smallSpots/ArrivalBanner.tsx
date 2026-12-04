@@ -4,6 +4,7 @@ import { api, ApiError, type CheckInResult, type SmallSpotCheckInResult } from '
 import { PixelArt } from '../../components/PixelArt'
 import { getItem } from '../../data/items'
 import type { PositionReading } from '../../domain/checkin'
+import { exchangePrice } from '../../domain/mikanPoints'
 import { formatNextReward, repeatRuleText, SPOT_TIERS, TIER_STYLES, tierRewardText } from '../../domain/spotTiers'
 import type { SpotTier } from '../../domain/types'
 import { SHOP_OBJECT, SPOT_OBJECT_SIZE, spotObject } from '../map/spotObjects'
@@ -14,10 +15,11 @@ const formatM = (m: number) => (m >= 1000 ? `${(m / 1000).toFixed(1)}km` : `${m}
 
 type Outcome = { tone: 'good' | 'info' | 'bad'; title: string; detail?: string }
 
-function registeredOutcome(r: CheckInResult, tier: SpotTier): Outcome {
+function registeredOutcome(r: CheckInResult, tier: SpotTier, rewardItemId: string | null): Outcome {
   if (r.status === 'too_far') return { tone: 'bad', title: `まだ少し離れています（約${formatM(r.distanceM)}）`, detail: `約${formatM(r.allowedM)}以内に近づいてください。` }
   if (r.status === 'low_accuracy') return { tone: 'bad', title: '位置の誤差が大きすぎます', detail: '屋外で少し待ってから、もう一度お試しください。' }
-  const item = r.firstVisit ? getItem(r.rewardItemId) : undefined
+  // 限定アイテムは、はじめて訪れると、みかんポイントで交換できるようになる
+  const item = r.firstVisit ? getItem(rewardItemId) : undefined
   if (r.rewardCoins === 0) {
     const next = formatNextReward(r.nextRewardAt)
     return { tone: 'info', title: 'コインは受け取り済みです', detail: `${repeatRuleText(tier)}。${next ? `次は ${next}。` : ''}` }
@@ -25,7 +27,11 @@ function registeredOutcome(r: CheckInResult, tier: SpotTier): Outcome {
   return {
     tone: 'good',
     title: `チェックイン成功！ +${r.rewardCoins}コイン`,
-    detail: item ? `限定アイテム「${item.name}」を手に入れました！` : r.firstVisit ? 'はじめての訪問です。図鑑に登録しました。' : '再獲得のコインを受け取りました。',
+    detail: item
+      ? `限定アイテム「${item.name}」を、${exchangePrice(item.rarity).toLocaleString('ja-JP')}みかんポイントで交換できるようになりました（くわしい情報から）。`
+      : r.firstVisit
+        ? 'はじめての訪問です。図鑑に登録しました。'
+        : '再獲得のコインを受け取りました。',
   }
 }
 
@@ -77,7 +83,7 @@ export function ArrivalBanner({
         playSound(o.tone === 'good' ? 'success' : o.tone === 'bad' ? 'error' : 'tap')
       } else {
         const r = await api.checkIn({ spotId: target.spot.spotId, ...here, via: 'list', demoLocation: demo })
-        const o = registeredOutcome(r, target.tier)
+        const o = registeredOutcome(r, target.tier, target.spot.rewardItemId)
         setOutcome(o)
         playSound(o.tone === 'good' ? (r.status === 'success' && r.firstVisit && target.tier === 'large' ? 'fanfare' : 'success') : o.tone === 'bad' ? 'error' : 'tap')
       }

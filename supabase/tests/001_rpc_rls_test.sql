@@ -1,7 +1,8 @@
 -- =============================================================================
 -- 001_initial_schema.sql の動作確認（RPC・RLS・二重付与の防止）
 --
--- 使い方：migrations/001_initial_schema.sql を実行したあとに、このファイルを SQL Editor に貼って実行する。
+-- 使い方：migrations の 001〜012 を実行したあとに、このファイルを SQL Editor に貼って実行する（いちばん新しい規則で確かめる。
+--         012 から、歩数はコインではなく、みかんポイント（10 歩 = 1）。限定アイテムはみかんポイントで交換）。
 -- - 全体を 1 つのトランザクションで実行し、最後に ROLLBACK するので、データは残らない
 -- - 途中で失敗すると「NG: …」というエラーで止まる。最後まで通れば成功（"Success. No rows returned" など）
 -- - テスト用のユーザーを auth.users に 3 人作る（a・b・c。c はデモ用アカウント）
@@ -99,10 +100,12 @@ select ewq_test.ok((public.complete_onboarding('てすとA', 'ミカン', '{"hai
 select ewq_test.raises($$select public.complete_onboarding('てすとA', 'ミカン', '{"hairStyle":"bob","hairColor":"mikan","skinTone":"light","eyeColor":"brown"}', 'top_leaf_tee', 'bottom_denim')$$,
                        'invalid_input', 'キャラクター作成は1回だけ');
 
-select ewq_test.ok((public.sync_steps('device_motion', jsonb_build_array(jsonb_build_object('date', ewq_test.v('today'), 'steps', 12345))) ->> 'awardedPoints')::integer = 123,
-                   '12,345歩で123コイン');
+select ewq_test.ok((public.sync_steps('device_motion', jsonb_build_array(jsonb_build_object('date', ewq_test.v('today'), 'steps', 12345))) ->> 'awardedPoints')::integer = 1234,
+                   '12,345歩で1,234みかんポイント');
+select ewq_test.ok((public.get_point_balance() ->> 'mikanPoints')::integer = 1234 and (public.get_point_balance() ->> 'balance')::integer = 0,
+                   '歩数ではコインは増えない');
 select ewq_test.ok((public.sync_steps('device_motion', jsonb_build_array(jsonb_build_object('date', ewq_test.v('today'), 'steps', 12345))) ->> 'awardedPoints')::integer = 0,
-                   '同じ歩数で同期し直してもコインは増えない');
+                   '同じ歩数で同期し直してもみかんポイントは増えない');
 select ewq_test.ok((public.sync_steps('device_motion', jsonb_build_array(jsonb_build_object('date', ewq_test.v('today'), 'steps', 6000))) ->> 'awardedPoints')::integer = 0
                    and (select steps from public.step_records where step_date = ewq_test.v('today')::date) = 12345,
                    '少ない歩数が届いても減らさない');
@@ -117,14 +120,18 @@ select ewq_test.ok((select verification = 'pending' from public.step_records whe
 
 select ewq_test.ok((public.claim_login_bonus() ->> 'granted')::boolean, 'ログインボーナスを受け取れる');
 select ewq_test.ok(not (public.claim_login_bonus() ->> 'granted')::boolean
-                   and (public.get_point_balance() ->> 'balance')::integer = 133, 'ログインボーナスは1日1回');
+                   and (public.get_point_balance() ->> 'balance')::integer = 10, 'ログインボーナスは1日1回');
 
 select ewq_test.ok((public.claim_common_quest('daily_3000') ->> 'reward')::integer = 20, '今日の一歩の報酬を受け取れる');
 select ewq_test.raises($$select public.claim_common_quest('daily_3000')$$, 'invalid_input', 'クエスト報酬は1回だけ');
 select ewq_test.raises($$select public.claim_common_quest('matsuyama_history')$$, 'invalid_input', '達成していないクエストは受け取れない');
 select ewq_test.raises($$select public.claim_common_quest('nothing')$$, 'not_found', '存在しないクエスト');
 
--- ガチャ（153 → 103）
+-- ガチャ（コインを管理者の調整で足して 153 → 103。歩数ではコインが増えないため）
+reset role;
+select private.add_coins(ewq_test.id('a'), 123, 'admin_adjustment', null);
+select ewq_test.as_user('a');
+set local role authenticated;
 select ewq_test.ok((public.draw_gacha() ->> 'cost')::integer = 50, 'ガチャを引ける');
 select ewq_test.ok((select balance from public.coin_balances) = (select sum(amount) from public.coin_transactions)
                    and (select count(*) from public.gacha_draws) = 1, '残高と取引の合計が一致する');
@@ -155,7 +162,10 @@ select ewq_test.ok(public.equip_item('head', null) -> 'equipped' -> 'head' is nu
 -- チェックイン（松山城）
 select ewq_test.ok((public.check_in('matsuyama_castle', 33.8456, 132.7656, 10) ->> 'firstVisit')::boolean, '現地でチェックインできる');
 -- 関数の書き込みは、同じ文の中の別の問い合わせからは見えないため、文を分けて確かめる
-select ewq_test.ok(exists (select 1 from public.inventory where item_id = 'head_castle_kabuto'), '初回のチェックインで限定アイテムがもらえる');
+select ewq_test.ok(not exists (select 1 from public.inventory where item_id = 'head_castle_kabuto'), 'チェックインだけでは限定アイテムはもらえない');
+select ewq_test.ok((public.exchange_spot_item('matsuyama_castle') ->> 'cost')::integer = 600, '訪れたスポットの限定アイテム（SR）を 600 みかんポイントで交換できる');
+select ewq_test.ok(exists (select 1 from public.inventory where item_id = 'head_castle_kabuto')
+                   and (public.get_point_balance() ->> 'mikanPoints')::integer = 634, '交換すると持ち物に入り、ポイントが減る');
 select ewq_test.ok(not (public.check_in('matsuyama_castle', 33.8456, 132.7656, 10) ->> 'firstVisit')::boolean, '2回目は限定アイテムなし');
 select ewq_test.ok((public.check_in('dogo_onsen_honkan', 35.68, 139.76, 10) ->> 'status') = 'too_far', '遠い場所からはチェックインできない');
 select ewq_test.ok((public.check_in('dogo_onsen_honkan', 33.852, 132.7864, 500) ->> 'status') = 'low_accuracy', '誤差が200mを超えると判定しない');
@@ -225,7 +235,8 @@ set local role authenticated;
 select public.complete_onboarding('デモ', 'デモ', '{"hairStyle":"long","hairColor":"pink","skinTone":"medium","eyeColor":"blue"}', 'top_sunrise_tee', 'bottom_denim');
 select ewq_test.ok((public.demo_add_steps(10000) ->> 'todaySteps')::integer = 10000, 'デモ用アカウントは歩数を足せる');
 select ewq_test.ok((select verification = 'excluded' from public.step_records where step_date = ewq_test.v('today')::date), 'デモの歩数は excluded');
-select ewq_test.ok((public.demo_add_coins(500) ->> 'balance')::integer = 600, 'デモ用アカウントはコインを足せる（歩数の100＋500）');
+select ewq_test.ok((public.demo_add_coins(500) ->> 'balance')::integer = 500
+                   and (public.get_point_balance() ->> 'mikanPoints')::integer = 1000, 'デモ用アカウントはコインを足せる（歩数はみかんポイント 1,000）');
 select ewq_test.raises('select public.demo_add_coins(123)', 'demo_unavailable', '決まった数以外は足せない');
 select ewq_test.ok((public.get_ranking('all', 'web') -> 'me' ->> 'excludedReason') = 'demo_data', 'デモ用アカウントはランキング対象外');
 select ewq_test.ok((public.check_in('uwajima_castle', 0, 0, 0, 'list', null, true) -> 'visit' ->> 'verified')::boolean = false,
@@ -278,6 +289,8 @@ select ewq_test.ok((public.check_in('imabari_castle', 34.0656, 133.0054, 10, 'ai
 -- ---- 7. データ削除 ----
 select public.delete_my_data();
 select ewq_test.ok((public.get_point_balance() ->> 'balance')::integer = 0
+                   and (public.get_point_balance() ->> 'mikanPoints')::integer = 0
+                   and (select count(*) from public.mikan_point_transactions) = 0
                    and (select count(*) from public.inventory) = 4
                    and (select count(*) from public.visits) = 0
                    and (select count(*) from public.coin_transactions) = 0

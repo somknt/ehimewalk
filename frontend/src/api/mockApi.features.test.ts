@@ -150,14 +150,45 @@ describe('チェックイン', () => {
     expect((await createApi().checkIn({ ...dogo, accuracyM: 500 })).status).toBe('low_accuracy')
   })
 
-  it('限定アイテムは初回だけもらえ、座標は保存しない', async () => {
+  it('チェックインでは限定アイテムは付かず、座標は保存しない', async () => {
     const api = createApi()
     const first = await api.checkIn(dogo)
     const second = await api.checkIn(dogo)
-    expect(first).toMatchObject({ status: 'success', firstVisit: true, rewardItemId: 'top_onsen_yukata' })
+    expect(first).toMatchObject({ status: 'success', firstVisit: true, rewardItemId: null })
     expect(second).toMatchObject({ status: 'success', firstVisit: false, rewardItemId: null })
-    expect((await api.getInventory()).map((i) => i.itemId)).toContain('top_onsen_yukata')
+    expect((await api.getInventory()).map((i) => i.itemId)).not.toContain('top_onsen_yukata')
     expect(JSON.stringify(stored().visits)).not.toContain('132.7864')
+  })
+
+  it('訪れたスポットの限定アイテムを、みかんポイントで交換できる（SR は 600）', async () => {
+    const api = createApi()
+    // 訪れる前は交換できない
+    await expect(api.exchangeSpotItem('dogo_onsen_honkan')).rejects.toMatchObject({ code: 'invalid_input' })
+    await api.checkIn(dogo)
+    // ポイントが足りない（5,000 歩 = 500 ポイント）
+    await api.demo!.addSteps(5000)
+    await expect(api.exchangeSpotItem('dogo_onsen_honkan')).rejects.toMatchObject({ code: 'insufficient_points' })
+    expect((await api.getInventory()).map((i) => i.itemId)).not.toContain('top_onsen_yukata')
+    await api.demo!.addSteps(1000)
+    const seen: number[] = []
+    api.onBalanceChange((b) => seen.push(b.mikanPoints))
+    const result = await api.exchangeSpotItem('dogo_onsen_honkan')
+    expect(result).toMatchObject({ itemId: 'top_onsen_yukata', exchanged: true, cost: 600, balance: { mikanPoints: 0 } })
+    expect(seen).toEqual([0])
+    expect((await createApi().getInventory()).map((i) => i.itemId)).toContain('top_onsen_yukata')
+    // 持っているものは交換し直さない
+    expect(await api.exchangeSpotItem('dogo_onsen_honkan')).toMatchObject({ exchanged: false, alreadyOwned: true, cost: 0 })
+    // 小スポット・存在しないスポットには交換できるアイテムがない
+    await expect(api.exchangeSpotItem('nothing')).rejects.toMatchObject({ code: 'not_found' })
+  })
+
+  it('連打しても、みかんポイントで 2 回交換されない', async () => {
+    const api = createApi()
+    await api.checkIn(dogo)
+    await api.demo!.addSteps(10000)
+    const results = await Promise.all([api.exchangeSpotItem('dogo_onsen_honkan'), api.exchangeSpotItem('dogo_onsen_honkan')])
+    expect(results.filter((r) => r.exchanged)).toHaveLength(1)
+    expect((await api.getPointBalance()).mikanPoints).toBe(400)
   })
 
   it('AI経由の訪問は、サーバーが提案したクエストのスポットだけ認める', async () => {
@@ -303,15 +334,15 @@ describe('発表用のデモ用データ', () => {
     const records = await api.getStepRecords('2026-11-05', TODAY)
     expect(records).toHaveLength(7)
     expect(records.every((r) => r.verification === 'excluded')).toBe(true)
-    // 歩数 44,500 歩 → 445 コイン ＋ 300 コイン。前のログインボーナスは消えている
+    // 歩数 44,500 歩 → 4,450 みかんポイント。コインは 300。前のログインボーナスは消えている
     const balance = await api.getPointBalance()
-    expect(balance.balance).toBe(445 + 300)
+    expect(balance).toMatchObject({ balance: 300, mikanPoints: 4450 })
     expect(balance.loginBonusClaimedToday).toBe(false)
     expect((await api.getVisits()).map((v) => v.spotId)).toEqual(['dogo_onsen_honkan'])
     expect((await api.getRanking('all')).me.excludedReason).toBe('demo_data')
-    // もう一度同期しても、コインは二重付与されない
+    // もう一度同期しても、二重付与されない
     await api.syncSteps()
-    expect((await api.getPointBalance()).balance).toBe(745)
+    expect((await api.getPointBalance()).mikanPoints).toBe(4450)
   })
 })
 
@@ -481,10 +512,10 @@ describe('スポットの報酬（初回・再獲得。サーバーの 011 と�
   const visitShop = (api: MockGameApi, n: number) =>
     api.checkInSmallSpot({ spot: shop(n), latitude: 33.84, longitude: 132.77, accuracyM: 10, demoLocation: true })
 
-  it('大スポット：はじめて 200 コイン＋限定アイテム、同じ月はなし、月が替わると 150 コイン', async () => {
+  it('大スポット：はじめて 200 コイン、同じ月はなし、月が替わると 150 コイン', async () => {
     const { api, clock } = timedApi()
     const first = await visit(api, 'matsuyama_castle')
-    expect(first).toMatchObject({ status: 'success', rewardCoins: 200, firstReward: true, rewardItemId: 'head_castle_kabuto' })
+    expect(first).toMatchObject({ status: 'success', rewardCoins: 200, firstReward: true, rewardItemId: null })
     clock.now += 5 * DAY // 11 月 16 日
     const again = await visit(api, 'matsuyama_castle')
     expect(again).toMatchObject({ rewardCoins: 0, alreadyClaimed: true, rewardItemId: null })
@@ -495,10 +526,10 @@ describe('スポットの報酬（初回・再獲得。サーバーの 011 と�
     expect((await api.getPointBalance()).balance).toBe(350)
   })
 
-  it('中スポット：はじめて 100 コイン＋限定アイテム、3 日あけて週 1 回 75 コイン', async () => {
+  it('中スポット：はじめて 100 コイン、3 日あけて週 1 回 75 コイン', async () => {
     const { api, clock } = timedApi()
     // 2026-11-11 は水曜日
-    expect(await visit(api, 'bansuisou')).toMatchObject({ rewardCoins: 100, rewardItemId: 'top_bansuisou' })
+    expect(await visit(api, 'bansuisou')).toMatchObject({ rewardCoins: 100, rewardItemId: null })
     clock.now += 2 * DAY // 金曜：3 日たっていない
     expect(await visit(api, 'bansuisou')).toMatchObject({ rewardCoins: 0, alreadyClaimed: true })
     clock.now += 2 * DAY // 日曜：3 日たったが、同じ週

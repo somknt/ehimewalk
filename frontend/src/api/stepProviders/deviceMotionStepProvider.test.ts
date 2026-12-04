@@ -21,13 +21,13 @@ describe('端末のセンサーの歩数', () => {
     expect((await api.getPointBalance()).balance).toBe(0)
   })
 
-  it('数えた歩数が同期でコインになり、二重付与されない', async () => {
+  it('数えた歩数が同期でみかんポイントになり、二重付与されない', async () => {
     const { store, api } = setup()
     store.add(1234, NOW)
-    expect((await api.syncSteps()).awardedPoints).toBe(12)
+    expect((await api.syncSteps()).awardedPoints).toBe(123)
     expect((await api.syncSteps()).awardedPoints).toBe(0)
     store.add(800, NOW)
-    expect((await api.syncSteps()).awardedPoints).toBe(8)
+    expect((await api.syncSteps()).awardedPoints).toBe(80)
     expect((await api.getStepRecords('2026-11-11', '2026-11-11'))[0]).toMatchObject({ steps: 2034, verification: 'pending' })
   })
 
@@ -35,7 +35,7 @@ describe('端末のセンサーの歩数', () => {
     const { store, api } = setup()
     store.add(500, NOW)
     const result = await api.demo!.addSteps(1000)
-    expect(result).toMatchObject({ todaySteps: 1500, awardedPoints: 15 })
+    expect(result).toMatchObject({ todaySteps: 1500, awardedPoints: 150 })
     expect((await api.getStepRecords('2026-11-11', '2026-11-11'))[0]).toMatchObject({ demoAddedSteps: 1000, source: 'device_motion' })
   })
 

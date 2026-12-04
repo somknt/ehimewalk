@@ -6,7 +6,8 @@ import { COMMON_QUESTS, getCommonQuest, questClaimKey, type CommonQuest } from '
 import { addDays, dateRange, dayOfWeek, isDateKey, startOfMonth, startOfWeek, toJstDateKey } from '../domain/date'
 import { drawItem, secureRandom, type RandomSource } from '../domain/gacha'
 import { proposeWeeklyGoal } from '../domain/mission'
-import { GACHA_COST, pointsShortForGacha, pointsToAward } from '../domain/points'
+import { exchangePrice, exchangeShortfall } from '../domain/mikanPoints'
+import { GACHA_COST, pointsForSteps, pointsShortForGacha, pointsToAward } from '../domain/points'
 import { googleMapsWalkingUrl, planQuest, type QuestPlan } from '../domain/questPlanner'
 import { SMALL_SPOT_DAILY_LIMIT, SPOT_TIERS, judgeSmallSpot, nextClaimAt, repeatPeriodKey } from '../domain/spotTiers'
 import { clampDailyGoal, DEFAULT_DAILY_GOAL, MAX_DAILY_GOAL, MIN_DAILY_GOAL, summarizeSteps } from '../domain/steps'
@@ -84,6 +85,7 @@ import {
   type SmallSpotCheckInRequest,
   type SmallSpotCheckInResult,
   type SmallSpotStatus,
+  type SpotItemExchangeResult,
   type SpotStatus,
   type SmallSpotActivity,
   type SpotGuide,
@@ -138,6 +140,17 @@ const CHEER_REACTIONS: readonly CheerReaction[] = ['nice', 'fight', 'thanks']
 const RANKING_SCOPES: readonly RankingScope[] = ['all', 'ehime', 'friends']
 const LOAD_LABELS: Record<WalkingLoad, string> = { easy: 'ゆったり', normal: 'ふつう', active: 'しっかり' }
 
+type MikanReason = 'step_reward' | 'item_exchange' | 'demo_grant'
+const MIKAN_REASONS: readonly MikanReason[] = ['step_reward', 'item_exchange', 'demo_grant']
+interface MikanTransaction {
+  transactionId: string
+  amount: number
+  reason: MikanReason
+  /** 歩数：日付 / 交換：アイテム ID */
+  refKey?: string
+  createdAt: string
+}
+
 interface RememberedQuest {
   questId: string
   title: string
@@ -149,10 +162,17 @@ interface MockDb {
   profile: UserProfile
   character: Character
   stepRecords: Record<DateKey, StepRecord>
-  /** 日付ごとの付与済み歩数ポイント（二重付与の防止に使う） */
+  /** 日付ごとの付与済み歩数コイン（2026-12-04 より前の記録。いまは歩数でコインを付けないので増えない） */
   stepAwards: Record<DateKey, number>
+  /** 日付ごとの付与済みみかんポイント（二重付与の防止に使う。10 歩 = 1） */
+  stepMikanAwards: Record<DateKey, number>
   transactions: PointTransaction[]
+  /** 所持コイン（スポット・ログインボーナス・クエスト。ガチャに使う） */
   balance: number
+  /** 所持みかんポイント（歩数。限定アイテムの交換に使う） */
+  mikanPoints: number
+  /** みかんポイントの取引履歴 */
+  mikanTransactions: MikanTransaction[]
   /** 所持アイテム。重複は所持しない（ガチャで重複したときはコインに変換する） */
   inventory: Record<string, { acquiredAt: string }>
   /** 日付ごとの、デモ操作で追加した歩数（デモ歩数・実際の歩数とは別に持ち、同期のたびに足し合わせる） */
@@ -259,8 +279,11 @@ function createInitialDb(now: Date): MockDb {
     character: { name: 'ミカ', appearance: { ...DEFAULT_APPEARANCE }, equipped: { ...STARTER_EQUIPMENT } },
     stepRecords: {},
     stepAwards: {},
+    stepMikanAwards: {},
     transactions: [],
     balance: 0,
+    mikanPoints: 0,
+    mikanTransactions: [],
     inventory: Object.fromEntries(Object.values(STARTER_EQUIPMENT).map((id) => [id, { acquiredAt: createdAt }])),
     demoStepBoosts: {},
     demoHistory: [],
@@ -380,6 +403,26 @@ function normalizeStepAwards(raw: unknown): MockDb['stepAwards'] {
     if (isDateKey(date) && isNonNegativeInt(value)) awards[date] = value
   }
   return awards
+}
+
+/**
+ * 付与済みみかんポイント。前の版の保存データ（みかんポイントが無い）では、記録済みの歩数はコインでもらい済みなので、
+ * 付与済みとして扱う（さかのぼって付けない。サーバーの 012 と同じ）
+ */
+function normalizeStepMikanAwards(raw: unknown, records: MockDb['stepRecords']): MockDb['stepMikanAwards'] {
+  if (raw === undefined) {
+    return Object.fromEntries(Object.values(records).map((r) => [r.date, pointsForSteps(r.steps)]))
+  }
+  return normalizeStepAwards(raw)
+}
+
+function normalizeMikanTransactions(raw: unknown): MikanTransaction[] {
+  if (!Array.isArray(raw)) return []
+  return raw.flatMap((t): MikanTransaction[] =>
+    isObject(t) && isString(t.transactionId) && Number.isInteger(t.amount) && t.amount !== 0 && oneOf(MIKAN_REASONS)(t.reason) && isString(t.createdAt)
+      ? [{ transactionId: t.transactionId, amount: t.amount as number, reason: t.reason as MikanReason, ...(isString(t.refKey) ? { refKey: t.refKey } : {}), createdAt: t.createdAt }]
+      : [],
+  )
 }
 
 function normalizeDemoStepBoosts(raw: unknown): MockDb['demoStepBoosts'] {
@@ -504,14 +547,22 @@ export function normalizeDb(raw: unknown, now: Date = new Date()): MockDb | null
   const balance = isNonNegativeInt(raw.balance)
     ? raw.balance
     : Math.max(0, transactions.reduce((sum, t) => sum + t.amount, 0))
+  const stepRecords = normalizeStepRecords(raw.stepRecords)
+  const mikanTransactions = normalizeMikanTransactions(raw.mikanTransactions)
+  const mikanPoints = isNonNegativeInt(raw.mikanPoints)
+    ? raw.mikanPoints
+    : Math.max(0, mikanTransactions.reduce((sum, t) => sum + t.amount, 0))
   return {
     version: CURRENT_VERSION,
     profile,
     character: normalizeCharacter(raw.character, fallback.character, inventory),
-    stepRecords: normalizeStepRecords(raw.stepRecords),
+    stepRecords,
     stepAwards: normalizeStepAwards(raw.stepAwards),
+    stepMikanAwards: normalizeStepMikanAwards(raw.stepMikanAwards, stepRecords),
     transactions,
     balance,
+    mikanPoints,
+    mikanTransactions,
     inventory,
     demoStepBoosts: normalizeDemoStepBoosts(raw.demoStepBoosts),
     demoHistory: normalizeDemoHistory(raw.demoHistory),
@@ -559,6 +610,11 @@ const shouldSimulateError = () =>
 function addTransaction(db: MockDb, amount: number, reason: PointReason, createdAt: string, refKey?: string) {
   db.transactions.push({ transactionId: crypto.randomUUID(), amount, reason, refKey, createdAt })
   db.balance += amount
+}
+
+function addMikanTransaction(db: MockDb, amount: number, reason: MikanReason, createdAt: string, refKey?: string) {
+  db.mikanTransactions.push({ transactionId: crypto.randomUUID(), amount, reason, ...(refKey ? { refKey } : {}), createdAt })
+  db.mikanPoints += amount
 }
 
 function addDemoHistory(db: MockDb, entry: Omit<DemoHistoryEntry, 'id'>) {
@@ -773,7 +829,8 @@ export class MockGameApi implements GameApi {
     const today = toJstDateKey(this.now())
     return {
       balance: db.balance,
-      todayStepPoints: db.stepAwards[today] ?? 0,
+      mikanPoints: db.mikanPoints,
+      todayStepPoints: db.stepMikanAwards[today] ?? 0,
       loginBonusClaimedToday: loginBonusClaimed(db, today),
       loginBonusAmount: LOGIN_BONUS_POINTS,
     }
@@ -898,11 +955,12 @@ export class MockGameApi implements GameApi {
       syncedDays += 1
 
       if (date < range.windowStart) continue
-      const alreadyAwarded = db.stepAwards[date] ?? 0
+      // 歩数でもらえるのはみかんポイント（10 歩 = 1）。コインは付けない
+      const alreadyAwarded = db.stepMikanAwards[date] ?? 0
       const award = pointsToAward(steps, alreadyAwarded)
       if (award > 0) {
-        db.stepAwards[date] = alreadyAwarded + award
-        addTransaction(db, award, 'step_reward', syncedAt, date)
+        db.stepMikanAwards[date] = alreadyAwarded + award
+        addMikanTransaction(db, award, 'step_reward', syncedAt, date)
         awardedPoints += award
       }
     }
@@ -1309,7 +1367,7 @@ export class MockGameApi implements GameApi {
       const tierInfo = SPOT_TIERS[spot.tier]
       let visit = db.visits[spot.spotId]
       const firstVisit = !visit
-      let rewardItemId: string | null = null
+      const rewardItemId: string | null = null
       if (!visit) {
         // AI 経由かどうかは、サーバーが提案したクエストに含まれるスポットかで判定する（クライアントの申告を信用しない）
         const quest = request.questId ? db.quests[request.questId] : undefined
@@ -1322,11 +1380,7 @@ export class MockGameApi implements GameApi {
           verified: !request.demoLocation,
         }
         db.visits[spot.spotId] = visit
-        // 限定アイテムは初回の訪問でだけ付与する
-        if (spot.rewardItemId) {
-          db.inventory[spot.rewardItemId] ??= { acquiredAt: visit.visitedAt }
-          rewardItemId = spot.rewardItemId
-        }
+        // 限定アイテムは付けない。訪れたあとに、みかんポイントで交換する（exchangeSpotItem）
       }
       // コイン：はじめての訪問は初回の報酬、2 回目からは再獲得の条件（時間・期間）を満たすときだけ
       const prefix = `spot:${spot.spotId}:`
@@ -1351,6 +1405,38 @@ export class MockGameApi implements GameApi {
         alreadyClaimed: !claimable,
         nextRewardAt: next ? next.toISOString() : null,
       }
+    })
+  }
+
+  exchangeSpotItem(spotId: string): Promise<SpotItemExchangeResult> {
+    return this.simulateNetwork(() => {
+      const spot = getSpot(spotId)
+      const item = spot?.rewardItemId ? ITEMS.get(spot.rewardItemId) : undefined
+      if (!spot || !item) {
+        throw new ApiError('このスポットには、交換できる限定アイテムがありません。', { code: 'not_found' })
+      }
+      // 読み込みから保存まで await を挟まないので、連打してもポイントの確認と消費が割り込まれない
+      const db = this.loadDb()
+      if (db.inventory[item.itemId]) {
+        return { itemId: item.itemId, exchanged: false, alreadyOwned: true, cost: 0, balance: this.toBalance(db) }
+      }
+      if (!db.visits[spotId]) {
+        throw new ApiError('先にこのスポットを訪れてチェックインすると、交換できるようになります。', { code: 'invalid_input' })
+      }
+      const price = exchangePrice(item.rarity)
+      if (db.mikanPoints < price) {
+        const short = exchangeShortfall(price, db.mikanPoints)
+        throw new ApiError(
+          `みかんポイントが足りません。あと ${short.points.toLocaleString('ja-JP')} ポイント（約 ${short.steps.toLocaleString('ja-JP')} 歩）で交換できます。`,
+          { code: 'insufficient_points' },
+        )
+      }
+      const createdAt = this.now().toISOString()
+      addMikanTransaction(db, -price, 'item_exchange', createdAt, item.itemId)
+      db.inventory[item.itemId] = { acquiredAt: createdAt }
+      // ポイントの消費とアイテムの追加を 1 回の書き込みで保存する
+      const balance = this.commit(db, true)
+      return { itemId: item.itemId, exchanged: true, alreadyOwned: false, cost: price, balance }
     })
   }
 

@@ -232,7 +232,7 @@ export function GachaPage() {
 function Shell({ children }: { children: ReactNode }) {
   return (
     <div className="space-y-4">
-      <PageTitle lead="歩いて貯めたコインで衣装やペットを手に入れよう。">ガチャ・着せ替え</PageTitle>
+      <PageTitle lead="観光スポットやログインボーナスでもらったコインで、衣装やペットを手に入れよう。">ガチャ・着せ替え</PageTitle>
       <GachaTabs />
       {children}
     </div>

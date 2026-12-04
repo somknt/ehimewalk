@@ -9,7 +9,7 @@ const formatTime = (iso: string) =>
   )
 
 /**
- * 発表・動作確認用のデモ操作（コイン・歩数の追加）。
+ * 発表・動作確認用のデモ操作（コイン・歩数の追加。歩数はみかんポイントになる）。
  * モック API（端末内で動く版）でだけ表示する。本番の API では api.demo が null になるため何も出ない。
  */
 export function DemoToolsCard({ onStepsChanged }: { onStepsChanged?: () => void }) {
@@ -82,7 +82,7 @@ function DemoToolsPanel({ demo, onStepsChanged }: { demo: DemoTools; onStepsChan
         ))}
       </div>
 
-      <p className="mt-3 text-sm font-bold">今日の歩数を追加（100歩 = 1コイン）</p>
+      <p className="mt-3 text-sm font-bold">今日の歩数を追加（10歩 = 1みかんポイント）</p>
       <div className="mt-1 grid grid-cols-2 gap-2">
         {DEMO_STEP_AMOUNTS.map((steps) => (
           <button
@@ -95,7 +95,7 @@ function DemoToolsPanel({ demo, onStepsChanged }: { demo: DemoTools; onStepsChan
               void run(async () => {
                 const result = await demo.addSteps(steps)
                 onStepsChanged?.()
-                return `${steps.toLocaleString('ja-JP')}歩追加しました（今日 ${result.todaySteps.toLocaleString('ja-JP')}歩・+${result.awardedPoints}コイン）`
+                return `${steps.toLocaleString('ja-JP')}歩追加しました（今日 ${result.todaySteps.toLocaleString('ja-JP')}歩・+${result.awardedPoints.toLocaleString('ja-JP')}みかんポイント）`
               })
             }
           >
@@ -119,7 +119,7 @@ function DemoToolsPanel({ demo, onStepsChanged }: { demo: DemoTools; onStepsChan
                 <span>
                   {entry.kind === 'coins'
                     ? `+${entry.amount.toLocaleString('ja-JP')}コイン`
-                    : `+${entry.amount.toLocaleString('ja-JP')}歩（+${entry.awardedCoins}コイン）`}
+                    : `+${entry.amount.toLocaleString('ja-JP')}歩（+${entry.awardedCoins.toLocaleString('ja-JP')}ポイント）`}
                 </span>
               </li>
             ))}

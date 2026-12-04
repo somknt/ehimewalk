@@ -2,15 +2,16 @@ import { useEffect, useState } from 'react'
 import { Link, useParams, useSearchParams } from 'react-router'
 import { api, type CheckInResult, type SpotGuide, type SpotStatus } from '../api'
 import { Badge, Card, CardTitle, ErrorMessage, LoadingCards } from '../components/ui'
-import { getItem, RARITY_LABELS } from '../data/items'
+import { getItem } from '../data/items'
+import { exchangePrice } from '../domain/mikanPoints'
 import { getSpot } from '../data/spots'
 import { MAX_ACCEPTABLE_ACCURACY_M } from '../domain/checkin'
 import { categoryLabel, spotCategory } from '../domain/spotCategories'
 import { formatNextReward, SPOT_TIERS, TIER_STYLES, tierRewardText } from '../domain/spotTiers'
 import { googleMapsWalkingUrl } from '../domain/questPlanner'
 import type { TouristSpot, Visit } from '../domain/types'
-import { ItemThumbnail } from '../features/character/ItemThumbnail'
 import { getCurrentPosition } from '../features/geo/getCurrentPosition'
+import { SpotItemExchange } from '../features/spots/SpotItemExchange'
 import { playSound } from '../features/sound/sound'
 import { useAction } from '../hooks/useAction'
 import { useAsyncData } from '../hooks/useAsyncData'
@@ -18,21 +19,20 @@ import { NotFoundPage } from './NotFoundPage'
 
 const formatKm = (m: number) => (m >= 1000 ? `${(m / 1000).toFixed(1)}km` : `${m}m`)
 
-function CheckInResultMessage({ result }: { result: CheckInResult }) {
+function CheckInResultMessage({ result, spot }: { result: CheckInResult; spot: TouristSpot }) {
   if (result.status === 'success') {
-    const reward = result.rewardItemId ? getItem(result.rewardItemId) : undefined
+    const item = getItem(spot.rewardItemId)
     const label = SPOT_TIERS[result.tier].label
     return result.firstVisit ? (
       <div role="status" className="rounded-xl border-[3px] border-leaf-600 bg-leaf-50 p-3">
         <p className="font-pixel text-xl text-leaf-700">{label}に到着！ チェックイン成功！</p>
         <p className="mt-1 font-bold">+{result.rewardCoins}コイン</p>
-        {reward && <p className="mt-1">限定アイテム「{reward.name}」を手に入れました。</p>}
-        {result.visit.via === 'ai_quest' && <p className="mt-1 text-sm">AIクエストからの訪問として記録しました。</p>}
-        {reward && (
-          <Link to="/gacha/wardrobe" className="mt-2 inline-block font-bold text-seto-700 underline">
-            着せ替えで身につける
-          </Link>
+        {item && (
+          <p className="mt-1">
+            限定アイテム「{item.name}」を、{exchangePrice(item.rarity).toLocaleString('ja-JP')}みかんポイントで交換できるようになりました（上の「みかんポイントで交換する」）。
+          </p>
         )}
+        {result.visit.via === 'ai_quest' && <p className="mt-1 text-sm">AIクエストからの訪問として記録しました。</p>}
       </div>
     ) : (
       <div role="status" className="rounded-xl bg-leaf-50 p-3 font-bold text-leaf-700">
@@ -74,7 +74,6 @@ function CheckInCard({
   const questId = params.get('questId') ?? undefined
   const [result, setResult] = useState<CheckInResult | null>(null)
   const [status, setStatus] = useState<SpotStatus | null>(null)
-  const reward = getItem(spot.rewardItemId)
   const inactive = spot.isActive === false
 
   // いま受け取れる報酬（初回か再獲得か、次はいつか）。チェックインのあとも読み直す
@@ -112,22 +111,8 @@ function CheckInCard({
           このスポットは、いまは休館などのためチェックインできません。
         </p>
       )}
-      {reward && (
-        <div className="flex items-center gap-3">
-          <div className="flex size-24 shrink-0 items-center justify-center rounded-lg border-2 border-ink/20 bg-mikan-50">
-            {/* まだ手に入れていない限定アイテムはシルエットで見せる */}
-            <span style={visit ? undefined : { filter: 'brightness(0)', opacity: 0.35 }}>
-              <ItemThumbnail item={reward} size={80} />
-            </span>
-          </div>
-          <div>
-            <p className="text-sm text-ink-soft">{visit ? '手に入れた限定アイテム' : 'はじめて訪れるともらえる限定アイテム'}</p>
-            <p className="font-pixel text-xl text-mikan-800">{visit ? reward.name : '？？？'}</p>
-            <p className="text-sm">{RARITY_LABELS[reward.rarity]}（{reward.rarity}）</p>
-            {reward.artStatus === 'placeholder' && <p className="text-xs text-ink-soft">いまは仮の絵です</p>}
-          </div>
-        </div>
-      )}
+      {/* 限定アイテム：訪れたあと、みかんポイントで交換する */}
+      <SpotItemExchange spot={spot} visited={Boolean(visit)} />
       <p className="mt-2 rounded-lg bg-mikan-50 px-3 py-2 text-sm font-bold text-mikan-800">{tierRewardText(spot.tier)}</p>
       {!result && status && !status.firstReward && (
         <p className="mt-1 text-sm">
@@ -171,7 +156,7 @@ function CheckInCard({
       )}
       {result && (
         <div className="mt-3">
-          <CheckInResultMessage result={result} />
+          <CheckInResultMessage result={result} spot={spot} />
         </div>
       )}
       <p className="mt-3 text-xs text-ink-soft">

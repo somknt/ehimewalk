@@ -96,7 +96,7 @@ function SpotList({
                   {spot.municipality}
                   {distance !== null && `・現在地から約${formatDistance(distance)}（直線）`}
                 </p>
-                <p className="mt-1 text-sm font-bold text-mikan-800">{spotRewardLabel(spot.tier, getItem(spot.rewardItemId)?.name)}</p>
+                <p className="mt-1 text-sm font-bold text-mikan-800">{spotRewardLabel(spot.tier, getItem(spot.rewardItemId))}</p>
               </div>
             </div>
             {/* 大スポットはくわしい説明、中スポットは軽い説明（最初の 1 文） */}

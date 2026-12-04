@@ -402,7 +402,7 @@ function AiQuestCard({
                 </span>
                 <span className="mt-0.5 block text-sm">{spot.description}</span>
                 <span className="mt-0.5 block text-xs text-mikan-800">
-                  {spotRewardLabel(getSpot(spot.spotId)?.tier ?? 'large', getItem(getSpot(spot.spotId)?.rewardItemId)?.name)}
+                  {spotRewardLabel(getSpot(spot.spotId)?.tier ?? 'large', getItem(getSpot(spot.spotId)?.rewardItemId))}
                 </span>
               </span>
             </Link>

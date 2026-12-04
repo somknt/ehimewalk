@@ -1,6 +1,7 @@
 // 大・中・小スポットの報酬と表示。サーバー（Supabase の public.spot_reward_rules、011）とモックで同じ値を使う
 import { distanceMeters, type LatLng } from './geo'
-import type { SpotTier } from './types'
+import { exchangePrice } from './mikanPoints'
+import type { Rarity, SpotTier } from './types'
 import { MAX_ACCEPTABLE_ACCURACY_M, type CheckInJudgement, type PositionReading } from './checkin'
 
 /**
@@ -18,7 +19,7 @@ export interface TierInfo {
   /** 再獲得までにあける時間（前に受け取ってから） */
   repeatMinHours: number
   repeatPeriod: RepeatPeriod
-  /** 中・大スポットは、はじめての訪問で限定アイテムがもらえる */
+  /** 中・大スポットには限定アイテムがある（訪れたあと、みかんポイントで交換する。domain/mikanPoints.ts） */
   hasItem: boolean
 }
 
@@ -51,11 +52,11 @@ export function repeatRuleText(tier: SpotTier): string {
   return `${t.repeatMinHours}時間あけるとまた ${t.repeatCoins}コイン`
 }
 
-/** 報酬の説明（「はじめて 200コイン＋限定アイテム・月が替わるごとに1回 150コイン」など） */
+/** 報酬の説明（「はじめて 200コイン・月が替わるごとに1回 150コイン。限定アイテムはみかんポイントで交換」など） */
 export function tierRewardText(tier: SpotTier): string {
   const t = SPOT_TIERS[tier]
   const limit = tier === 'small' ? `（1日${SMALL_SPOT_DAILY_LIMIT}か所まで）` : ''
-  return `はじめて ${t.firstCoins}コイン${t.hasItem ? '＋限定アイテム' : ''}・${repeatRuleText(tier)}${limit}`
+  return `はじめて ${t.firstCoins}コイン・${repeatRuleText(tier)}${limit}${t.hasItem ? '。限定アイテムは訪れたあとみかんポイントで交換' : ''}`
 }
 
 /** 中スポットに出す軽い説明（説明文の最初の 1 文） */
@@ -64,10 +65,10 @@ export function shortDescription(spot: { description: string }): string {
   return end === -1 ? spot.description : spot.description.slice(0, end + 1)
 }
 
-/** 一覧などに出す報酬の短い説明 */
-export function spotRewardLabel(tier: SpotTier, itemName: string | undefined): string {
+/** 一覧などに出す報酬の短い説明（限定アイテムは、交換に使うみかんポイントも出す） */
+export function spotRewardLabel(tier: SpotTier, item: { name: string; rarity: Rarity } | undefined): string {
   const coins = SPOT_TIERS[tier].firstCoins
-  if (itemName) return `限定アイテム：${itemName}＋${coins}コイン`
+  if (item) return `はじめて${coins}コイン・限定アイテム「${item.name}」は${exchangePrice(item.rarity).toLocaleString('ja-JP')}みかんポイントで交換`
   return `${SPOT_TIERS[tier].label}：はじめて${coins}コイン`
 }
 

@@ -67,7 +67,7 @@ export function QuestCard({
                   <span className="ml-2 text-sm font-normal text-ink-soft">{spot.municipality}</span>
                 </span>
                 <span className="block text-sm text-mikan-800">
-                  {spotRewardLabel(getSpot(spot.spotId)?.tier ?? 'large', getItem(spot.rewardItemId)?.name)}
+                  {spotRewardLabel(getSpot(spot.spotId)?.tier ?? 'large', getItem(spot.rewardItemId))}
                 </span>
                 {showIntro && <span className="mt-1 block text-sm text-ink-soft">{spot.intro}</span>}
               </span>

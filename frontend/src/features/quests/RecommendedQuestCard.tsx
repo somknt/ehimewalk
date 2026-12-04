@@ -83,7 +83,7 @@ export function RecommendedQuestCard({
                 {spot.name}
                 <span className="ml-2 text-sm font-normal text-ink-soft">{spot.municipality}</span>
               </p>
-              <p className="text-sm text-mikan-800">{spotRewardLabel(getSpot(spot.spotId)?.tier ?? 'large', getItem(spot.rewardItemId)?.name)}</p>
+              <p className="text-sm text-mikan-800">{spotRewardLabel(getSpot(spot.spotId)?.tier ?? 'large', getItem(spot.rewardItemId))}</p>
             </div>
           </li>
         ))}

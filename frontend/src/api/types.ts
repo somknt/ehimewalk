@@ -22,14 +22,17 @@ export type ApiMode = 'mock' | 'aws' | 'supabase'
 export interface StepSyncResult {
   source: StepSource
   syncedDays: number
-  /** 今回の同期で新たに付与されたポイント */
+  /** 今回の同期で新たに付与されたみかんポイント（10 歩 = 1） */
   awardedPoints: number
   syncedAt: string
 }
 
 export interface PointBalance {
+  /** 所持コイン（スポットの報酬・ログインボーナス・クエストでもらう。ガチャに使う） */
   balance: number
-  /** 今日付与済みの歩数コイン（1 日の上限は無い） */
+  /** 所持みかんポイント（歩数でもらう。限定アイテムの交換に使う） */
+  mikanPoints: number
+  /** 今日の歩数でもらったみかんポイント（1 日の上限は無い） */
   todayStepPoints: number
   /** 今日のログインボーナスを受け取り済みか */
   loginBonusClaimedToday: boolean
@@ -93,7 +96,7 @@ export interface DemoHistoryEntry {
   kind: 'coins' | 'steps'
   /** 追加したコイン数、または歩数 */
   amount: number
-  /** 歩数追加でコインが付与されたときの付与額 */
+  /** コインの追加ではコインの額、歩数の追加では付与されたみかんポイント */
   awardedCoins: number
   createdAt: string
 }
@@ -110,7 +113,7 @@ export type DemoStepAmount = (typeof DEMO_STEP_AMOUNTS)[number]
  */
 export interface DemoTools {
   addCoins(amount: DemoCoinAmount): Promise<PointBalance>
-  /** 今日の歩数を増やし、通常の規則（100 歩 = 1 コイン、上限なし）でコインを付与する */
+  /** 今日の歩数を増やし、通常の規則（10 歩 = 1 みかんポイント、上限なし）でみかんポイントを付与する */
   addSteps(steps: DemoStepAmount): Promise<{ todaySteps: number; awardedPoints: number; balance: PointBalance }>
   getHistory(limit?: number): Promise<DemoHistoryEntry[]>
   /**
@@ -127,6 +130,16 @@ export interface InventoryItem {
 }
 
 export type BalanceListener = (balance: PointBalance) => void
+
+export interface SpotItemExchangeResult {
+  itemId: string
+  /** 今回交換したか（すでに持っていたら false） */
+  exchanged: boolean
+  alreadyOwned: boolean
+  /** 使ったみかんポイント（交換しなかったら 0） */
+  cost: number
+  balance: PointBalance
+}
 
 // ---------- プロフィール・キャラクター ----------
 
@@ -261,7 +274,10 @@ export type CheckInResult =
       status: 'success'
       distanceM: number
       visit: Visit
-      /** 初回訪問で獲得した限定アイテム（2 回目以降は null） */
+      /**
+       * チェックインで獲得した限定アイテム。2026-12-04（012）からは付与しないので、いつも null。
+       * 限定アイテムは、訪れたあとに exchangeSpotItem でみかんポイントと交換する
+       */
       rewardItemId: string | null
       firstVisit: boolean
       /** スポットの大きさ */
@@ -479,8 +495,13 @@ export interface GameApi {
 
   // ---- 観光 ----
   getVisits(): Promise<Visit[]>
-  /** 位置の判定と限定アイテムの付与はサーバー側で行う。座標は保存しない */
+  /** 位置の判定と報酬の付与はサーバー側で行う。座標は保存しない */
   checkIn(request: CheckInRequest): Promise<CheckInResult>
+  /**
+   * 訪れた中・大スポットの限定アイテムを、みかんポイントで交換する（価格はレア度で決まる。サーバーで判定）。
+   * 訪れていない・ポイントが足りないときは ApiError。すでに持っていれば何もしない（alreadyOwned）
+   */
+  exchangeSpotItem(spotId: string): Promise<SpotItemExchangeResult>
   /** 小スポット（近くのお店）に着いた。コインは同じお店で 1 日 1 回、1 日の回数に上限あり。座標は保存しない */
   checkInSmallSpot(request: SmallSpotCheckInRequest): Promise<SmallSpotCheckInResult>
   getSmallSpotStatus(): Promise<SmallSpotStatus>
