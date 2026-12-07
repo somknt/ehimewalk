@@ -1,0 +1,8 @@
+{
+  "appId": "jp.ehimewalk.app",
+  "appName": "EhimeWalk",
+  "webDir": "dist",
+  "android": {
+    "allowMixedContent": false
+  }
+}

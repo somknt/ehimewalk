@@ -5,6 +5,12 @@ import { CoinIcon } from '../../components/CoinBadge'
 import { useAction } from '../../hooks/useAction'
 import { useBalance } from '../../hooks/useBalance'
 import { Link } from 'react-router'
+import {
+  getHealthConnectState,
+  isAndroidApp,
+  requestHealthConnectPermission,
+  type HealthConnectState,
+} from '../../api/stepProviders/healthConnectStepProvider'
 import { IphoneImportButton } from '../iphoneSteps/IphoneImportButton'
 import { IMPORT_PAGE_PATH, isIosDevice, isShortcutSetupDone } from '../iphoneSteps/shortcut'
 import { pedometer, STEPS_SYNCED_EVENT } from '../pedometer/pedometer'
@@ -68,6 +74,54 @@ export function IphoneStepsChip({ onImported }: { onImported: () => void }) {
     <Link to={IMPORT_PAGE_PATH} className={`${CHIP} border-ink bg-white text-ink shadow-[0_2px_0_0_var(--color-ink)]`}>
       iPhone歩数
     </Link>
+  )
+}
+
+/**
+ * Android アプリだけ：ヘルスコネクトの歩数の読み取りの許可。許可がまだなら「歩数を許可」、許可ずみなら「ヘルスコネクト」。
+ * 許可したら onGranted でホームを読み直す（アプリを閉じていた間の歩数も入る）
+ */
+export function AndroidHealthChip({ onGranted }: { onGranted: () => void }) {
+  const [state, setState] = useState<HealthConnectState | null>(null)
+  const [error, setError] = useState<string | null>(null)
+  useEffect(() => {
+    if (!isAndroidApp()) return
+    let alive = true
+    void getHealthConnectState().then((s) => alive && setState(s))
+    return () => {
+      alive = false
+    }
+  }, [])
+  if (!isAndroidApp() || state === null || state === 'unavailable') return null
+  if (state === 'ready') {
+    return (
+      <span className={`${CHIP} border-leaf-600 bg-leaf-50 text-leaf-700`} title="ヘルスコネクトの歩数を使っています（アプリを閉じていた間の歩数も入ります）">
+        ヘルスコネクト
+      </span>
+    )
+  }
+  const ask = async () => {
+    setError(null)
+    try {
+      if (await requestHealthConnectPermission()) {
+        setState('ready')
+        onGranted()
+      } else {
+        setError('歩数の読み取りが許可されませんでした')
+      }
+    } catch {
+      setError('ヘルスコネクトを開けませんでした')
+    }
+  }
+  return (
+    <button
+      type="button"
+      onClick={() => void ask()}
+      title={error ?? 'ヘルスコネクトの歩数を読むと、アプリを閉じていた間の歩数も入ります'}
+      className={`${CHIP} border-ink bg-leaf-500 text-white [text-shadow:1px_1px_0_var(--color-ink)]`}
+    >
+      {error ? 'もう一度許可する' : '歩数を許可'}
+    </button>
   )
 }
 

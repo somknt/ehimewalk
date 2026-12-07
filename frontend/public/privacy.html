@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>EhimeWalk プライバシーポリシー</title>
+<style>
+  body { font-family: system-ui, -apple-system, "Hiragino Sans", "Noto Sans JP", sans-serif; line-height: 1.8; color: #2b211a; background: #fff8ee; margin: 0; }
+  main { max-width: 42rem; margin: 0 auto; padding: 1.5rem 1rem 3rem; }
+  h1 { font-size: 1.5rem; } h2 { font-size: 1.15rem; margin-top: 2rem; border-bottom: 3px solid #f59e0b; }
+  table { border-collapse: collapse; width: 100%; font-size: .95rem; } th, td { border: 1px solid #d6c7b4; padding: .4rem .5rem; text-align: left; vertical-align: top; }
+  th { background: #fdecc8; } .note { font-size: .9rem; color: #5b4c40; }
+</style>
+</head>
+<body>
+<main>
+<h1>EhimeWalk プライバシーポリシー</h1>
+<p class="note">制定：2026年12月8日（えひめAI地域課題解決コンテストの試作版。チーム toTo）</p>
+
+<p>EhimeWalk（以下「このアプリ」）は、歩くことと愛媛の観光スポットを巡ることを楽しむアプリです。このページでは、このアプリが使う情報と、その扱いを説明します。</p>
+
+<h2>1. 集める情報と使い道</h2>
+<table>
+  <tr><th>情報</th><th>使い道</th></tr>
+  <tr><td>日付ごとの歩数</td><td>今日の歩数・グラフ・目標の達成・みかんポイントの付与・週間歩数のランキング</td></tr>
+  <tr><td>名前（ユーザー名）・キャラクターの見た目・称号</td><td>画面の表示、ランキングとフレンドの画面での表示</td></tr>
+  <tr><td>訪れたスポットと日時、AI の提案から訪れたか</td><td>チェックインの報酬、図鑑、AI の提案の効果の集計</td></tr>
+  <tr><td>コイン・みかんポイント・アイテム・ガチャの記録</td><td>ゲームの進行</td></tr>
+  <tr><td>フレンドと応援の記録</td><td>フレンドの機能</td></tr>
+</table>
+<ul>
+  <li>ログインは匿名です。メールアドレス・電話番号・本名は集めません。</li>
+  <li>位置情報は、チェックインの判定と、AI の散策コースの候補を選ぶときにだけ使い、座標は保存しません。</li>
+  <li>身長・体重・歩幅は、この端末の中だけに保存し、送りません。</li>
+</ul>
+
+<h2>2. 健康のデータ（ヘルスコネクト・ヘルスケア）</h2>
+<ul>
+  <li>Android アプリでは、利用者が許可したときだけ、ヘルスコネクト（Health Connect）から<strong>歩数だけ</strong>を読みます。ほかの健康のデータ（心拍・睡眠・体重など）は読みません。書き込みもしません。</li>
+  <li>iPhone では、利用者がショートカットを追加して取り込みのボタンを押したときだけ、ヘルスケアの<strong>直近7日の日付ごとの歩数</strong>を送ります。</li>
+  <li>読んだ歩数は、上の「日付ごとの歩数」と同じ使い道にだけ使います。広告や、ほかの会社への提供には使いません。</li>
+  <li>許可はいつでも取り消せます（Android：ヘルスコネクトの設定 ／ iPhone：設定 → ヘルスケア → データアクセスとデバイス → ショートカット）。</li>
+</ul>
+
+<h2>3. ほかの人に見える情報</h2>
+<p>ランキングとフレンドの画面で、ほかの利用者に見えるのは、名前・キャラクターの見た目・称号・週間歩数だけです。訪れた場所や位置は見えません。</p>
+
+<h2>4. 保存する場所と、使っているサービス</h2>
+<ul>
+  <li>データは Supabase（データベース）に保存します。画面は Vercel から配信します。</li>
+  <li>AI の散策コースの提案には Amazon Bedrock（AWS 東京リージョン）を使います。送るのは、登録スポットの情報と、歩く時間・ジャンルなどの条件です。</li>
+</ul>
+
+<h2>5. 集計の利用</h2>
+<p>AI の提案の効果や、どのスポットに人が訪れたかを、個人を特定しない形で集計することがあります。集計を外に出すときは、5人未満の数は出さない方針です。</p>
+
+<h2>6. データの削除</h2>
+<p>アプリの「マイページ」の設定から、自分のデータをすべて削除できます。</p>
+
+<h2>7. お問い合わせ</h2>
+<p>人間環境大学 チーム toTo（代表：塩見哉斗）</p>
+</main>
+</body>
+</html>

@@ -17,6 +17,8 @@ Web アプリとして動きます（Vercel で公開）。データはブラウ
 - [実装タスク](.kiro/specs/ehime-walk-quest/tasks.md)
 - [根拠資料の記録](docs/evidence.md)
 - [フェーズ2 AWS 連携の設計](docs/phase2-aws-design.md)
+- [iPhone の歩数をショートカットで取り込む](docs/iphone-shortcut.md)
+- [Android アプリ（ヘルスコネクトで歩数を読む）](docs/android-app.md)
 
 ## 動く機能
 

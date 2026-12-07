@@ -1,5 +1,6 @@
 import { supabase } from '../lib/supabase'
 import { MockGameApi } from './mockApi'
+import { HealthConnectStepProvider, isAndroidApp } from './stepProviders/healthConnectStepProvider'
 import { SupabaseGameApi } from './supabaseApi'
 import type { GameApi } from './types'
 
@@ -11,7 +12,8 @@ import type { GameApi } from './types'
 function createApi(): GameApi {
   const mode = import.meta.env.VITE_API_MODE ?? 'mock'
   if (mode === 'supabase') {
-    if (supabase) return new SupabaseGameApi(supabase)
+    // Android アプリでは、歩数をヘルスコネクトから読む（許可が無ければ端末のセンサーに戻す）
+    if (supabase) return new SupabaseGameApi(supabase, isAndroidApp() ? { provider: new HealthConnectStepProvider() } : {})
     console.warn('Supabase の設定（VITE_SUPABASE_URL・VITE_SUPABASE_ANON_KEY）が無いため、モック API を使用します。')
   } else if (mode !== 'mock') {
     console.warn(`VITE_API_MODE=${mode} は使えないため、モック API を使用します。`)
