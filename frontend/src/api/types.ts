@@ -430,6 +430,19 @@ export interface QuestClaimResult {
   quests: CommonQuestStatus[]
 }
 
+export interface StepImportToken {
+  token: string
+  expiresAt: string
+}
+
+export interface StepImportStatus {
+  /** 最後に取り込んだ時刻（ISO 8601）。まだなら null */
+  lastImportedAt: string | null
+  lastImportedDays: number | null
+  /** 取り込んだときの今日の歩数 */
+  lastTodaySteps: number | null
+}
+
 /** 自分の利用状況（効果検証の個人版） */
 export interface ActivitySummary {
   activeDays: number
@@ -520,6 +533,14 @@ export interface GameApi {
   claimCommonQuest(questId: string): Promise<QuestClaimResult>
   getWeeklyMission(): Promise<WeeklyMission>
   getActivitySummary(): Promise<ActivitySummary>
+
+  /**
+   * iPhone のヘルスケアの歩数を「ショートカット」で取り込むための、10 分だけ使える 1 回限りの合言葉を作る。
+   * 公開版（Supabase）だけ。モックでは ApiError（ショートカットがモックのサーバーに送れないため）
+   */
+  createStepImportToken(): Promise<StepImportToken>
+  /** 最後にショートカットで取り込んだ時刻と結果 */
+  getStepImportStatus(): Promise<StepImportStatus>
 
   /** アカウントと関連データをすべて削除する */
   deleteAllData(): Promise<void>

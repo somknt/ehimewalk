@@ -89,6 +89,8 @@ import {
   type SpotStatus,
   type SmallSpotActivity,
   type SpotGuide,
+  type StepImportStatus,
+  type StepImportToken,
   type StepSyncResult,
   type WeeklyMission,
 } from './types'
@@ -1731,6 +1733,17 @@ export class MockGameApi implements GameApi {
         gachaDraws: gachaDrawCount(db),
       }
     })
+  }
+
+  // iPhone のショートカットは、この端末の中のモックのサーバーには歩数を送れない。公開版（Supabase）だけで使える
+  createStepImportToken(): Promise<StepImportToken> {
+    return this.simulateNetwork(() => {
+      throw new ApiError('iPhone の歩数の取り込みは、公開版（ehime-walk.vercel.app）で使えます。', { code: 'demo_unavailable' })
+    })
+  }
+
+  getStepImportStatus(): Promise<StepImportStatus> {
+    return this.simulateNetwork(() => ({ lastImportedAt: null, lastImportedDays: null, lastTodaySteps: null }))
   }
 
   deleteAllData(): Promise<void> {

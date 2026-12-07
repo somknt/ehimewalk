@@ -52,6 +52,8 @@ import {
   type SpotStatus,
   type SmallSpotActivity,
   type SpotGuide,
+  type StepImportStatus,
+  type StepImportToken,
   type StepSyncResult,
   type WeeklyMission,
 } from './types'
@@ -529,6 +531,16 @@ export class SupabaseGameApi implements GameApi {
 
   getActivitySummary(): Promise<ActivitySummary> {
     return this.rpc<ActivitySummary>('get_activity_summary')
+  }
+
+  // ---- iPhone のショートカットでの歩数の取り込み（014） ----
+
+  createStepImportToken(): Promise<StepImportToken> {
+    return this.rpc<StepImportToken>('create_step_import_token')
+  }
+
+  getStepImportStatus(): Promise<StepImportStatus> {
+    return this.rpc<StepImportStatus>('get_step_import_status')
   }
 
   async deleteAllData(): Promise<void> {

@@ -4,6 +4,9 @@ import { api, ApiError, DEMO_STEP_AMOUNTS, type DemoStepAmount, type DemoTools }
 import { CoinIcon } from '../../components/CoinBadge'
 import { useAction } from '../../hooks/useAction'
 import { useBalance } from '../../hooks/useBalance'
+import { Link } from 'react-router'
+import { IphoneImportButton } from '../iphoneSteps/IphoneImportButton'
+import { IMPORT_PAGE_PATH, isIosDevice, isShortcutSetupDone } from '../iphoneSteps/shortcut'
 import { pedometer, STEPS_SYNCED_EVENT } from '../pedometer/pedometer'
 import { usePedometer } from '../pedometer/usePedometer'
 
@@ -51,6 +54,20 @@ export function PedometerChip({ onSynced }: { onSynced: () => void }) {
     >
       {state.status === 'denied' ? 'もう一度許可する' : '計測をはじめる'}
     </button>
+  )
+}
+
+/**
+ * iPhone だけ：ヘルスケアの歩数の取り込み。一度取り込めた端末では、押すとすぐ取り込む。
+ * まだの端末では、設定の案内（/steps/iphone）を開く
+ */
+export function IphoneStepsChip({ onImported }: { onImported: () => void }) {
+  if (!isIosDevice()) return null
+  if (isShortcutSetupDone()) return <IphoneImportButton variant="chip" label="iPhone歩数" onReturned={onImported} />
+  return (
+    <Link to={IMPORT_PAGE_PATH} className={`${CHIP} border-ink bg-white text-ink shadow-[0_2px_0_0_var(--color-ink)]`}>
+      iPhone歩数
+    </Link>
   )
 }
 

@@ -5,6 +5,7 @@ import { AdventurePage } from './pages/AdventurePage'
 import { FriendsPage } from './pages/FriendsPage'
 import { GachaPage } from './pages/GachaPage'
 import { HomePage } from './pages/HomePage'
+import { IphoneStepsPage } from './pages/IphoneStepsPage'
 import { MyPage, MySettingsPage } from './pages/MyPage'
 import { QuestsPage } from './pages/QuestsPage'
 import { ZukanPage } from './pages/ZukanPage'
@@ -27,6 +28,7 @@ export default function App() {
         <Route element={<AppLayout />}>
           <Route index element={<HomePage />} />
           <Route path="steps" element={<StepsPage />} />
+          <Route path="steps/iphone" element={<IphoneStepsPage />} />
           <Route path="adventure" element={<AdventurePage />} />
           <Route path="adventure/spots/:spotId" element={<SpotDetailPage />} />
           <Route path="gacha" element={<GachaPage />} />
