@@ -57,6 +57,14 @@ export const SMALL_SPOT_TAGS = [
 const WORSHIP = { shinto: { category: 'shrine', label: '神社' }, buddhist: { category: 'temple', label: '寺院' } }
 /** 名前にこれが入るものは、学校・子どもの施設・個人の敷地・事業所の可能性が高いので取らない */
 const EXCLUDE_NAME = /(学校|小学校|中学校|高校|高等学校|大学|保育|幼稚園|こども園|学童|児童クラブ|病院|医院|クリニック|診療所|介護|老人ホーム|社宅|寮|宅$|邸$|私有地|工場|営業所|事務所|変電所|墓地|霊園|納骨)/
+/**
+ * 名前にこれが入るコンビニは取らない。ブランドがなくなったチェーン（OSM に古い名前が残っている）
+ * - サークルK・サンクス：2018 年 11 月にファミリーマートへのブランドの切り替えが終わった（docs/evidence.md）
+ * 同じ場所がいまファミリーマートなら、OSM で直されたあとに取り直せば入る
+ */
+const CLOSED_CONVENIENCE_NAME = /(サークル\s*[KＫkｋ]|ｻｰｸﾙ\s*[KＫkｋ]|circle\s*k|サンクス|ｻﾝｸｽ|sunkus)/i
+/** 名前にこれが入るものは、お店などの出入口・駐車場の点で、立ち寄る場所ではないので取らない */
+const NOT_A_PLACE_NAME = /(出入口|駐車場入口)/
 /** 外形（公園・境内・建物など）の対角がこれを超えたら、中心が安全とは限らないので要確認にする */
 const LARGE_PARK_DIAGONAL_M = 600
 /** 同じ名前で、これより近い地物はまとめる（バス停の上り・下りなど） */
@@ -143,6 +151,8 @@ for (const el of data.elements) {
   })
   if (!kind) continue
   if (EXCLUDE_NAME.test(name) || tags.access === 'private' || tags.access === 'no' || tags.disused || tags['disused:shop'] || tags.abandoned) continue
+  if (NOT_A_PLACE_NAME.test(name)) continue
+  if (kind.category === 'convenience' && CLOSED_CONVENIENCE_NAME.test(name)) continue
   const muni = locator.locate(lat, lon)
   if (!muni) continue
   let { category, label } = kind
