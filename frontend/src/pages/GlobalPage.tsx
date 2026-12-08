@@ -9,9 +9,19 @@ import { useAsyncData } from '../hooks/useAsyncData'
 import { FriendsPage } from './FriendsPage'
 import { RankingPage } from './RankingPage'
 
+/** タブの名前の左に、前の下のメニューと同じアイコン */
+function TabLabel({ icon, children }: { icon: 'friends' | 'ranking'; children: string }) {
+  return (
+    <span className="inline-flex items-center justify-center gap-1.5">
+      <PixelArt width={8} height={8} layers={[NAV_ICONS[icon]]} className="shrink-0" style={{ width: 20, height: 20 }} />
+      {children}
+    </span>
+  )
+}
+
 const TABS = [
-  { id: 'friends', label: 'フレンド' },
-  { id: 'ranking', label: 'ランキング' },
+  { id: 'friends', label: <TabLabel icon="friends">フレンド</TabLabel> },
+  { id: 'ranking', label: <TabLabel icon="ranking">ランキング</TabLabel> },
 ] as const
 type TabId = (typeof TABS)[number]['id']
 const toTab = (value: string | null): TabId => (value === 'ranking' ? 'ranking' : 'friends')

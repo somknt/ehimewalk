@@ -341,7 +341,8 @@ export function AdventurePage() {
       <section
         aria-label="スポット一覧"
         className={`absolute inset-x-0 bottom-0 z-[600] flex flex-col rounded-t-2xl border-t-[3px] border-ink bg-cream shadow-[0_-4px_12px_rgba(61,43,31,0.25)] transition-[height] duration-300 motion-reduce:transition-none lg:rounded-b-2xl lg:border-x-[3px] lg:border-b-[3px] ${
-          sheetOpen ? 'h-[65%]' : 'h-[var(--sheet-bar,3.5rem)]'
+          // 開いたら画面いっぱい（地図にもどるときは下のバーの「地図にもどる」）
+          sheetOpen ? 'h-full rounded-t-none border-t-0' : 'h-[var(--sheet-bar,3.5rem)]'
         }`}
       >
         {/* 下のバー：スポット一覧（引き出す）とクエスト（クエストの画面へ） */}
