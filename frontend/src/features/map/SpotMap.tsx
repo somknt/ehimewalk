@@ -49,7 +49,7 @@ const PIN_SIZE: Record<SpotTier, number> = { large: 48, medium: 36, small: 24 }
 
 /**
  * スポットのピン（ドット絵）。色だけでなく形でも見分けられるようにする
- * 大：金色の大きなピン＋みかん 3 個 / 中：青いピン＋みかん 2 個 / 小：緑の小さな丸＋みかん 1 個
+ * 大：濃いオレンジの枠の大きなピン＋みかん 3 個 / 中：黄色の枠のピン＋みかん 2 個 / 小：黄緑の枠の小さな丸＋みかん 1 個
  */
 function spotIcon(spot: TouristSpot, visited: boolean, reachable = false): L.DivIcon {
   const tier = spot.tier
@@ -88,7 +88,7 @@ function tapBubble(top: number): string {
   return `<span style="position:absolute;left:50%;top:${top}px;transform:translateX(-50%);white-space:nowrap;border-radius:9999px;border:2px solid #3d2b1f;background:${REACH_COLOR};color:#fff;font-size:10px;font-weight:bold;line-height:1;padding:2px 5px;text-shadow:1px 1px 0 #3d2b1f">タップ！</span>`
 }
 
-/** 小スポットのピン（緑の小さな丸・約 24px。右上にみかん 1 個）。受け取り待ちのお店は ✓ */
+/** 小スポットのピン（黄緑の枠の小さな丸・約 24px。右上にみかん 1 個）。受け取り待ちのお店は ✓ */
 function smallSpotIcon(claimed: boolean, reachable = false): L.DivIcon {
   const art = pixelSvgString(SPOT_OBJECT_SIZE, SPOT_OBJECT_SIZE, [SHOP_OBJECT], { width: 14, height: 14 })
   return L.divIcon({
@@ -96,11 +96,11 @@ function smallSpotIcon(claimed: boolean, reachable = false): L.DivIcon {
     iconSize: [24, 24],
     iconAnchor: [12, 12],
     popupAnchor: [0, -12],
-    html: `<div ${reachable ? 'class="spot-reach" ' : ''}style="position:relative;width:24px;height:24px;border-radius:50%;background:${claimed ? '#c8e6c9' : TIER_STYLES.small.hex};border:2px solid #3d2b1f;box-shadow:${reachable ? `0 0 0 3px ${REACH_COLOR},` : ''}1px 2px 0 #3d2b1f;display:flex;align-items:center;justify-content:center;color:#2e7d32;font-size:12px;font-weight:bold;opacity:${claimed ? 0.75 : 1}">${claimed ? '✓' : art}<span style="position:absolute;right:-6px;top:-7px">${mikansHtml('small', 11)}</span>${reachable ? tapBubble(-24) : ''}</div>`,
+    html: `<div ${reachable ? 'class="spot-reach" ' : ''}style="position:relative;width:24px;height:24px;border-radius:50%;background:${claimed ? '#eef8ee' : '#fffdf6'};border:2px solid #3d2b1f;box-shadow:0 0 0 3px ${reachable ? REACH_COLOR : TIER_STYLES.small.hex},1px 2px 0 3px #3d2b1f;display:flex;align-items:center;justify-content:center;color:#2e7d32;font-size:12px;font-weight:bold;opacity:${claimed ? 0.75 : 1}">${claimed ? '✓' : art}<span style="position:absolute;right:-6px;top:-7px">${mikansHtml('small', 11)}</span>${reachable ? tapBubble(-24) : ''}</div>`,
   })
 }
 
-/** まとめたピン（数を出す）。中に大スポットがあれば金、中スポットがあれば青、小だけなら緑 */
+/** まとめたピン（数を出す）。中に大スポットがあれば濃いオレンジ、中スポットがあれば黄色、小だけなら黄緑 */
 function clusterIcon(count: number, tier: SpotTier): L.DivIcon {
   const size = count >= 50 ? 46 : count >= 10 ? 40 : 34
   return L.divIcon({
