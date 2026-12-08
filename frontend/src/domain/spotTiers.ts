@@ -2,7 +2,8 @@
 import { distanceMeters, type LatLng } from './geo'
 import { exchangePrice } from './mikanPoints'
 import type { Rarity, SpotTier } from './types'
-import { MAX_ACCEPTABLE_ACCURACY_M, type CheckInJudgement, type PositionReading } from './checkin'
+import { MAX_ACCEPTABLE_ACCURACY_M, REACH_RADIUS_M, type CheckInJudgement, type PositionReading } from './checkin'
+export { REACH_RADIUS_M }
 
 /**
  * 再獲得を 1 回に限る期間
@@ -32,8 +33,8 @@ export const SPOT_TIERS: Record<SpotTier, TierInfo> = {
 
 /** 小スポットで報酬を受け取れるのは、1 日あわせてこの数まで */
 export const SMALL_SPOT_DAILY_LIMIT = 10
-/** 小スポットのチェックイン半径 */
-export const SMALL_SPOT_RADIUS_M = 50
+/** 小スポットのチェックイン半径（円と同じ 80m。サーバーは supabase/migrations/016_reach_80m.sql） */
+export const SMALL_SPOT_RADIUS_M = REACH_RADIUS_M
 /** 小スポットで、GPS の誤差として足す距離の上限 */
 export const SMALL_SPOT_ACCURACY_CAP_M = 30
 

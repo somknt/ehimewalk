@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { TierMikans } from '../../components/TierMikans'
 import { Link } from 'react-router'
 import { api, ApiError, type CheckInResult, type SmallSpotCheckInResult } from '../../api'
@@ -56,11 +56,14 @@ export function ArrivalBanner({
   position,
   onClose,
   onCheckedIn,
+  autoCheckIn = false,
 }: {
   target: ArrivalTarget
   position: PositionReading | null
   onClose: () => void
   onCheckedIn: () => void
+  /** 開いたらすぐチェックインする（地図の円の中のスポットをタップしたとき） */
+  autoCheckIn?: boolean
 }) {
   const [pending, setPending] = useState(false)
   const [outcome, setOutcome] = useState<Outcome | null>(null)
@@ -68,10 +71,10 @@ export function ArrivalBanner({
   const style = TIER_STYLES[target.tier]
   const demo = position === null
 
-  // 着いた音
+  // 着いた音（すぐチェックインするときは、結果の音だけ）
   useEffect(() => {
-    playSound('arrive')
-  }, [])
+    if (!autoCheckIn) playSound('arrive')
+  }, [autoCheckIn])
 
   const checkIn = async () => {
     setPending(true)
@@ -97,6 +100,18 @@ export function ArrivalBanner({
     }
   }
 
+  // 地図でタップしたときは、開いたらすぐ 1 回だけチェックインする（開発中の StrictMode で 2 回呼ばれないよう ref で守る）
+  const started = useRef(false)
+  const checkInRef = useRef(checkIn)
+  useEffect(() => {
+    checkInRef.current = checkIn
+  })
+  useEffect(() => {
+    if (!autoCheckIn || started.current) return
+    started.current = true
+    void checkInRef.current()
+  }, [autoCheckIn])
+
   const art = target.tier === 'small' ? SHOP_OBJECT : spotObject(target.spot).layer
 
   return (
@@ -114,7 +129,7 @@ export function ArrivalBanner({
             <span className="rounded-md bg-white/90 px-1 py-0.5 [text-shadow:none]">
               <TierMikans tier={target.tier} size={16} />
             </span>
-            {tier.label}に到着！
+            到着！
           </p>
           <p className="truncate font-bold [text-shadow:1px_1px_0_var(--color-ink)]">
             {target.spot.name}

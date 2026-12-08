@@ -1,5 +1,5 @@
-// スポットの段階のしるし：みかんの数（小 1 個・中 2 個・大 3 個）
-import { SPOT_TIERS, TIER_MIKANS, TIER_STYLES, tierMikanLabel } from '../domain/spotTiers'
+// スポットの段階のしるし：みかんの数（小 1 個・中 2 個・大 3 個）。位はみかんの数で表し、「大スポット」などの文字は出さない
+import { TIER_MIKANS, TIER_STYLES, tierMikanLabel } from '../domain/spotTiers'
 import type { SpotTier } from '../domain/types'
 import { MIKAN_ART } from './icons'
 import { PixelArt } from './PixelArt'
@@ -15,14 +15,11 @@ export function TierMikans({ tier, size = 14 }: { tier: SpotTier; size?: number 
   )
 }
 
-/** 段階のバッジ（みかん＋「大スポット」など）。short なら「大」「中」「小」だけ */
+/** 段階のバッジ（段階の色の丸の中に、みかん）。short なら小さめ */
 export function TierBadge({ tier, short = false, className = '' }: { tier: SpotTier; short?: boolean; className?: string }) {
   return (
-    <span
-      className={`inline-flex items-center gap-1 rounded-full border-2 px-1.5 py-px text-xs font-bold whitespace-nowrap ${TIER_STYLES[tier].badge} ${className}`}
-    >
-      <TierMikans tier={tier} size={short ? 11 : 13} />
-      <span aria-hidden="true">{short ? SPOT_TIERS[tier].label.slice(0, 1) : SPOT_TIERS[tier].label}</span>
+    <span className={`inline-flex items-center rounded-full border-2 px-1.5 py-px ${TIER_STYLES[tier].badge} ${className}`}>
+      <TierMikans tier={tier} size={short ? 12 : 15} />
     </span>
   )
 }

@@ -11,7 +11,7 @@ begin;
 insert into public.spots (spot_id, name, prefecture_code, municipality_code, municipality, region, latitude, longitude,
                           checkin_radius_m, kind, tags, reward_item_id, tier, category, source, source_id, source_url, verified_at, is_active)
 select 'osm_' || replace(v.osm_id, '/', '_'), v.name, '38', v.code, m.name, m.region, v.lat, v.lon,
-       50, (case when v.category in ('convenience', 'supermarket', 'drugstore', 'bookstore', 'bakery', 'clothes', 'general_store', 'restaurant', 'cafe', 'fast_food', 'pharmacy') then 'shop' else 'landmark' end)::public.spot_kind, '{}', null, 'small', v.category,
+       80, (case when v.category in ('convenience', 'supermarket', 'drugstore', 'bookstore', 'bakery', 'clothes', 'general_store', 'restaurant', 'cafe', 'fast_food', 'pharmacy') then 'shop' else 'landmark' end)::public.spot_kind, '{}', null, 'small', v.category,
        'osm', v.osm_id, 'https://www.openstreetmap.org/' || v.osm_id, '2026-12-02T05:15:01.661Z'::timestamptz, true
   from (values
   ('node/1423707360', '久谷郵便局', '38201', 33.74817, 132.82575, 'post_office'),
