@@ -119,6 +119,8 @@ URL の内容を取得
 
 ## 配る
 
+配布用のリンク（2026-12-08 に作成。`shortcut.ts` の `SHORTCUT_SHARE_URL` に設定済み）：https://www.icloud.com/shortcuts/94c30a7e41ba419c8bf0692b4e6e254c
+
 1. 作ったショートカットを長押し →「共有」→「**iCloud リンクをコピー**」
 2. リンク（`https://www.icloud.com/shortcuts/…`）を、Vercel の環境変数 `VITE_IOS_SHORTCUT_URL` に入れて、デプロイし直す
    （または `frontend/src/features/iphoneSteps/shortcut.ts` の `SHORTCUT_SHARE_URL` に書く）

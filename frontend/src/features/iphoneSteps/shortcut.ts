@@ -8,7 +8,8 @@ export const SHORTCUT_NAME = 'EhimeWalk歩数'
  * ショートカットの配布用リンク（iCloud の共有リンク。https://www.icloud.com/shortcuts/…）。
  * 作り方は docs/iphone-shortcut.md。Vercel の環境変数 VITE_IOS_SHORTCUT_URL でも変えられる
  */
-export const SHORTCUT_SHARE_URL: string = (import.meta.env.VITE_IOS_SHORTCUT_URL as string | undefined) || ''
+export const SHORTCUT_SHARE_URL: string =
+  (import.meta.env.VITE_IOS_SHORTCUT_URL as string | undefined) || 'https://www.icloud.com/shortcuts/94c30a7e41ba419c8bf0692b4e6e254c'
 
 /** 取り込みが終わったら戻る画面 */
 export const IMPORT_PAGE_PATH = '/steps/iphone'
