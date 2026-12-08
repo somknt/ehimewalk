@@ -165,11 +165,11 @@ describe('チェックイン', () => {
     // 訪れる前は交換できない
     await expect(api.exchangeSpotItem('dogo_onsen_honkan')).rejects.toMatchObject({ code: 'invalid_input' })
     await api.checkIn(dogo)
-    // ポイントが足りない（5,000 歩 = 500 ポイント）
-    await api.demo!.addSteps(5000)
+    // ポイントが足りない（50,000 歩 = 500 ポイント）
+    for (let i = 0; i < 5; i++) await api.demo!.addSteps(10000)
     await expect(api.exchangeSpotItem('dogo_onsen_honkan')).rejects.toMatchObject({ code: 'insufficient_points' })
     expect((await api.getInventory()).map((i) => i.itemId)).not.toContain('top_onsen_yukata')
-    await api.demo!.addSteps(1000)
+    await api.demo!.addSteps(10000) // 60,000 歩 = 600 ポイント
     const seen: number[] = []
     api.onBalanceChange((b) => seen.push(b.mikanPoints))
     const result = await api.exchangeSpotItem('dogo_onsen_honkan')
@@ -185,7 +185,8 @@ describe('チェックイン', () => {
   it('連打しても、みかんポイントで 2 回交換されない', async () => {
     const api = createApi()
     await api.checkIn(dogo)
-    await api.demo!.addSteps(10000)
+    // 100,000 歩 = 1,000 ポイント（1 日に受け付ける上限ちょうど）
+    for (let i = 0; i < 10; i++) await api.demo!.addSteps(10000)
     const results = await Promise.all([api.exchangeSpotItem('dogo_onsen_honkan'), api.exchangeSpotItem('dogo_onsen_honkan')])
     expect(results.filter((r) => r.exchanged)).toHaveLength(1)
     expect((await api.getPointBalance()).mikanPoints).toBe(400)
@@ -334,15 +335,15 @@ describe('発表用のデモ用データ', () => {
     const records = await api.getStepRecords('2026-11-05', TODAY)
     expect(records).toHaveLength(7)
     expect(records.every((r) => r.verification === 'excluded')).toBe(true)
-    // 歩数 44,500 歩 → 4,450 みかんポイント。コインは 300。前のログインボーナスは消えている
+    // 歩数 44,500 歩 → 445 みかんポイント（100 歩 = 1）。コインは 300。前のログインボーナスは消えている
     const balance = await api.getPointBalance()
-    expect(balance).toMatchObject({ balance: 300, mikanPoints: 4450 })
+    expect(balance).toMatchObject({ balance: 300, mikanPoints: 445 })
     expect(balance.loginBonusClaimedToday).toBe(false)
     expect((await api.getVisits()).map((v) => v.spotId)).toEqual(['dogo_onsen_honkan'])
     expect((await api.getRanking('all')).me.excludedReason).toBe('demo_data')
     // もう一度同期しても、二重付与されない
     await api.syncSteps()
-    expect((await api.getPointBalance()).mikanPoints).toBe(4450)
+    expect((await api.getPointBalance()).mikanPoints).toBe(445)
   })
 })
 

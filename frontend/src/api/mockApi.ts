@@ -7,7 +7,7 @@ import { addDays, dateRange, dayOfWeek, isDateKey, startOfMonth, startOfWeek, to
 import { drawItem, secureRandom, type RandomSource } from '../domain/gacha'
 import { proposeWeeklyGoal } from '../domain/mission'
 import { exchangePrice, exchangeShortfall } from '../domain/mikanPoints'
-import { GACHA_COST, pointsForSteps, pointsShortForGacha, pointsToAward } from '../domain/points'
+import { GACHA_COST, pointsForSteps, pointsShortForGacha, pointsToAward, STEPS_PER_POINT } from '../domain/points'
 import { googleMapsWalkingUrl, planQuest, type QuestPlan } from '../domain/questPlanner'
 import { SMALL_SPOT_DAILY_LIMIT, SPOT_TIERS, judgeSmallSpot, nextClaimAt, repeatPeriodKey } from '../domain/spotTiers'
 import { clampDailyGoal, DEFAULT_DAILY_GOAL, MAX_DAILY_GOAL, MIN_DAILY_GOAL, summarizeSteps } from '../domain/steps'
@@ -166,8 +166,10 @@ interface MockDb {
   stepRecords: Record<DateKey, StepRecord>
   /** 日付ごとの付与済み歩数コイン（2026-12-04 より前の記録。いまは歩数でコインを付けないので増えない） */
   stepAwards: Record<DateKey, number>
-  /** 日付ごとの付与済みみかんポイント（二重付与の防止に使う。10 歩 = 1） */
+  /** 日付ごとの付与済みみかんポイント（二重付与の防止に使う。100 歩 = 1） */
   stepMikanAwards: Record<DateKey, number>
+  /** stepMikanAwards を付けたときの規則（何歩で 1 ポイントか）。規則が変わったら読み込むときに直す */
+  stepsPerMikanPoint: number
   transactions: PointTransaction[]
   /** 所持コイン（スポット・ログインボーナス・クエスト。ガチャに使う） */
   balance: number
@@ -282,6 +284,7 @@ function createInitialDb(now: Date): MockDb {
     stepRecords: {},
     stepAwards: {},
     stepMikanAwards: {},
+    stepsPerMikanPoint: STEPS_PER_POINT,
     transactions: [],
     balance: 0,
     mikanPoints: 0,
@@ -411,11 +414,15 @@ function normalizeStepAwards(raw: unknown): MockDb['stepAwards'] {
  * 付与済みみかんポイント。前の版の保存データ（みかんポイントが無い）では、記録済みの歩数はコインでもらい済みなので、
  * 付与済みとして扱う（さかのぼって付けない。サーバーの 012 と同じ）
  */
-function normalizeStepMikanAwards(raw: unknown, records: MockDb['stepRecords']): MockDb['stepMikanAwards'] {
+function normalizeStepMikanAwards(raw: unknown, records: MockDb['stepRecords'], savedStepsPerPoint: unknown): MockDb['stepMikanAwards'] {
   if (raw === undefined) {
     return Object.fromEntries(Object.values(records).map((r) => [r.date, pointsForSteps(r.steps)]))
   }
-  return normalizeStepAwards(raw)
+  const awards = normalizeStepAwards(raw)
+  // 2026-12-08 より前の保存データは 10 歩 = 1 で付与済み。いまの規則（100 歩 = 1）の数に直す（サーバーの 015 と同じ）
+  const oldRate = isNonNegativeInt(savedStepsPerPoint) && savedStepsPerPoint > 0 ? savedStepsPerPoint : 10
+  if (oldRate === STEPS_PER_POINT) return awards
+  return Object.fromEntries(Object.entries(awards).map(([date, n]) => [date, Math.floor((n * oldRate) / STEPS_PER_POINT)]))
 }
 
 function normalizeMikanTransactions(raw: unknown): MikanTransaction[] {
@@ -560,7 +567,8 @@ export function normalizeDb(raw: unknown, now: Date = new Date()): MockDb | null
     character: normalizeCharacter(raw.character, fallback.character, inventory),
     stepRecords,
     stepAwards: normalizeStepAwards(raw.stepAwards),
-    stepMikanAwards: normalizeStepMikanAwards(raw.stepMikanAwards, stepRecords),
+    stepMikanAwards: normalizeStepMikanAwards(raw.stepMikanAwards, stepRecords, raw.stepsPerMikanPoint),
+    stepsPerMikanPoint: STEPS_PER_POINT,
     transactions,
     balance,
     mikanPoints,
@@ -957,7 +965,7 @@ export class MockGameApi implements GameApi {
       syncedDays += 1
 
       if (date < range.windowStart) continue
-      // 歩数でもらえるのはみかんポイント（10 歩 = 1）。コインは付けない
+      // 歩数でもらえるのはみかんポイント（100 歩 = 1）。コインは付けない
       const alreadyAwarded = db.stepMikanAwards[date] ?? 0
       const award = pointsToAward(steps, alreadyAwarded)
       if (award > 0) {

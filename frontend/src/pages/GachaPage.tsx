@@ -6,7 +6,7 @@ import { CoinIcon } from '../components/CoinBadge'
 import { ActionError, Card, CardTitle, ComingSoon, ErrorMessage, LoadingCards, PageTitle, RarityBadge } from '../components/ui'
 import { GACHA_DUPLICATE_COINS, getItem, NORMAL_GACHA_POOL, NORMAL_GACHA_RATES, RARITY_LABELS } from '../data/items'
 import { RARITY_ORDER } from '../domain/gacha'
-import { GACHA_COST, pointsShortForGacha, STEPS_PER_POINT } from '../domain/points'
+import { GACHA_COST, pointsShortForGacha } from '../domain/points'
 import type { Character, Rarity } from '../domain/types'
 import { GachaResultCard, GachaReveal } from '../features/gacha/GachaResultView'
 import { GachaTabs } from '../features/gacha/GachaTabs'
@@ -165,7 +165,7 @@ export function GachaPage() {
               </button>
               {short > 0 && (
                 <p className="font-bold text-mikan-800">
-                  コインが足りません。あと {short} コイン（約{(short * STEPS_PER_POINT).toLocaleString('ja-JP')}歩）で引けます。
+                  コインが足りません。あと {short} コインで引けます。コインは、スポットのチェックイン・ログインボーナス・クエストでもらえます。
                 </p>
               )}
             </div>

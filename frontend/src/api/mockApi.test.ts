@@ -36,7 +36,7 @@ let provider: FixedStepProvider
 const createApi = (random = sequence(0, 0)) =>
   new MockGameApi({ storage, provider, latencyMs: 0, random, now: () => NOW, enableDemoTools: true })
 
-/** 歩数を設定して同期する（歩数でもらえるのはみかんポイント。10 歩 = 1） */
+/** 歩数を設定して同期する（歩数でもらえるのはみかんポイント。100 歩 = 1） */
 async function earn(api: MockGameApi, steps: number) {
   provider.steps[TODAY] = steps
   return api.syncSteps()
@@ -57,32 +57,32 @@ beforeEach(() => {
 })
 
 describe('歩数とみかんポイント', () => {
-  it('1,000歩で100みかんポイント獲得でき、コインは増えない', async () => {
+  it('10,000歩で100みかんポイント獲得でき、コインは増えない', async () => {
     const api = createApi()
-    const result = await earn(api, 1000)
+    const result = await earn(api, 10_000)
     expect(result.awardedPoints).toBe(100)
     expect(await api.getPointBalance()).toMatchObject({ mikanPoints: 100, todayStepPoints: 100, balance: 0 })
   })
 
   it('同じ歩数を再同期してもみかんポイントが二重付与されない', async () => {
     const api = createApi()
-    await earn(api, 1234)
+    await earn(api, 12_345)
     expect((await api.syncSteps()).awardedPoints).toBe(0)
     expect((await api.getPointBalance()).mikanPoints).toBe(123)
     // 増えた分だけ付与される
-    expect((await earn(api, 2000)).awardedPoints).toBe(77)
+    expect((await earn(api, 20_000)).awardedPoints).toBe(77)
     expect((await api.getPointBalance()).mikanPoints).toBe(200)
   })
 
   it('同時に同期しても二重付与されない', async () => {
     const api = createApi()
-    provider.steps[TODAY] = 3000
+    provider.steps[TODAY] = 30_000
     await Promise.all([api.syncSteps(), api.syncSteps(), api.syncSteps()])
     expect((await api.getPointBalance()).mikanPoints).toBe(300)
   })
 
   it('みかんポイントは再読み込み（新しいインスタンス）後も保持される', async () => {
-    await earn(createApi(), 5000)
+    await earn(createApi(), 50_000)
     expect((await createApi().getPointBalance()).mikanPoints).toBe(500)
   })
 
@@ -99,9 +99,33 @@ describe('歩数とみかんポイント', () => {
       }),
     )
     const api = createApi()
+    // 保存済みの 5,000 歩はいまの規則（100 歩 = 1）で付与済みとして扱う
     expect((await earn(api, 5000)).awardedPoints).toBe(0)
-    expect((await earn(api, 5300)).awardedPoints).toBe(30)
-    expect(await api.getPointBalance()).toMatchObject({ balance: 50, mikanPoints: 30 })
+    expect((await earn(api, 5300)).awardedPoints).toBe(3)
+    expect(await api.getPointBalance()).toMatchObject({ balance: 50, mikanPoints: 3 })
+  })
+
+  it('10 歩 = 1 の規則で保存したデータは、付与済みの数を 100 歩 = 1 に直して読み込む', async () => {
+    storage.setItem(
+      STORAGE_KEY,
+      JSON.stringify({
+        version: 3,
+        profile: { userId: 'u-4', createdAt: '2026-11-01T00:00:00.000Z' },
+        stepRecords: { [TODAY]: { date: TODAY, steps: 3192, source: 'demo', syncTimestamp: NOW.toISOString(), verification: 'excluded' } },
+        stepAwards: {},
+        // 3,192 歩で 319 ポイント付与済み（stepsPerMikanPoint が無い = 10 歩 = 1 の頃のデータ）
+        stepMikanAwards: { [TODAY]: 319 },
+        transactions: [],
+        balance: 0,
+        mikanPoints: 319,
+      }),
+    )
+    const api = createApi()
+    // 付与済みは floor(319 * 10 / 100) = 31 になる。持っているポイントは減らさない
+    expect(await api.getPointBalance()).toMatchObject({ mikanPoints: 319, todayStepPoints: 31 })
+    expect((await earn(api, 3192)).awardedPoints).toBe(0)
+    expect((await earn(api, 3300)).awardedPoints).toBe(2)
+    expect(await api.getPointBalance()).toMatchObject({ mikanPoints: 321, todayStepPoints: 33 })
   })
 })
 
@@ -201,7 +225,7 @@ describe('残高の通知（ヘッダーと各画面で同じ残高を表示す�
     const api = createApi()
     const seen: [number, number][] = []
     const off = api.onBalanceChange((b) => seen.push([b.balance, b.mikanPoints]))
-    await earn(api, 1000) // みかんポイント +100
+    await earn(api, 10_000) // みかんポイント +100
     await api.syncSteps() // 変化なし → 通知しない
     await fund(api, 100) // 保存データを直接変える（通知しない）
     await api.drawGacha() // -50
@@ -247,39 +271,39 @@ describe('デモ操作（開発モード）', () => {
     await expect(api.demo!.addSteps(123 as 100)).rejects.toMatchObject({ code: 'demo_unavailable' })
   })
 
-  it('歩数を追加すると今日の歩数が増え、10歩につき1みかんポイント付与される', async () => {
+  it('歩数を追加すると今日の歩数が増え、100歩につき1みかんポイント付与される', async () => {
     const api = createApi()
-    provider.steps[TODAY] = 2050
+    provider.steps[TODAY] = 20_500
     await api.syncSteps() // 205 ポイント
-    const result = await api.demo!.addSteps(1000)
-    expect(result).toMatchObject({ todaySteps: 3050, awardedPoints: 100, balance: { balance: 0, mikanPoints: 305, todayStepPoints: 305 } })
+    const result = await api.demo!.addSteps(10_000)
+    expect(result).toMatchObject({ todaySteps: 30_500, awardedPoints: 100, balance: { balance: 0, mikanPoints: 305, todayStepPoints: 305 } })
     const [record] = await api.getStepRecords(TODAY, TODAY)
     // デモ操作で追加した歩数は別に記録する
-    expect(record).toMatchObject({ steps: 3050, demoAddedSteps: 1000, source: 'demo' })
+    expect(record).toMatchObject({ steps: 30_500, demoAddedSteps: 10_000, source: 'demo' })
   })
 
   it('同期し直しても追加した歩数は残り、みかんポイントは二重付与されない', async () => {
     const api = createApi()
     provider.steps[TODAY] = 1000
     await api.demo!.addSteps(5000)
-    expect((await api.getPointBalance()).mikanPoints).toBe(600)
+    expect((await api.getPointBalance()).mikanPoints).toBe(60)
     await api.syncSteps()
     await api.syncSteps()
-    expect((await api.getPointBalance()).mikanPoints).toBe(600)
+    expect((await api.getPointBalance()).mikanPoints).toBe(60)
     expect((await api.getStepRecords(TODAY, TODAY))[0].steps).toBe(6000)
     // 元の歩数が増えたときは、その差分だけ付与される
     provider.steps[TODAY] = 1500
-    expect((await api.syncSteps()).awardedPoints).toBe(50)
+    expect((await api.syncSteps()).awardedPoints).toBe(5)
   })
 
-  it('1日の上限は無く、10,000歩を超えても10歩ごとに付与する', async () => {
+  it('1日の上限は無く、10,000歩を超えても100歩ごとに付与する', async () => {
     const api = createApi()
     for (let i = 0; i < 3; i++) await api.demo!.addSteps(5000)
     const balance = await api.getPointBalance()
-    expect(balance).toMatchObject({ balance: 0, mikanPoints: 1500, todayStepPoints: 1500 })
+    expect(balance).toMatchObject({ balance: 0, mikanPoints: 150, todayStepPoints: 150 })
     expect((await api.getStepRecords(TODAY, TODAY))[0].steps).toBe(15_000)
     const history = await api.demo!.getHistory()
-    expect(history.map((h) => h.awardedCoins)).toEqual([500, 500, 500])
+    expect(history.map((h) => h.awardedCoins)).toEqual([50, 50, 50])
   })
 
   it('デモ操作で足した歩数は、正式ランキングの対象外として記録する', async () => {
@@ -340,7 +364,7 @@ describe('保存データ', () => {
     expect(ids).toContain('top_adventure_tee')
     expect(ids).not.toContain('unknown_item')
     // 壊れたデータでも、その後の操作は続けられる
-    expect((await earn(api, 1000)).awardedPoints).toBe(100)
+    expect((await earn(api, 10_000)).awardedPoints).toBe(100)
   })
 
   it('バージョン1の所持数データを引き継ぐ', async () => {

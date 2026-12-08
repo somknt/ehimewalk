@@ -1,8 +1,9 @@
 // 歩数のポイント（みかんポイント）とガチャのコインの規則。計算と付与はサーバー側（モックサーバー・Supabase）で行う。
-// 2026-12-04 から、歩数でもらえるのはコインではなく、みかんポイント（supabase/migrations/012_mikan_points.sql と同じ値）
+// 2026-12-04 から、歩数でもらえるのはコインではなく、みかんポイント。
+// 2026-12-08 から 100 歩 = 1（supabase/migrations/015_mikan_points_per_100_steps.sql と同じ値）
 
-/** 10 歩 = 1 みかんポイント */
-export const STEPS_PER_POINT = 10
+/** 100 歩 = 1 みかんポイント（2026-12-08 決定。前は 10 歩 = 1） */
+export const STEPS_PER_POINT = 100
 /** ガチャ 1 回のコイン */
 export const GACHA_COST = 50
 

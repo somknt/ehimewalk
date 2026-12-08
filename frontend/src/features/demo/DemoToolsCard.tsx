@@ -82,7 +82,7 @@ function DemoToolsPanel({ demo, onStepsChanged }: { demo: DemoTools; onStepsChan
         ))}
       </div>
 
-      <p className="mt-3 text-sm font-bold">今日の歩数を追加（10歩 = 1みかんポイント）</p>
+      <p className="mt-3 text-sm font-bold">今日の歩数を追加（100歩 = 1みかんポイント）</p>
       <div className="mt-1 grid grid-cols-2 gap-2">
         {DEMO_STEP_AMOUNTS.map((steps) => (
           <button

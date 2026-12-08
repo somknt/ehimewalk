@@ -23,19 +23,19 @@ describe('端末のセンサーの歩数', () => {
 
   it('数えた歩数が同期でみかんポイントになり、二重付与されない', async () => {
     const { store, api } = setup()
-    store.add(1234, NOW)
+    store.add(12_345, NOW)
     expect((await api.syncSteps()).awardedPoints).toBe(123)
     expect((await api.syncSteps()).awardedPoints).toBe(0)
-    store.add(800, NOW)
+    store.add(8000, NOW)
     expect((await api.syncSteps()).awardedPoints).toBe(80)
-    expect((await api.getStepRecords('2026-11-11', '2026-11-11'))[0]).toMatchObject({ steps: 2034, verification: 'pending' })
+    expect((await api.getStepRecords('2026-11-11', '2026-11-11'))[0]).toMatchObject({ steps: 20_345, verification: 'pending' })
   })
 
   it('センサーの歩数にもデモ操作で歩数を足せ、足した分は区別される', async () => {
     const { store, api } = setup()
     store.add(500, NOW)
     const result = await api.demo!.addSteps(1000)
-    expect(result).toMatchObject({ todaySteps: 1500, awardedPoints: 150 })
+    expect(result).toMatchObject({ todaySteps: 1500, awardedPoints: 15 })
     expect((await api.getStepRecords('2026-11-11', '2026-11-11'))[0]).toMatchObject({ demoAddedSteps: 1000, source: 'device_motion' })
   })
 

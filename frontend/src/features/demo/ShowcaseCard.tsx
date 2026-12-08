@@ -7,7 +7,7 @@ import { pedometer } from '../pedometer/pedometer'
 /** 発表で見せる順番。健康 → ゲーム → 観光 → AI の循環が伝わるように並べている */
 const DEMO_STEPS: { title: string; detail: string; to: string }[] = [
   { title: '歩く', detail: 'ホームで今日の歩数と、センサーの「計測中」を見せる', to: '/' },
-  { title: 'みかんポイントがたまる', detail: '10歩で1みかんポイント。デモ操作の「+1千」で、ヘッダーのみかんポイントが増える様子を見せる', to: '/' },
+  { title: 'みかんポイントがたまる', detail: '100歩で1みかんポイント。デモ操作の「+1千」で、ヘッダーのみかんポイントが増える様子を見せる', to: '/' },
   { title: 'ガチャを引く', detail: 'レア度ごとの演出と、排出確率の表示', to: '/gacha' },
   { title: '着せ替える', detail: '手に入れた衣装をすぐに着せ替える', to: '/gacha/wardrobe' },
   { title: '冒険の地図', detail: '現在地に自分のキャラが歩き、スポットが地図上に並ぶ', to: '/adventure' },

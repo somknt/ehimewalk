@@ -1,4 +1,4 @@
-// みかんポイント：歩数でたまる（10 歩 = 1）。中・大スポットの限定アイテムと交換する。
+// みかんポイント：歩数でたまる（100 歩 = 1）。中・大スポットの限定アイテムと交換する。
 // サーバーの値（supabase/migrations/012_mikan_points.sql の private.exchange_price）と同じにする
 import type { Rarity } from './types'
 import { STEPS_PER_POINT } from './points'

@@ -50,7 +50,7 @@ export function MikanPointBadge() {
   const label = value === null ? 'みかんポイントを読み込み中' : `みかんポイント ${text}`
 
   return (
-    <p className={BADGE} aria-label={label} aria-live="polite" title="歩数でたまるみかんポイント（10歩で1）。限定アイテムと交換できます">
+    <p className={BADGE} aria-label={label} aria-live="polite" title="歩数でたまるみかんポイント（100歩で1）。限定アイテムと交換できます">
       <MikanIcon />
       <span className="font-pixel text-lg leading-none tabular-nums">{text}</span>
       <span className={UNIT}>pt</span>

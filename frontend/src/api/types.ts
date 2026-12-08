@@ -22,7 +22,7 @@ export type ApiMode = 'mock' | 'aws' | 'supabase'
 export interface StepSyncResult {
   source: StepSource
   syncedDays: number
-  /** 今回の同期で新たに付与されたみかんポイント（10 歩 = 1） */
+  /** 今回の同期で新たに付与されたみかんポイント（100 歩 = 1） */
   awardedPoints: number
   syncedAt: string
 }
@@ -113,7 +113,7 @@ export type DemoStepAmount = (typeof DEMO_STEP_AMOUNTS)[number]
  */
 export interface DemoTools {
   addCoins(amount: DemoCoinAmount): Promise<PointBalance>
-  /** 今日の歩数を増やし、通常の規則（10 歩 = 1 みかんポイント、上限なし）でみかんポイントを付与する */
+  /** 今日の歩数を増やし、通常の規則（100 歩 = 1 みかんポイント、上限なし）でみかんポイントを付与する */
   addSteps(steps: DemoStepAmount): Promise<{ todaySteps: number; awardedPoints: number; balance: PointBalance }>
   getHistory(limit?: number): Promise<DemoHistoryEntry[]>
   /**

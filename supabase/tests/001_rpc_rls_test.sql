@@ -2,7 +2,7 @@
 -- 001_initial_schema.sql の動作確認（RPC・RLS・二重付与の防止）
 --
 -- 使い方：migrations の 001〜012 を実行したあとに、このファイルを SQL Editor に貼って実行する（いちばん新しい規則で確かめる。
---         012 から、歩数はコインではなく、みかんポイント（10 歩 = 1）。限定アイテムはみかんポイントで交換）。
+--         012 から、歩数はコインではなく、みかんポイント（10 歩 = 1。015 から 100 歩 = 1）。限定アイテムはみかんポイントで交換）。
 -- - 全体を 1 つのトランザクションで実行し、最後に ROLLBACK するので、データは残らない
 -- - 途中で失敗すると「NG: …」というエラーで止まる。最後まで通れば成功（"Success. No rows returned" など）
 -- - テスト用のユーザーを auth.users に 3 人作る（a・b・c。c はデモ用アカウント）
@@ -100,14 +100,14 @@ select ewq_test.ok((public.complete_onboarding('てすとA', 'ミカン', '{"hai
 select ewq_test.raises($$select public.complete_onboarding('てすとA', 'ミカン', '{"hairStyle":"bob","hairColor":"mikan","skinTone":"light","eyeColor":"brown"}', 'top_leaf_tee', 'bottom_denim')$$,
                        'invalid_input', 'キャラクター作成は1回だけ');
 
-select ewq_test.ok((public.sync_steps('device_motion', jsonb_build_array(jsonb_build_object('date', ewq_test.v('today'), 'steps', 12345))) ->> 'awardedPoints')::integer = 1234,
-                   '12,345歩で1,234みかんポイント');
-select ewq_test.ok((public.get_point_balance() ->> 'mikanPoints')::integer = 1234 and (public.get_point_balance() ->> 'balance')::integer = 0,
+select ewq_test.ok((public.sync_steps('device_motion', jsonb_build_array(jsonb_build_object('date', ewq_test.v('today'), 'steps', 72345))) ->> 'awardedPoints')::integer = 723,
+                   '72,345歩で723みかんポイント（100 歩 = 1）');
+select ewq_test.ok((public.get_point_balance() ->> 'mikanPoints')::integer = 723 and (public.get_point_balance() ->> 'balance')::integer = 0,
                    '歩数ではコインは増えない');
-select ewq_test.ok((public.sync_steps('device_motion', jsonb_build_array(jsonb_build_object('date', ewq_test.v('today'), 'steps', 12345))) ->> 'awardedPoints')::integer = 0,
+select ewq_test.ok((public.sync_steps('device_motion', jsonb_build_array(jsonb_build_object('date', ewq_test.v('today'), 'steps', 72345))) ->> 'awardedPoints')::integer = 0,
                    '同じ歩数で同期し直してもみかんポイントは増えない');
 select ewq_test.ok((public.sync_steps('device_motion', jsonb_build_array(jsonb_build_object('date', ewq_test.v('today'), 'steps', 6000))) ->> 'awardedPoints')::integer = 0
-                   and (select steps from public.step_records where step_date = ewq_test.v('today')::date) = 12345,
+                   and (select steps from public.step_records where step_date = ewq_test.v('today')::date) = 72345,
                    '少ない歩数が届いても減らさない');
 select ewq_test.ok((public.sync_steps('device_motion', jsonb_build_array(
                       jsonb_build_object('date', ewq_test.v('tomorrow'), 'steps', 5000),
@@ -165,7 +165,7 @@ select ewq_test.ok((public.check_in('matsuyama_castle', 33.8456, 132.7656, 10) -
 select ewq_test.ok(not exists (select 1 from public.inventory where item_id = 'head_castle_kabuto'), 'チェックインだけでは限定アイテムはもらえない');
 select ewq_test.ok((public.exchange_spot_item('matsuyama_castle') ->> 'cost')::integer = 600, '訪れたスポットの限定アイテム（SR）を 600 みかんポイントで交換できる');
 select ewq_test.ok(exists (select 1 from public.inventory where item_id = 'head_castle_kabuto')
-                   and (public.get_point_balance() ->> 'mikanPoints')::integer = 634, '交換すると持ち物に入り、ポイントが減る');
+                   and (public.get_point_balance() ->> 'mikanPoints')::integer = 123, '交換すると持ち物に入り、ポイントが減る');
 select ewq_test.ok(not (public.check_in('matsuyama_castle', 33.8456, 132.7656, 10) ->> 'firstVisit')::boolean, '2回目は限定アイテムなし');
 select ewq_test.ok((public.check_in('dogo_onsen_honkan', 35.68, 139.76, 10) ->> 'status') = 'too_far', '遠い場所からはチェックインできない');
 select ewq_test.ok((public.check_in('dogo_onsen_honkan', 33.852, 132.7864, 500) ->> 'status') = 'low_accuracy', '誤差が200mを超えると判定しない');
@@ -220,7 +220,7 @@ reset role;
 
 select ewq_test.as_user('b');
 set local role authenticated;
-select ewq_test.ok((public.get_friends() -> 'friends' -> 0 ->> 'weeklySteps')::integer = 12345, 'フレンドの今週の歩数は見える');
+select ewq_test.ok((public.get_friends() -> 'friends' -> 0 ->> 'weeklySteps')::integer = 72345, 'フレンドの今週の歩数は見える');
 reset role;
 
 -- ---- 5. デモ用アカウント（c）とランキング ----
@@ -236,7 +236,7 @@ select public.complete_onboarding('デモ', 'デモ', '{"hairStyle":"long","hair
 select ewq_test.ok((public.demo_add_steps(10000) ->> 'todaySteps')::integer = 10000, 'デモ用アカウントは歩数を足せる');
 select ewq_test.ok((select verification = 'excluded' from public.step_records where step_date = ewq_test.v('today')::date), 'デモの歩数は excluded');
 select ewq_test.ok((public.demo_add_coins(500) ->> 'balance')::integer = 500
-                   and (public.get_point_balance() ->> 'mikanPoints')::integer = 1000, 'デモ用アカウントはコインを足せる（歩数はみかんポイント 1,000）');
+                   and (public.get_point_balance() ->> 'mikanPoints')::integer = 100, 'デモ用アカウントはコインを足せる（歩数はみかんポイント 100）');
 select ewq_test.raises('select public.demo_add_coins(123)', 'demo_unavailable', '決まった数以外は足せない');
 select ewq_test.ok((public.get_ranking('all', 'web') -> 'me' ->> 'excludedReason') = 'demo_data', 'デモ用アカウントはランキング対象外');
 select ewq_test.ok((public.check_in('uwajima_castle', 0, 0, 0, 'list', null, true) -> 'visit' ->> 'verified')::boolean = false,
@@ -246,7 +246,7 @@ reset role;
 select ewq_test.as_user('a');
 set local role authenticated;
 select ewq_test.ok(exists (select 1 from jsonb_array_elements(public.get_ranking('all', 'web') -> 'entries') e
-                            where (e ->> 'isMe')::boolean and (e ->> 'weeklySteps')::integer = 12345),
+                            where (e ->> 'isMe')::boolean and (e ->> 'weeklySteps')::integer = 72345),
                    'Web 版ランキングにセンサーの歩数で入る');
 select ewq_test.ok(not exists (select 1 from jsonb_array_elements(public.get_ranking('all', 'web') -> 'entries') e
                                 where (e ->> 'userId')::uuid = ewq_test.id('c')),

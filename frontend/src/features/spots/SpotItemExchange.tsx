@@ -99,7 +99,7 @@ export function SpotItemExchange({ spot, visited }: { spot: TouristSpot; visited
             {!visited
               ? 'このスポットを訪れてチェックインすると、交換できるようになります。'
               : short && short.points > 0
-                ? `あと ${short.points.toLocaleString('ja-JP')} ポイント（約 ${short.steps.toLocaleString('ja-JP')} 歩）で交換できます。みかんポイントは10歩で1たまります。`
+                ? `あと ${short.points.toLocaleString('ja-JP')} ポイント（約 ${short.steps.toLocaleString('ja-JP')} 歩）で交換できます。みかんポイントは100歩で1たまります。`
                 : '一度交換すると、ずっと着せ替えに使えます。'}
           </p>
         </>

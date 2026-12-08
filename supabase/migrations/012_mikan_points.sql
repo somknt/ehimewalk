@@ -9,7 +9,18 @@
 --   - すでに持っている限定アイテムは、そのまま残る
 -- - コインは、スポットの報酬・ログインボーナス・クエストの報酬でもらえる（ガチャに使う。いままでどおり）
 -- - 値を変えるときは frontend/src/domain/mikanPoints.ts も直す
+-- - 015（100 歩 = 1）を実行したあとは、実行し直さない（10 歩 = 1 に戻るため、下で止める）
 -- =============================================================================
+-- 015 を実行済みなら、ここで止める（このあとの文は実行されない）
+do $$
+begin
+  if exists (select 1 from pg_catalog.pg_proc p join pg_catalog.pg_namespace n on n.oid = p.pronamespace
+              where n.nspname = 'private' and p.proname = 'steps_per_mikan_point') then
+    raise exception '012 は、015 を実行したあとは実行し直せません'
+      using hint = 'みかんポイントが 10 歩 = 1 に戻るためです。関数を作り直したいときは、015 を実行し直してください。';
+  end if;
+end;
+$$;
 
 -- ---- 残高と台帳 ----
 
