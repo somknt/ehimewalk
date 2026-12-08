@@ -79,8 +79,8 @@ export function SpotFilterPanel({
         {TIER_OPTIONS.map((o) => (
           <Chip key={o.id} selected={value.tier === o.id} onClick={() => set({ tier: o.id })}>
             <span className="inline-flex items-center gap-1">
-              {o.tier && <TierMikans tier={o.tier} size={14} />}
-              <span aria-hidden={o.tier ? true : undefined}>{o.label}</span>
+              {/* 位はみかんの数だけで表す */}
+              {o.tier ? <TierMikans tier={o.tier} size={16} /> : o.label}
             </span>
           </Chip>
         ))}

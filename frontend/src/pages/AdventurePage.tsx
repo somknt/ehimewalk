@@ -15,7 +15,7 @@ import { SpotFilterPanel } from '../features/map/SpotFilters'
 import { useLocationPermission, type LocationPermission } from '../features/geo/useLocationPermission'
 import type { MapPosition } from '../features/map/SpotMap'
 import { SMALL_SPOT_MIN_ZOOM, SPOT_OBJECT_SIZE, spotObject } from '../features/map/spotObjects'
-import { arrivalKey, findArrival, type ArrivalTarget } from '../features/smallSpots/arrival'
+import { arrivalKey, type ArrivalTarget } from '../features/smallSpots/arrival'
 import { ArrivalBanner } from '../features/smallSpots/ArrivalBanner'
 import { SmallSpotList } from '../features/smallSpots/SmallSpotList'
 import { useSmallSpots } from '../features/smallSpots/useSmallSpots'
@@ -198,11 +198,8 @@ export function AdventurePage() {
     )
   }, [])
   useEffect(() => reloadSmallStatus(), [reloadSmallStatus])
-  // 閉じた・チェックインした知らせは、この画面を開いている間は出し直さない
-  const [dismissed, setDismissed] = useState<ReadonlySet<string>>(new Set())
+  // デモ：一覧の「デモ：着いた」で開く知らせ（現地にいるものとしてチェックインする）
   const [demoArrival, setDemoArrival] = useState<ArrivalTarget | null>(null)
-  // チェックインした知らせは、結果を読めるよう、閉じるまで出したままにする
-  const [pinnedArrival, setPinnedArrival] = useState<ArrivalTarget | null>(null)
   const readySmallSpots = smallSpots.status === 'ready' ? smallSpots.spots : NO_SMALL_SPOTS
   // 地図を拡大して見ている場所のまわりの小スポットも、地図に出す（現在地から離れた場所を見ているとき）
   const [mapView, setMapView] = useState<{ latitude: number; longitude: number; zoom: number } | null>(null)
@@ -239,13 +236,16 @@ export function AdventurePage() {
   const claimedSet = useMemo(() => new Set(claimedToday), [claimedToday])
   const filteredSmall = useMemo(() => filterSmallSpots(mapSmallSpots, filter, claimedSet), [mapSmallSpots, filter, claimedSet])
   const filterCount = activeFilterCount(filter)
-  const skip = new Set([...dismissed, ...claimedToday.map((id) => `small:${id}`)])
-  const realArrival = position ? findArrival(position, readySmallSpots, skip) : null
-  const arrival = demoArrival ?? pinnedArrival ?? realArrival
-  const closeArrival = () => {
-    if (arrival) setDismissed((prev) => new Set(prev).add(arrivalKey(arrival)))
+  // 地図の円（半径 80m）の中のスポットをタップしたとき：クルンと回ったあと、すぐチェックインして結果を出す
+  const [tapped, setTapped] = useState<{ target: ArrivalTarget; at: number } | null>(null)
+  const onReach = useCallback((target: ArrivalTarget) => {
     setDemoArrival(null)
-    setPinnedArrival(null)
+    setTapped({ target, at: Date.now() })
+  }, [])
+  const arrival = demoArrival ?? tapped?.target ?? null
+  const closeArrival = () => {
+    setDemoArrival(null)
+    setTapped(null)
   }
   // 一覧から地図に移るときは、一覧を閉じて地図を見せる
   const showSpotOnMap = (spotId: string) => {
@@ -284,6 +284,7 @@ export function AdventurePage() {
             onSmallSpotDemo={demoMode ? demoArrive : undefined}
             focusPoint={focusPoint}
             onViewChange={setMapView}
+            onReach={onReach}
           />
         </Suspense>
       ) : (
@@ -311,12 +312,12 @@ export function AdventurePage() {
       {arrival && (
         <div className="absolute inset-x-2 top-2 z-[700] mx-auto max-h-[70%] max-w-md overflow-y-auto rounded-2xl">
           <ArrivalBanner
-            key={arrivalKey(arrival) + (demoArrival ? ':demo' : '')}
+            key={arrivalKey(arrival) + (demoArrival ? ':demo' : `:${tapped?.at ?? 0}`)}
             target={arrival}
             position={demoArrival ? null : position}
             onClose={closeArrival}
+            autoCheckIn={!demoArrival}
             onCheckedIn={() => {
-              if (!demoArrival) setPinnedArrival(arrival)
               reloadSmallStatus()
               // 大・中スポットの訪問を地図と図鑑に反映する（読み込み中の表示には戻さない）
               if (arrival.tier !== 'small') void refresh()

@@ -16,7 +16,7 @@ import * as maplibregl from 'maplibre-gl'
 import 'maplibre-gl/dist/maplibre-gl.css'
 // 地図のデータを裏で処理する worker。MapLibre 6 では別のファイルなので、Vite が配置した場所を教える
 import mapWorkerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?url'
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { useNavigate } from 'react-router'
 import Supercluster from 'supercluster'
 import type { SmallSpot } from '../../api'
@@ -27,10 +27,13 @@ import { getItem } from '../../data/items'
 import { SPOTS } from '../../data/spots'
 import { exchangePrice } from '../../domain/mikanPoints'
 import { categoryLabel, spotCategory } from '../../domain/spotCategories'
-import { shortDescription, SPOT_TIERS, TIER_MIKANS, TIER_STYLES, tierRewardText } from '../../domain/spotTiers'
+import { distanceMeters } from '../../domain/geo'
+import { REACH_RADIUS_M, shortDescription, TIER_MIKANS, TIER_STYLES, tierRewardText } from '../../domain/spotTiers'
 import type { Character, SpotTier, TouristSpot, Visit } from '../../domain/types'
 import { buildCharacterLayers } from '../character/characterLayers'
 import { CHARACTER_HEIGHT, CHARACTER_WIDTH } from '../character/sprites'
+import type { ArrivalTarget } from '../smallSpots/arrival'
+import { playSound } from '../sound/sound'
 import { japaneseLabels, MAP_STYLE_URL } from './mapStyle'
 import { MEDIUM_MIN_ZOOM, SMALL_SPOT_MIN_ZOOM, SHOP_OBJECT, SPOT_OBJECT_SIZE, spotObject } from './spotObjects'
 
@@ -79,9 +82,9 @@ interface PinIcon {
 
 /**
  * スポットのピン（ドット絵）。色だけでなく形でも見分けられるようにする
- * 大：金色の大きなピン＋みかん 3 個 / 中：青いピン＋みかん 2 個 / 小：緑の小さな丸＋みかん 1 個
+ * 大：濃いオレンジの枠の大きなピン＋みかん 3 個 / 中：黄色の枠のピン＋みかん 2 個 / 小：黄緑の枠の小さな丸＋みかん 1 個
  */
-function spotIcon(spot: TouristSpot, visited: boolean): PinIcon {
+function spotIcon(spot: TouristSpot, visited: boolean, reachable = false): PinIcon {
   const tier = spot.tier
   const size = PIN_SIZE[tier]
   const artSize = Math.round(size * 0.68)
@@ -97,13 +100,19 @@ function spotIcon(spot: TouristSpot, visited: boolean): PinIcon {
     height: size + 12,
     anchor: [size / 2, size + 10],
     popupOffset: size + 8,
-    html: `<div style="position:relative;width:${size}px;height:${size + 12}px" aria-label="${TIER_SHORT[tier]}スポット">
-      <div style="width:${size}px;height:${size}px;border-radius:${tier === 'large' ? '14px' : '50%'};background:${visited ? '#eef8ee' : '#fffdf6'};border:3px solid #3d2b1f;box-shadow:0 0 0 3px ${color},2px 3px 0 3px #3d2b1f;display:flex;align-items:center;justify-content:center">${art}</div>
+    html: `<div ${reachable ? 'class="spot-reach" ' : ''}style="position:relative;width:${size}px;height:${size + 12}px" aria-label="${TIER_SHORT[tier]}スポット${reachable ? '（タップでチェックイン）' : ''}">
+      <div style="width:${size}px;height:${size}px;border-radius:${tier === 'large' ? '14px' : '50%'};background:${visited ? '#eef8ee' : '#fffdf6'};border:3px solid #3d2b1f;box-shadow:0 0 0 3px ${reachable ? REACH_COLOR : color},2px 3px 0 3px #3d2b1f;display:flex;align-items:center;justify-content:center">${art}</div>
       <div style="position:absolute;left:${size / 2 - 6}px;top:${size}px;width:0;height:0;border-left:6px solid transparent;border-right:6px solid transparent;border-top:11px solid #3d2b1f"></div>
       ${mark}
       ${check}
+      ${reachable ? tapBubble(-mikan - 18) : ''}
     </div>`,
   }
+}
+
+/** 円の中のスポットに出す「タップ！」の吹き出し */
+function tapBubble(top: number): string {
+  return `<span style="position:absolute;left:50%;top:${top}px;transform:translateX(-50%);white-space:nowrap;border-radius:9999px;border:2px solid #3d2b1f;background:${REACH_COLOR};color:#fff;font-size:10px;font-weight:bold;line-height:1;padding:2px 5px;text-shadow:1px 1px 0 #3d2b1f">タップ！</span>`
 }
 
 /** みかんを段階の数だけ並べた HTML（地図のピンとポップアップ用。小 1 個・中 2 個・大 3 個） */
@@ -112,19 +121,19 @@ function mikansHtml(tier: SpotTier, size: number): string {
   return `<span style="display:inline-flex;align-items:center;filter:drop-shadow(1px 1px 0 #3d2b1f)" aria-hidden="true">${Array.from({ length: TIER_MIKANS[tier] }, (_, i) => `<span style="display:inline-flex;margin-left:${i === 0 ? 0 : -2}px">${one}</span>`).join('')}</span>`
 }
 
-/** 小スポットのピン（緑の小さな丸・約 24px。右上にみかん 1 個）。受け取り待ちのお店は ✓ */
-function smallSpotIcon(claimed: boolean): PinIcon {
+/** 小スポットのピン（黄緑の枠の小さな丸・約 24px。右上にみかん 1 個）。受け取り待ちのお店は ✓ */
+function smallSpotIcon(claimed: boolean, reachable = false): PinIcon {
   const art = pixelSvgString(SPOT_OBJECT_SIZE, SPOT_OBJECT_SIZE, [SHOP_OBJECT], { width: 14, height: 14 })
   return {
     width: 24,
     height: 24,
     anchor: [12, 12],
     popupOffset: 12,
-    html: `<div style="position:relative;width:24px;height:24px;border-radius:50%;background:${claimed ? '#c8e6c9' : TIER_STYLES.small.hex};border:2px solid #3d2b1f;box-shadow:1px 2px 0 #3d2b1f;display:flex;align-items:center;justify-content:center;color:#2e7d32;font-size:12px;font-weight:bold;opacity:${claimed ? 0.75 : 1}">${claimed ? '✓' : art}<span style="position:absolute;right:-6px;top:-7px">${mikansHtml('small', 11)}</span></div>`,
+    html: `<div ${reachable ? 'class="spot-reach" ' : ''}style="position:relative;width:24px;height:24px;border-radius:50%;background:${claimed ? '#eef8ee' : '#fffdf6'};border:2px solid #3d2b1f;box-shadow:0 0 0 3px ${reachable ? REACH_COLOR : TIER_STYLES.small.hex},1px 2px 0 3px #3d2b1f;display:flex;align-items:center;justify-content:center;color:#2e7d32;font-size:12px;font-weight:bold;opacity:${claimed ? 0.75 : 1}">${claimed ? '✓' : art}<span style="position:absolute;right:-6px;top:-7px">${mikansHtml('small', 11)}</span>${reachable ? tapBubble(-24) : ''}</div>`,
   }
 }
 
-/** まとめたピン（数を出す）。中に大スポットがあれば金、中スポットがあれば青、小だけなら緑 */
+/** まとめたピン（数を出す）。中に大スポットがあれば濃いオレンジ、中スポットがあれば黄色、小だけなら黄緑 */
 function clusterIcon(count: number, tier: SpotTier): PinIcon {
   const size = count >= 50 ? 46 : count >= 10 ? 40 : 34
   return {
@@ -135,11 +144,16 @@ function clusterIcon(count: number, tier: SpotTier): PinIcon {
   }
 }
 
-const LEGEND: { tier: SpotTier; label: string; note?: string }[] = [
-  { tier: 'large', label: '大スポット' },
-  { tier: 'medium', label: '中スポット', note: '少し拡大すると表示' },
-  { tier: 'small', label: '小スポット（お店など）', note: '近くを拡大すると表示' },
+/** 凡例。位はみかんの数で分かるので、文字は表示の条件だけ */
+const LEGEND: { tier: SpotTier; note?: string }[] = [
+  { tier: 'large' },
+  { tier: 'medium', note: '少し拡大すると表示' },
+  { tier: 'small', note: '近くを拡大すると表示' },
 ]
+/** タップしたスポットが回る時間（index.css の spot-spin と同じ） */
+const SPIN_MS = 700
+/** 自分のまわりの、チェックインできる円の色 */
+const REACH_COLOR = '#f08c00'
 
 /** 現在地を表す、自分のキャラクター（歩いているように揺れる） */
 function walkerIcon(character: Character): PinIcon {
@@ -155,8 +169,15 @@ function walkerIcon(character: Character): PinIcon {
   }
 }
 
-/** ピンを作る。title は読み上げとマウスを重ねたときの名前。zIndex が大きいほど上に出す */
-function createMarker(icon: PinIcon, at: LngLat, options: { title: string; zIndex?: number; interactive?: boolean }): maplibregl.Marker {
+/**
+ * ピンを作る。title は読み上げとマウスを重ねたときの名前。zIndex が大きいほど上に出す。
+ * onActivate があれば、押したとき（クリック・Enter・スペース）に情報の吹き出しの代わりにそれを行う
+ */
+function createMarker(
+  icon: PinIcon,
+  at: LngLat,
+  options: { title: string; zIndex?: number; interactive?: boolean; onActivate?: () => void },
+): maplibregl.Marker {
   const element = document.createElement('div')
   element.innerHTML = icon.html
   element.title = options.title
@@ -168,9 +189,22 @@ function createMarker(icon: PinIcon, at: LngLat, options: { title: string; zInde
   if (options.zIndex) element.style.zIndex = String(options.zIndex)
   // ピンの左上を、地図上の点から anchor だけずらした位置に置く（Leaflet の iconAnchor と同じ）
   const marker = new maplibregl.Marker({ element, anchor: 'top-left', offset: [-icon.anchor[0], -icon.anchor[1]] }).setLngLat(at)
-  // キーボード（Enter・スペース）でも情報を開け閉めできるようにする
+  const { onActivate } = options
+  if (onActivate) {
+    element.tabIndex = 0
+    element.addEventListener('click', (event) => {
+      // 地図のクリック（開いている吹き出しを閉じる、など）にはしない
+      event.stopPropagation()
+      onActivate()
+    })
+  }
+  // キーボード（Enter・スペース）でも押せるようにする（情報の吹き出しは開け閉め）
   element.addEventListener('keydown', (event) => {
-    if ((event.key === 'Enter' || event.key === ' ') && marker.getPopup()) {
+    if (event.key !== 'Enter' && event.key !== ' ') return
+    if (onActivate) {
+      event.preventDefault()
+      onActivate()
+    } else if (marker.getPopup()) {
       event.preventDefault()
       marker.togglePopup()
     }
@@ -183,8 +217,8 @@ function setMarkerIcon(marker: maplibregl.Marker, icon: PinIcon) {
   marker.setOffset([-icon.anchor[0], -icon.anchor[1]])
 }
 
-/** GPS の誤差の範囲（円）。地図に描くため、円をなぞる多角形にする */
-function accuracyPolygon([lng, lat]: LngLat, radiusM: number): GeoJSON.Feature<GeoJSON.Polygon> {
+/** 自分のまわりの円（地図に描くため、円をなぞる多角形にする） */
+function circlePolygon([lng, lat]: LngLat, radiusM: number): GeoJSON.Feature<GeoJSON.Polygon> {
   const steps = 48
   const dLat = radiusM / 111_320
   const dLng = radiusM / (111_320 * Math.cos((lat * Math.PI) / 180))
@@ -196,7 +230,8 @@ function accuracyPolygon([lng, lat]: LngLat, radiusM: number): GeoJSON.Feature<G
   return { type: 'Feature', properties: {}, geometry: { type: 'Polygon', coordinates: [ring] } }
 }
 
-const ACCURACY_SOURCE = 'me-accuracy'
+/** 自分のまわりの、チェックインできる範囲（半径 REACH_RADIUS_M）の円 */
+const REACH_SOURCE = 'me-reach'
 
 /** 吹き出しと地図の端との余白（px）。下は「スポット一覧」のバーのぶんも空ける */
 const POPUP_MARGIN = 12
@@ -259,7 +294,7 @@ function spotPopup(spot: TouristSpot, visited: boolean, onOpen: () => void): HTM
   popup.innerHTML = `<div style="display:flex;gap:8px;align-items:center">
       <div style="flex:none;width:${iconSize + 10}px;height:${iconSize + 10}px;border-radius:12px;border:2px solid ${TIER_STYLES[spot.tier].hex};background:#fff8ee;display:flex;align-items:center;justify-content:center">${icon}</div>
       <div>
-        <span style="display:inline-block;border-radius:9999px;background:${TIER_STYLES[spot.tier].hex};color:#fff;font-size:11px;font-weight:bold;padding:0 6px 0 3px;vertical-align:middle">${mikansHtml(spot.tier, 12)} ${SPOT_TIERS[spot.tier].label}</span>
+        <span style="display:inline-block;border-radius:9999px;background:${TIER_STYLES[spot.tier].hex};color:#fff;font-size:11px;font-weight:bold;padding:1px 6px;vertical-align:middle">${mikansHtml(spot.tier, 13)}</span>
         <p style="font-weight:bold;font-size:${large ? 16 : 15}px;margin:2px 0 0;line-height:1.3">${escapeHtml(spot.name)}</p>
         <p style="margin:1px 0 0;color:#6b5546;font-size:12px">${escapeHtml(categoryLabel(spotCategory(spot)))}・${escapeHtml(spot.municipality)}・${visited ? '訪問済み' : '未訪問'}</p>
       </div>
@@ -291,6 +326,7 @@ export function SpotMap({
   fullScreen = false,
   hideLegend = false,
   onViewChange,
+  onReach,
 }: {
   /** 画面いっぱいに出す（冒険の画面）。下の「スポット一覧」のぶん、ボタンと出典を上げる */
   fullScreen?: boolean
@@ -316,11 +352,13 @@ export function SpotMap({
   onLocationError?: (code: number) => void
   /** 表示している範囲の中心と拡大率（256px 基準）が変わったとき（小スポットを範囲で読み込むため） */
   onViewChange?: (view: { latitude: number; longitude: number; zoom: number }) => void
+  /** 自分のまわり（半径 REACH_RADIUS_M）の円の中のスポットをタップしたとき（クルンと回ったあと）。チェックインする */
+  onReach?: (target: ArrivalTarget) => void
 }) {
   const container = useRef<HTMLDivElement>(null)
   const map = useRef<maplibregl.Map | null>(null)
   const walker = useRef<maplibregl.Marker | null>(null)
-  const pendingAccuracy = useRef<GeoJSON.Feature<GeoJSON.Polygon> | null>(null)
+  const pendingReach = useRef<GeoJSON.Feature<GeoJSON.Polygon> | null>(null)
   const styleReady = useRef(false)
   const placedMarkers = useRef(new Map<string, maplibregl.Marker>())
   const spotMarkers = useRef(new Map<string, maplibregl.Marker>())
@@ -334,12 +372,12 @@ export function SpotMap({
   const [mapFailed, setMapFailed] = useState(() => !supportsWebGL())
   const navigate = useNavigate()
   // コールバックは毎回新しくなるため、最新のものを ref に入れて使う
-  const callbacks = useRef({ onPosition, onLocationError, onViewChange, navigate, onSmallSpotDemo })
+  const callbacks = useRef({ onPosition, onLocationError, onViewChange, navigate, onSmallSpotDemo, onReach })
   const characterRef = useRef(character)
   useEffect(() => {
-    callbacks.current = { onPosition, onLocationError, onViewChange, navigate, onSmallSpotDemo }
+    callbacks.current = { onPosition, onLocationError, onViewChange, navigate, onSmallSpotDemo, onReach }
     characterRef.current = character
-  }, [onPosition, onLocationError, onViewChange, navigate, onSmallSpotDemo, character])
+  }, [onPosition, onLocationError, onViewChange, navigate, onSmallSpotDemo, onReach, character])
 
   // 地図（1 回だけ作る）
   useEffect(() => {
@@ -375,10 +413,16 @@ export function SpotMap({
     m.setStyle(MAP_STYLE_URL, { transformStyle: (_previous, next) => japaneseLabels(next) })
     m.on('load', () => {
       styleReady.current = true
-      m.addSource(ACCURACY_SOURCE, { type: 'geojson', data: { type: 'FeatureCollection', features: [] } })
-      m.addLayer({ id: 'me-accuracy-fill', type: 'fill', source: ACCURACY_SOURCE, paint: { 'fill-color': '#4cc3d9', 'fill-opacity': 0.12 } })
-      m.addLayer({ id: 'me-accuracy-line', type: 'line', source: ACCURACY_SOURCE, paint: { 'line-color': '#2aa5bd', 'line-width': 1 } })
-      if (pendingAccuracy.current) (m.getSource(ACCURACY_SOURCE) as maplibregl.GeoJSONSource).setData(pendingAccuracy.current)
+      m.addSource(REACH_SOURCE, { type: 'geojson', data: { type: 'FeatureCollection', features: [] } })
+      m.addLayer({ id: 'me-reach-fill', type: 'fill', source: REACH_SOURCE, paint: { 'fill-color': '#ffb000', 'fill-opacity': 0.14 } })
+      // オレンジの点線（線の太さ 3 に対して 8px・6px の間隔。Leaflet のときと同じ見た目）
+      m.addLayer({
+        id: 'me-reach-line',
+        type: 'line',
+        source: REACH_SOURCE,
+        paint: { 'line-color': REACH_COLOR, 'line-width': 3, 'line-dasharray': [8 / 3, 2] },
+      })
+      if (pendingReach.current) (m.getSource(REACH_SOURCE) as maplibregl.GeoJSONSource).setData(pendingReach.current)
     })
     // 地図のデータが読めない（通信の失敗など）ときも、ピンと操作は使えるようにする。エラーの内容は出さない
     m.on('error', () => undefined)
@@ -411,6 +455,17 @@ export function SpotMap({
   const spotsKey = spots.map((s) => s.spotId).join(',')
   const smallKey = smallSpots.map((s) => s.osmId).join(',')
   const claimedKey = [...claimedSmallSpotIds].sort().join(',')
+  // 円の中にあるスポット（s:中・大の ID / m:小の OSM ID）。受け取り済みの小スポットは入れない
+  const [myPosition, setMyPosition] = useState<MapPosition | null>(null)
+  const reachKey = useMemo(() => {
+    if (!myPosition) return ''
+    const claimed = new Set(claimedSmallSpotIds)
+    const keys = [
+      ...spots.filter((s) => distanceMeters(myPosition, s) <= REACH_RADIUS_M).map((s) => `s:${s.spotId}`),
+      ...smallSpots.filter((s) => !claimed.has(s.osmId) && distanceMeters(myPosition, s) <= REACH_RADIUS_M).map((s) => `m:${s.osmId}`),
+    ]
+    return keys.sort().join(',')
+  }, [myPosition, spots, smallSpots, claimedSmallSpotIds])
   const dataRef = useRef({ spots, smallSpots })
   useEffect(() => {
     dataRef.current = { spots, smallSpots }
@@ -421,6 +476,18 @@ export function SpotMap({
     const { spots: majorSpots, smallSpots: small } = dataRef.current
     const visited = new Set(visitedKey ? visitedKey.split(',') : [])
     const claimed = new Set(claimedKey ? claimedKey.split(',') : [])
+    const reach = new Set(reachKey ? reachKey.split(',') : [])
+    // 円の中のスポットをタップ：クルンと回ってから、チェックインする（回っている間は二重に押せない）
+    const spinThenReach = (marker: maplibregl.Marker, target: ArrivalTarget) => {
+      const el = marker.getElement()
+      if (el.classList.contains('spot-spin')) return
+      el.classList.add('spot-spin')
+      playSound('tap')
+      window.setTimeout(() => {
+        el.classList.remove('spot-spin')
+        callbacks.current.onReach?.(target)
+      }, SPIN_MS)
+    }
     const points: Supercluster.PointFeature<PointProps>[] = [
       ...majorSpots.map((spot, index) => ({
         type: 'Feature' as const,
@@ -484,46 +551,47 @@ export function SpotMap({
             const t = tierOf(leaf.properties)
             return TIER_RANK[t] < TIER_RANK[acc] ? t : acc
           }, 'small')
-          const marker = add(createMarker(clusterIcon(props.point_count, top), [lng, lat], { title: `${props.point_count}か所のスポット`, zIndex: 300 }))
           const clusterId = props.cluster_id
+          // 押すと、まとめがほどける拡大率まで寄る
           const expand = () =>
             m.easeTo({ center: [lng, lat], zoom: toMapZoom(Math.max(zoom + 1, Math.min(index.getClusterExpansionZoom(clusterId), 18))) })
-          const element = marker.getElement()
-          element.tabIndex = 0
-          element.addEventListener('click', (event) => {
-            event.stopPropagation()
-            expand()
-          })
-          element.addEventListener('keydown', (event) => {
-            if (event.key === 'Enter' || event.key === ' ') {
-              event.preventDefault()
-              expand()
-            }
-          })
+          add(createMarker(clusterIcon(props.point_count, top), [lng, lat], { title: `${props.point_count}か所のスポット`, zIndex: 300, onActivate: expand }))
           continue
         }
         const p = props as PointProps
         if (p.kind === 'spot') {
           const spot = majorSpots[p.index]
           const isVisited = visited.has(spot.spotId)
-          const icon = spotIcon(spot, isVisited)
-          const marker = add(
-            createMarker(icon, [spot.longitude, spot.latitude], { title: spot.name, zIndex: spot.tier === 'large' ? 500 : 200 }).setPopup(
+          const reachable = reach.has(`s:${spot.spotId}`)
+          const icon = spotIcon(spot, isVisited, reachable)
+          const at: LngLat = [spot.longitude, spot.latitude]
+          let marker: maplibregl.Marker
+          if (reachable) {
+            // 円の中なら、タップでチェックイン（情報の吹き出しは出さない）。自分のキャラ（1000）より手前に出して押しやすくする
+            marker = createMarker(icon, at, {
+              title: `${spot.name}（タップでチェックイン）`,
+              zIndex: 1100,
+              onActivate: () => spinThenReach(marker, { tier: spot.tier as 'large' | 'medium', spot }),
+            })
+          } else {
+            marker = createMarker(icon, at, { title: spot.name, zIndex: spot.tier === 'large' ? 500 : 200 }).setPopup(
               makePopup(
                 spotPopup(spot, isVisited, () => callbacks.current.navigate(`/adventure/spots/${spot.spotId}`)),
                 icon.popupOffset,
               ),
-            ),
-          )
+            )
+          }
+          add(marker)
           markers.set(spot.spotId, marker)
         } else {
           const spot = small[p.index]
           const isClaimed = claimed.has(spot.osmId)
           const content = document.createElement('div')
-          content.innerHTML = `<p style="margin:0"><span style="display:inline-block;border-radius:9999px;background:${TIER_STYLES.small.hex};color:#fff;font-size:11px;font-weight:bold;padding:0 6px 0 3px;vertical-align:middle">${mikansHtml('small', 12)} 小スポット</span>${isClaimed ? '<span style="margin-left:4px;font-size:11px;color:#2e7d32;font-weight:bold">受け取り済み（時間をあけるとまた）</span>' : ''}</p>
+          content.innerHTML = `<p style="margin:0"><span style="display:inline-block;border-radius:9999px;background:${TIER_STYLES.small.hex};color:#fff;font-size:11px;font-weight:bold;padding:1px 6px;vertical-align:middle">${mikansHtml('small', 13)}</span>${isClaimed ? '<span style="margin-left:4px;font-size:11px;color:#2e7d32;font-weight:bold">受け取り済み（時間をあけるとまた）</span>' : ''}</p>
             <p style="font-weight:bold;font-size:14px;margin:2px 0 0">${escapeHtml(spot.name)}</p>
             <p style="margin:1px 0 0;color:#6b5546;font-size:12px">${escapeHtml(spot.category)}・${escapeHtml(tierRewardText('small'))}</p>`
-          const icon = smallSpotIcon(isClaimed)
+          const reachable = reach.has(`m:${spot.osmId}`)
+          const icon = smallSpotIcon(isClaimed, reachable)
           const popup = makePopup(content, icon.popupOffset)
           if (callbacks.current.onSmallSpotDemo && !isClaimed) {
             const button = document.createElement('button')
@@ -536,7 +604,17 @@ export function SpotMap({
             })
             content.appendChild(button)
           }
-          add(createMarker(icon, [spot.longitude, spot.latitude], { title: spot.name, zIndex: 100 }).setPopup(popup))
+          const at: LngLat = [spot.longitude, spot.latitude]
+          if (reachable) {
+            const marker: maplibregl.Marker = createMarker(icon, at, {
+              title: `${spot.name}（タップでチェックイン）`,
+              zIndex: 1100,
+              onActivate: () => spinThenReach(marker, { tier: 'small', spot }),
+            })
+            add(marker)
+          } else {
+            add(createMarker(icon, at, { title: spot.name, zIndex: 100 }).setPopup(popup))
+          }
         }
       }
       for (const [key, marker] of placed) {
@@ -549,7 +627,7 @@ export function SpotMap({
     renderPins.current = render
     render()
     if (reopenKey) placed.get(reopenKey)?.togglePopup()
-  }, [visitedKey, spotsKey, smallKey, claimedKey])
+  }, [visitedKey, spotsKey, smallKey, claimedKey, reachKey])
 
   // キャラクターの見た目が変わったら、現在地のアイコンを差し替える
   useEffect(() => {
@@ -568,15 +646,17 @@ export function SpotMap({
         }
         lastPosition.current = next
         setHasPosition(true)
+        setMyPosition(next)
         callbacks.current.onPosition?.(next)
         const m = map.current
         if (!m) return
         const at: LngLat = [next.longitude, next.latitude]
         if (walker.current) walker.current.setLngLat(at)
         else walker.current = createMarker(walkerIcon(characterRef.current), at, { title: '現在地', zIndex: 1000, interactive: false }).addTo(m)
-        // GPS の誤差の範囲を薄い円で示す（地図の style を読み込む前なら、読み込んだ後に描く）
-        pendingAccuracy.current = accuracyPolygon(at, next.accuracyM)
-        if (styleReady.current) (m.getSource(ACCURACY_SOURCE) as maplibregl.GeoJSONSource | undefined)?.setData(pendingAccuracy.current)
+        // 自分のまわりの円（半径 REACH_RADIUS_M）。この中のスポットをタップするとチェックインできる
+        // （地図の style を読み込む前なら、読み込んだ後に描く）
+        pendingReach.current = circlePolygon(at, REACH_RADIUS_M)
+        if (styleReady.current) (m.getSource(REACH_SOURCE) as maplibregl.GeoJSONSource | undefined)?.setData(pendingReach.current)
         // 最初の 1 回だけ、愛媛県内にいれば現在地に地図を寄せる（拡大率 16：小スポットのピンも見える）
         if (!centeredOnMe.current && inEhime(at)) {
           centeredOnMe.current = true
@@ -647,12 +727,21 @@ export function SpotMap({
             <span className="flex w-[2.4rem] shrink-0 justify-end">
               <TierMikans tier={row.tier} size={15} />
             </span>
-            <span>
-              {row.label}
-              {row.note && <span className="block text-[0.6rem] font-normal text-ink-soft">{row.note}</span>}
-            </span>
+            {row.note && <span className="text-[0.6rem] font-normal text-ink-soft">{row.note}</span>}
           </p>
         ))}
+        {hasPosition && (
+          <p className="mt-0.5 flex items-center gap-1.5 border-t border-ink/15 pt-1">
+            <span aria-hidden="true" className="flex w-[2.4rem] shrink-0 justify-end">
+              <span className="size-4 rounded-full border-[3px] border-dashed bg-[#ffb000]/20" style={{ borderColor: REACH_COLOR }} />
+            </span>
+            <span className="text-[0.6rem]">
+              円の中をタップで
+              <br />
+              チェックイン
+            </span>
+          </p>
+        )}
       </div>
       <div
         hidden={mapFailed}

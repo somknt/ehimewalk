@@ -2,7 +2,8 @@
 import { distanceMeters, type LatLng } from './geo'
 import { exchangePrice } from './mikanPoints'
 import type { Rarity, SpotTier } from './types'
-import { MAX_ACCEPTABLE_ACCURACY_M, type CheckInJudgement, type PositionReading } from './checkin'
+import { MAX_ACCEPTABLE_ACCURACY_M, REACH_RADIUS_M, type CheckInJudgement, type PositionReading } from './checkin'
+export { REACH_RADIUS_M }
 
 /**
  * 再獲得を 1 回に限る期間
@@ -32,8 +33,8 @@ export const SPOT_TIERS: Record<SpotTier, TierInfo> = {
 
 /** 小スポットで報酬を受け取れるのは、1 日あわせてこの数まで */
 export const SMALL_SPOT_DAILY_LIMIT = 10
-/** 小スポットのチェックイン半径 */
-export const SMALL_SPOT_RADIUS_M = 50
+/** 小スポットのチェックイン半径（円と同じ 80m。サーバーは supabase/migrations/016_reach_80m.sql） */
+export const SMALL_SPOT_RADIUS_M = REACH_RADIUS_M
 /** 小スポットで、GPS の誤差として足す距離の上限 */
 export const SMALL_SPOT_ACCURACY_CAP_M = 30
 
@@ -45,11 +46,11 @@ export function tierMikanLabel(tier: SpotTier): string {
   return `${SPOT_TIERS[tier].label}（みかん${TIER_MIKANS[tier]}個）`
 }
 
-/** 表示の色（Tailwind のクラス）。大：金、中：青、小：緑 */
+/** 表示の色（Tailwind のクラス。2026-12-08 決定）。みかん 3 個（大）：濃いオレンジ、2 個（中）：黄色、1 個（小）：黄緑 */
 export const TIER_STYLES: Record<SpotTier, { badge: string; ring: string; banner: string; hex: string }> = {
-  large: { badge: 'border-mikan-600 bg-mikan-100 text-mikan-800', ring: 'border-mikan-500', banner: 'bg-mikan-500', hex: '#e0a100' },
-  medium: { badge: 'border-seto-600 bg-seto-100 text-seto-700', ring: 'border-seto-500', banner: 'bg-seto-500', hex: '#2a7fd4' },
-  small: { badge: 'border-leaf-600 bg-leaf-100 text-leaf-700', ring: 'border-leaf-500', banner: 'bg-leaf-500', hex: '#4caf50' },
+  large: { badge: 'border-orange-700 bg-orange-100 text-orange-900', ring: 'border-orange-600', banner: 'bg-orange-600', hex: '#e8590c' },
+  medium: { badge: 'border-yellow-500 bg-yellow-100 text-yellow-900', ring: 'border-yellow-400', banner: 'bg-yellow-500', hex: '#f5c518' },
+  small: { badge: 'border-lime-600 bg-lime-100 text-lime-900', ring: 'border-lime-500', banner: 'bg-lime-500', hex: '#8cc63f' },
 }
 
 /** 再獲得の条件の説明 */

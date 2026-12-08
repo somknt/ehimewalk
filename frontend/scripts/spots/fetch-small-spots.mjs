@@ -248,7 +248,7 @@ begin;
 insert into public.spots (spot_id, name, prefecture_code, municipality_code, municipality, region, latitude, longitude,
                           checkin_radius_m, kind, tags, reward_item_id, tier, category, source, source_id, source_url, verified_at, is_active)
 select 'osm_' || replace(v.osm_id, '/', '_'), v.name, '38', v.code, m.name, m.region, v.lat, v.lon,
-       50, (case when v.category in (${KIND_SHOP.map(sqlString).join(', ')}) then 'shop' else 'landmark' end)::public.spot_kind, '{}', null, 'small', v.category,
+       80, (case when v.category in (${KIND_SHOP.map(sqlString).join(', ')}) then 'shop' else 'landmark' end)::public.spot_kind, '{}', null, 'small', v.category,
        'osm', v.osm_id, 'https://www.openstreetmap.org/' || v.osm_id, ${sqlString(fetchedAt)}::timestamptz, true
   from (values
 ${part.map((s) => `  (${sqlString(s.osmId)}, ${sqlString(s.name)}, '${s.municipalityCode}', ${s.lat}, ${s.lon}, '${s.category}')`).join(',\n')}
