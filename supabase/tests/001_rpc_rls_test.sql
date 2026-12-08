@@ -163,9 +163,9 @@ select ewq_test.ok(public.equip_item('head', null) -> 'equipped' -> 'head' is nu
 select ewq_test.ok((public.check_in('matsuyama_castle', 33.8456, 132.7656, 10) ->> 'firstVisit')::boolean, '現地でチェックインできる');
 -- 関数の書き込みは、同じ文の中の別の問い合わせからは見えないため、文を分けて確かめる
 select ewq_test.ok(not exists (select 1 from public.inventory where item_id = 'head_castle_kabuto'), 'チェックインだけでは限定アイテムはもらえない');
-select ewq_test.ok((public.exchange_spot_item('matsuyama_castle') ->> 'cost')::integer = 600, '訪れたスポットの限定アイテム（SR）を 600 みかんポイントで交換できる');
+select ewq_test.ok((public.exchange_spot_item('matsuyama_castle') ->> 'cost')::integer = 60, '訪れたスポットの限定アイテム（SR）を 60 みかんポイントで交換できる');
 select ewq_test.ok(exists (select 1 from public.inventory where item_id = 'head_castle_kabuto')
-                   and (public.get_point_balance() ->> 'mikanPoints')::integer = 123, '交換すると持ち物に入り、ポイントが減る');
+                   and (public.get_point_balance() ->> 'mikanPoints')::integer = 663, '交換すると持ち物に入り、ポイントが減る');
 select ewq_test.ok(not (public.check_in('matsuyama_castle', 33.8456, 132.7656, 10) ->> 'firstVisit')::boolean, '2回目は限定アイテムなし');
 select ewq_test.ok((public.check_in('dogo_onsen_honkan', 35.68, 139.76, 10) ->> 'status') = 'too_far', '遠い場所からはチェックインできない');
 select ewq_test.ok((public.check_in('dogo_onsen_honkan', 33.852, 132.7864, 500) ->> 'status') = 'low_accuracy', '誤差が200mを超えると判定しない');

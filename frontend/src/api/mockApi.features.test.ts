@@ -160,20 +160,20 @@ describe('チェックイン', () => {
     expect(JSON.stringify(stored().visits)).not.toContain('132.7864')
   })
 
-  it('訪れたスポットの限定アイテムを、みかんポイントで交換できる（SR は 600）', async () => {
+  it('訪れたスポットの限定アイテムを、みかんポイントで交換できる（SR は 60）', async () => {
     const api = createApi()
     // 訪れる前は交換できない
     await expect(api.exchangeSpotItem('dogo_onsen_honkan')).rejects.toMatchObject({ code: 'invalid_input' })
     await api.checkIn(dogo)
-    // ポイントが足りない（50,000 歩 = 500 ポイント）
-    for (let i = 0; i < 5; i++) await api.demo!.addSteps(10000)
+    // ポイントが足りない（5,000 歩 = 50 ポイント）
+    await api.demo!.addSteps(5000)
     await expect(api.exchangeSpotItem('dogo_onsen_honkan')).rejects.toMatchObject({ code: 'insufficient_points' })
     expect((await api.getInventory()).map((i) => i.itemId)).not.toContain('top_onsen_yukata')
-    await api.demo!.addSteps(10000) // 60,000 歩 = 600 ポイント
+    await api.demo!.addSteps(1000) // 6,000 歩 = 60 ポイント
     const seen: number[] = []
     api.onBalanceChange((b) => seen.push(b.mikanPoints))
     const result = await api.exchangeSpotItem('dogo_onsen_honkan')
-    expect(result).toMatchObject({ itemId: 'top_onsen_yukata', exchanged: true, cost: 600, balance: { mikanPoints: 0 } })
+    expect(result).toMatchObject({ itemId: 'top_onsen_yukata', exchanged: true, cost: 60, balance: { mikanPoints: 0 } })
     expect(seen).toEqual([0])
     expect((await createApi().getInventory()).map((i) => i.itemId)).toContain('top_onsen_yukata')
     // 持っているものは交換し直さない
@@ -185,11 +185,11 @@ describe('チェックイン', () => {
   it('連打しても、みかんポイントで 2 回交換されない', async () => {
     const api = createApi()
     await api.checkIn(dogo)
-    // 100,000 歩 = 1,000 ポイント（1 日に受け付ける上限ちょうど）
-    for (let i = 0; i < 10; i++) await api.demo!.addSteps(10000)
+    // 10,000 歩 = 100 ポイント
+    await api.demo!.addSteps(10000)
     const results = await Promise.all([api.exchangeSpotItem('dogo_onsen_honkan'), api.exchangeSpotItem('dogo_onsen_honkan')])
     expect(results.filter((r) => r.exchanged)).toHaveLength(1)
-    expect((await api.getPointBalance()).mikanPoints).toBe(400)
+    expect((await api.getPointBalance()).mikanPoints).toBe(40)
   })
 
   it('AI経由の訪問は、サーバーが提案したクエストのスポットだけ認める', async () => {

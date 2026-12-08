@@ -12,7 +12,18 @@
 -- - 合言葉はデータベースに SHA-256 のハッシュだけを保存する（元の値は保存しない）
 -- - 回数の制限はない（合言葉を作るのは 10 分に 20 回まで。連打やいたずらを防ぐため）
 -- - 012 を実行し直したら、この 014 も実行し直す（データの削除で合言葉の記録も消すため。012 の reset_user_data を置き換える）
+-- - 015 を実行したあとは、実行し直さない（歩数を数える条件が外れるため、下で止める）
 -- =============================================================================
+-- 015 を実行済みなら、ここで止める（このあとの文は実行されない）
+do $$
+begin
+  if exists (select 1 from pg_catalog.pg_proc p join pg_catalog.pg_namespace n on n.oid = p.pronamespace
+              where n.nspname = 'private' and p.proname = 'mikan_points_rescaled_015') then
+    raise exception '014 は、015 を実行したあとは実行し直せません'
+      using hint = '歩数を数える条件（登録した日から・アプリを開いた日とその次の日だけ）が外れるためです。関数を作り直したいときは、015 を実行し直してください。';
+  end if;
+end;
+$$;
 
 -- ---- 合言葉 ----
 create table if not exists public.step_import_tokens (

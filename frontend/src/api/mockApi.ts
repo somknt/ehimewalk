@@ -558,8 +558,10 @@ export function normalizeDb(raw: unknown, now: Date = new Date()): MockDb | null
     : Math.max(0, transactions.reduce((sum, t) => sum + t.amount, 0))
   const stepRecords = normalizeStepRecords(raw.stepRecords)
   const mikanTransactions = normalizeMikanTransactions(raw.mikanTransactions)
+  // 2026-12-08 より前（10 歩 = 1）の保存データは、持っているみかんポイントも 10 分の 1 にする（サーバーの 015 と同じ）
+  const rescale = raw.stepMikanAwards !== undefined && raw.stepsPerMikanPoint !== STEPS_PER_POINT ? 10 : 1
   const mikanPoints = isNonNegativeInt(raw.mikanPoints)
-    ? raw.mikanPoints
+    ? Math.floor(raw.mikanPoints / rescale)
     : Math.max(0, mikanTransactions.reduce((sum, t) => sum + t.amount, 0))
   return {
     version: CURRENT_VERSION,

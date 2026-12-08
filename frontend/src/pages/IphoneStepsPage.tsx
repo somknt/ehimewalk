@@ -80,7 +80,7 @@ export function IphoneStepsPage() {
       <Link to="/" className="inline-block font-bold text-seto-700 underline">
         ← ホームへもどる
       </Link>
-      <PageTitle lead="iPhoneの「ヘルスケア」が一日中数えている歩数を、アプリを閉じていた間の分も取り込めます。無料で、回数の制限もありません。">
+      <PageTitle lead="iPhoneの「ヘルスケア」が一日中数えている歩数を、アプリを閉じていた間の分も取り込めます（アプリを開いた日と、その次の日の分）。無料で、回数の制限もありません。">
         iPhoneの歩数を取り込む
       </PageTitle>
 
@@ -117,16 +117,16 @@ export function IphoneStepsPage() {
             ) : (
               <p className="text-sm">まだ取り込んでいません。はじめての方は、下の「はじめての設定」から進めてください。</p>
             )}
-            {since !== null && since >= 2 && (
+            {since !== null && since >= 1 && (
               <p className="mt-2 rounded-lg border-2 border-mikan-600 bg-mikan-50 px-3 py-2 text-sm font-bold text-mikan-800">
-                {since}日間取り込んでいません。みかんポイントが付くのは直近7日分の歩数なので、早めに取り込みましょう。
+                {since}日間取り込んでいません。アプリを2日続けて開かないと、その間の歩数は数えられません。毎日アプリを開いて取り込みましょう。
               </p>
             )}
             <div className="mt-3">
               <IphoneImportButton onReturned={reload} />
             </div>
             <p className="mt-2 text-xs text-ink-soft">
-              何回押しても大丈夫です。同じ日の歩数は大きいほうの値で上書きされ、二重には数えません。みかんポイントは直近7日分の歩数に付きます。
+              何回押しても大丈夫です。同じ日の歩数は大きいほうの値で上書きされ、二重には数えません。数えるのは、登録した日から後の、アプリを開いた日とその次の日の歩数です（100歩で1みかんポイント）。
             </p>
           </>
         )}

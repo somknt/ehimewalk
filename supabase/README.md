@@ -147,7 +147,7 @@ select public.admin_set_demo_account('<ユーザーの UUID>', true);
 | `tests/012_mikan_points_test.sql` | 012 の動作確認（最後に ROLLBACK） | |
 | `migrations/013_close_stale_small_spots.sql` | なくなったお店（サークルK・サンクス 22 件）と、お店の出入口・駐車場入口の点 3 件を、小スポットから外す（`is_active = false`。記録は消さない）。何回実行してもよい | 手で書いたもの |
 | `migrations/014_iphone_step_import.sql` | iPhone のヘルスケアの歩数を「ショートカット」で取り込む（10 分だけ使える 1 回限りの合言葉 `create_step_import_token`、合言葉で受け取る `import_steps_with_token`、`get_step_import_status`）。`sync_steps` の中身を `private.sync_steps_core` に移した。説明は `docs/iphone-shortcut.md` | 手で書いたもの |
-| `migrations/015_mikan_points_per_100_steps.sql` | みかんポイントを 100 歩 = 1 にする（前は 10 歩 = 1）。付与済みの数は、はじめて実行したときだけ 10 で割る。残高と交換のポイントは変えない。015 のあとに 012 を実行し直すと止まる | 手で書いたもの |
+| `migrations/015_mikan_points_per_100_steps.sql` | みかんポイントを 100 歩 = 1 にする（前は 10 歩 = 1）。交換のポイントも 10 分の 1（N 20・R 30・SR 60・SSR 100）。持っているポイントと付与済みの数は、はじめて実行したときだけ 10 で割る。数える歩数は、登録した日から後の、アプリを開いた日とその次の日だけ（デモ用アカウントは除く）。015 のあとに 012・014 を実行し直すと止まる。002〜006 などを実行し直したら、最後に 015 を実行し直す | 手で書いたもの |
 | `tests/015_mikan_points_per_100_steps_test.sql` | 015 の動作確認（最後に ROLLBACK）。012 のテストは 015 のあとは通らない | |
 
 - 012（2026-12-04 に本番で実行済み）：実行するまでの歩数はコインでもらい済みなので、みかんポイントはさかのぼって付けない。いままでのコインと、持っている限定アイテムはそのまま。012 のあとに 011 を実行し直すと止まる（チェックインが限定アイテムを無料で配る形に戻るため）

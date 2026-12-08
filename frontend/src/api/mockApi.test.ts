@@ -121,11 +121,11 @@ describe('歩数とみかんポイント', () => {
       }),
     )
     const api = createApi()
-    // 付与済みは floor(319 * 10 / 100) = 31 になる。持っているポイントは減らさない
-    expect(await api.getPointBalance()).toMatchObject({ mikanPoints: 319, todayStepPoints: 31 })
+    // 付与済みは floor(319 * 10 / 100) = 31、持っているポイントも 10 分の 1（319 → 31）になる
+    expect(await api.getPointBalance()).toMatchObject({ mikanPoints: 31, todayStepPoints: 31 })
     expect((await earn(api, 3192)).awardedPoints).toBe(0)
     expect((await earn(api, 3300)).awardedPoints).toBe(2)
-    expect(await api.getPointBalance()).toMatchObject({ mikanPoints: 321, todayStepPoints: 33 })
+    expect(await api.getPointBalance()).toMatchObject({ mikanPoints: 33, todayStepPoints: 33 })
   })
 })
 
