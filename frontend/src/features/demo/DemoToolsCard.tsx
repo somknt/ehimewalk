@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react'
 import { api, ApiError, DEMO_COIN_AMOUNTS, DEMO_STEP_AMOUNTS, type DemoHistoryEntry, type DemoTools } from '../../api'
 import { ActionError, Badge, Card, CardTitle } from '../../components/ui'
-import { tourStore, useTour } from '../tour/tourStore'
 
 const formatTime = (iso: string) =>
   new Intl.DateTimeFormat('ja-JP', { timeZone: 'Asia/Tokyo', month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' }).format(
@@ -10,7 +9,7 @@ const formatTime = (iso: string) =>
 
 /**
  * 発表・動作確認用のデモ操作（コイン・歩数の追加。歩数はみかんポイントになる）。
- * モック API（端末内で動く版）でだけ表示する。本番の API では api.demo が null になるため何も出ない。
+ * 管理者ツールにだけ出す（公開版では管理者のアカウントのときだけ api.demo がある。サーバーも管理者かを確かめる）。
  */
 export function DemoToolsCard({ onStepsChanged }: { onStepsChanged?: () => void }) {
   const demo = api.demo
@@ -19,7 +18,6 @@ export function DemoToolsCard({ onStepsChanged }: { onStepsChanged?: () => void 
 }
 
 function DemoToolsPanel({ demo, onStepsChanged }: { demo: DemoTools; onStepsChanged?: () => void }) {
-  const tour = useTour()
   const [busy, setBusy] = useState(false)
   const [message, setMessage] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
@@ -44,7 +42,7 @@ function DemoToolsPanel({ demo, onStepsChanged }: { demo: DemoTools; onStepsChan
       setMessage(await action())
       setHistory(await demo.getHistory(5))
     } catch (e) {
-      setError(e instanceof ApiError ? e.userMessage : 'デモ操作に失敗しました。')
+      setError(e instanceof ApiError ? e.userMessage : 'テスト用の操作に失敗しました。')
     } finally {
       setBusy(false)
     }
@@ -52,15 +50,10 @@ function DemoToolsPanel({ demo, onStepsChanged }: { demo: DemoTools; onStepsChan
 
   return (
     <Card className="border-dashed bg-seto-50">
-      <CardTitle aside={<Badge tone="seto">デモ用</Badge>}>デモ操作</CardTitle>
+      <CardTitle aside={<Badge tone="seto">管理者</Badge>}>テスト用の操作</CardTitle>
       <p className="text-sm text-ink-soft">
-        発表や動作確認のための操作です。ここで追加した歩数は「デモ操作で追加」として区別して記録し、正式ランキングには入りません。
+        発表や動作確認のための操作です（管理者の自分のアカウントだけに効きます）。ここで追加した歩数は「テストで追加」として区別して記録し、正式ランキングには入りません。
       </p>
-      {!tour.active && (
-        <button type="button" onClick={() => tourStore.start()} className="mt-2 text-sm font-bold text-seto-700 underline">
-          操作ガイドを最初から見る
-        </button>
-      )}
 
       <p className="mt-3 text-sm font-bold">コインを追加</p>
       <div className="mt-1 grid grid-cols-3 gap-2">
@@ -111,7 +104,7 @@ function DemoToolsPanel({ demo, onStepsChanged }: { demo: DemoTools; onStepsChan
 
       {history.length > 0 && (
         <details className="mt-2 text-sm">
-          <summary className="cursor-pointer py-1 font-bold">最近のデモ操作</summary>
+          <summary className="cursor-pointer py-1 font-bold">最近のテスト用の操作</summary>
           <ul className="mt-1 space-y-0.5">
             {history.map((entry) => (
               <li key={entry.id} className="flex justify-between gap-2">

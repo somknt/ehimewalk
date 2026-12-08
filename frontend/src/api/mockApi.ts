@@ -65,6 +65,9 @@ import {
   type FriendRelation,
   type FriendsData,
   type DemoCoinAmount,
+  type AdminApi,
+  type AdminDashboard,
+  type AdminUserLookup,
   type DemoHistoryEntry,
   type DemoStepAmount,
   type DemoTools,
@@ -752,6 +755,8 @@ export class MockGameApi implements GameApi {
   readonly mode = 'mock' as const
   readonly persistent: boolean
   readonly demo: DemoTools | null
+  /** お試し版（端末内で動く版）では、この端末の人が管理者（集計はこの端末のデータだけ） */
+  readonly admin: AdminApi | null
   private readonly storage: KeyValueStorage
   private readonly provider: StepDataProvider | undefined
   private readonly latencyMs: number | undefined
@@ -775,6 +780,7 @@ export class MockGameApi implements GameApi {
     // import.meta.env.DEV は本番ビルドで false に置き換わるため、本番ではデモ操作の入口ができない
     // モック（端末内で動く版）では公開版でもデモ操作を使える。本番の API（HttpGameApi）には作らない
     this.demo = (options.enableDemoTools ?? true) ? this.createDemoTools() : null
+    this.admin = (options.enableDemoTools ?? true) ? this.createAdminApi() : null
   }
 
   // ---- 保存 ----
@@ -1770,6 +1776,107 @@ export class MockGameApi implements GameApi {
   }
 
   // ---- デモ操作（開発モードのみ） ----
+
+  /** お試し版の管理者ツール：この端末のデータだけで集計する（サーバーの admin_get_dashboard と同じ形） */
+  private createAdminApi(): AdminApi {
+    return {
+      getDashboard: () =>
+        this.simulateNetwork((): AdminDashboard => {
+          const db = this.loadDb()
+          const now = this.now()
+          const today = toJstDateKey(now)
+          const days14 = dateRange(addDays(today, -13), today)
+          const within = (date: DateKey, n: number) => date > addDays(today, -n) && date <= today
+          const records = Object.values(db.stepRecords)
+          const visits = Object.values(db.visits)
+          const rewards = db.transactions.filter((t) => t.reason === 'spot_reward' && t.refKey)
+          const rewardDate = (t: PointTransaction) => toJstDateKey(new Date(t.createdAt))
+          const created = toJstDateKey(new Date(db.profile.createdAt))
+          const bySource: Record<string, number> = {}
+          for (const r of records) if (within(r.date, 7)) bySource[r.source] = (bySource[r.source] ?? 0) + 1
+          const spotVisits = visits.map((v) => ({ v, spot: getSpot(v.spotId) })).filter((x) => x.spot)
+          const muni = new Map<string, number>()
+          for (const { spot } of spotVisits) muni.set(spot!.municipality, (muni.get(spot!.municipality) ?? 0) + 1)
+          const week = records.filter((r) => within(r.date, 7) && r.steps > 0)
+          return {
+            generatedAt: now.toISOString(),
+            today,
+            users: { total: db.profile.onboarded ? 1 : 0, newToday: created === today ? 1 : 0, new7d: within(created, 7) ? 1 : 0, excluded: 0 },
+            active: {
+              today: db.activeDates.includes(today) ? 1 : 0,
+              d7: db.activeDates.some((d) => within(d, 7)) ? 1 : 0,
+              d30: db.activeDates.some((d) => within(d, 30)) ? 1 : 0,
+            },
+            steps: {
+              today: db.stepRecords[today]?.steps ?? 0,
+              d7: week.reduce((sum, r) => sum + r.steps, 0),
+              avgPerUserDay7d: week.length ? Math.round(week.reduce((sum, r) => sum + r.steps, 0) / week.length) : 0,
+              bySource7d: bySource,
+            },
+            checkIns: {
+              today: rewards.filter((t) => rewardDate(t) === today).length,
+              d7: rewards.filter((t) => within(rewardDate(t), 7)).length,
+              small7d: rewards.filter((t) => within(rewardDate(t), 7) && t.refKey!.startsWith('small:')).length,
+              spot7d: rewards.filter((t) => within(rewardDate(t), 7) && !t.refKey!.startsWith('small:')).length,
+              verified7d: 0,
+            },
+            visits: {
+              total: visits.length,
+              viaAiQuest: visits.filter((v) => v.via === 'ai_quest').length,
+              viaList: visits.filter((v) => v.via === 'list').length,
+              municipalities: muni.size,
+            },
+            aiQuests7d: db.questLog.filter((q) => within(toJstDateKey(new Date(q.createdAt)), 7)).length,
+            gachaDraws7d: gachaDrawCount(db),
+            iphoneImports7d: 0,
+            daily: days14.map((date) => ({
+              date,
+              activeUsers: db.activeDates.includes(date) ? 1 : 0,
+              steps: db.stepRecords[date]?.steps ?? 0,
+              checkIns: rewards.filter((t) => rewardDate(t) === date).length,
+              newUsers: created === date ? 1 : 0,
+            })),
+            topSpots: spotVisits.slice(0, 10).map(({ v, spot }) => ({
+              spotId: spot!.spotId,
+              name: spot!.name,
+              tier: spot!.tier,
+              municipality: spot!.municipality,
+              visits: 1,
+              viaAiQuest: v.via === 'ai_quest' ? 1 : 0,
+            })),
+            byMunicipality: [...muni.entries()].map(([municipality, n]) => ({ municipality, visits: n })).sort((a, b) => b.visits - a.visits),
+          }
+        }),
+      findUser: (friendCode: string) =>
+        this.simulateNetwork((): AdminUserLookup => {
+          const code = friendCode.replace(/[\s-]/g, '').toUpperCase()
+          const db = this.loadDb()
+          if (code !== db.profile.friendCode.replace(/-/g, '').toUpperCase()) return { found: false }
+          const today = toJstDateKey(this.now())
+          return {
+            found: true,
+            profile: { ...db.profile, isAdmin: true },
+            balance: this.toBalance(db),
+            lastActive: db.activeDates.at(-1) ?? null,
+            activeDays: db.activeDates.length,
+            steps7d: dateRange(addDays(today, -6), today)
+              .filter((d) => db.stepRecords[d])
+              .map((d) => ({ date: d, steps: db.stepRecords[d].steps, source: db.stepRecords[d].source, verification: db.stepRecords[d].verification })),
+            visits: Object.keys(db.visits).length,
+            checkIns7d: 0,
+            friends: Object.values(db.friendships).filter((f) => f.status === 'accepted').length,
+            gachaDraws: gachaDrawCount(db),
+            lastIphoneImport: null,
+          }
+        }),
+      takePresenterCode: () =>
+        this.simulateNetwork(() => {
+          const db = this.loadDb()
+          db.profile = { ...db.profile, friendCode: 'ABCD2345' }
+          this.commit(db, false)
+        }),
+    }
+  }
 
   private createDemoTools(): DemoTools {
     return {

@@ -7,7 +7,7 @@ import { pedometer } from '../pedometer/pedometer'
 /** 発表で見せる順番。健康 → ゲーム → 観光 → AI の循環が伝わるように並べている */
 const DEMO_STEPS: { title: string; detail: string; to: string }[] = [
   { title: '歩く', detail: 'ホームで今日の歩数と、センサーの「計測中」を見せる', to: '/' },
-  { title: 'みかんポイントがたまる', detail: '100歩で1みかんポイント。デモ操作の「+1千」で、ヘッダーのみかんポイントが増える様子を見せる', to: '/' },
+  { title: 'みかんポイントがたまる', detail: '100歩で1みかんポイント。テスト用の操作の「+1千」で、ヘッダーのみかんポイントが増える様子を見せる', to: '/' },
   { title: 'ガチャを引く', detail: 'レア度ごとの演出と、排出確率の表示', to: '/gacha' },
   { title: '着せ替える', detail: '手に入れた衣装をすぐに着せ替える', to: '/gacha/wardrobe' },
   { title: '冒険の地図', detail: '現在地に自分のキャラが歩き、スポットが地図上に並ぶ', to: '/adventure' },
@@ -31,17 +31,17 @@ export function ShowcaseCard() {
   if (!demo) return null
 
   const onPrepare = () => {
-    if (window.confirm('いまのデータを消して、発表用のデモ用データ（途中まで遊んだ状態）にします。よろしいですか？')) {
+    if (window.confirm('いまのデータを消して、発表用のデータ（途中まで遊んだ状態）にします。よろしいですか？')) {
       void prepare.run()
     }
   }
 
   return (
     <Card className="border-dashed bg-seto-50">
-      <CardTitle aside={<Badge tone="seto">発表用</Badge>}>発表用デモ</CardTitle>
+      <CardTitle aside={<Badge tone="seto">発表用</Badge>}>発表用のデータ</CardTitle>
       <p className="text-sm">
         キャラクター作成済みで、過去7日分の歩数・コイン・アイテム・訪問済みスポット1か所がある状態から始められます。
-        デモ用データは正式ランキングには入りません。
+        このデータは正式ランキングには入りません。テスト用の操作を画面に出してから使ってください。
       </p>
       <button
         type="button"
@@ -49,7 +49,7 @@ export function ShowcaseCard() {
         disabled={prepare.pending}
         className="rpg-button mt-3 w-full bg-seto-400 disabled:opacity-60"
       >
-        {prepare.pending ? '準備しています…' : 'デモ用データで始める'}
+        {prepare.pending ? '準備しています…' : '発表用のデータで始める'}
       </button>
       {prepare.error && (
         <p role="alert" className="mt-2 text-sm font-bold text-red-700">
@@ -74,7 +74,7 @@ export function ShowcaseCard() {
             </li>
           ))}
         </ol>
-        <p className="mt-2 text-xs text-ink-soft">発表が終わったら、下の「すべてのデータを削除する」で最初の状態に戻せます。</p>
+        <p className="mt-2 text-xs text-ink-soft">発表が終わったら、マイページの設定の「すべてのデータを削除する」で最初の状態に戻せます。</p>
       </details>
     </Card>
   )

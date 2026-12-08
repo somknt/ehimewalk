@@ -1,5 +1,6 @@
 // ホームの小さな操作（スクロールしないホームに収まるよう、カードにせず 1 行にまとめる）
 import { useEffect, useRef, useState } from 'react'
+import { testTools } from '../admin/testMode'
 import { api, ApiError, DEMO_STEP_AMOUNTS, type DemoStepAmount, type DemoTools } from '../../api'
 import { CoinIcon } from '../../components/CoinBadge'
 import { useAction } from '../../hooks/useAction'
@@ -153,9 +154,9 @@ export function LoginBonusChip() {
   )
 }
 
-/** デモ操作：今日の歩数を足す（デモモード・モックだけ）。コインの追加などはマイページ */
+/** テスト用の操作：今日の歩数を足す（管理者がテスト用の操作をオンにしたときだけ）。コインの追加などは管理者ツール */
 export function DemoStepsBar({ onStepsChanged }: { onStepsChanged: () => void }) {
-  const demo = api.demo
+  const demo = testTools()
   if (!demo) return null
   return <DemoStepsButtons demo={demo} onStepsChanged={onStepsChanged} />
 }

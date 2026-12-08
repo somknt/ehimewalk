@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
+import { testTools } from '../admin/testMode'
 import { useLocation, useNavigate } from 'react-router'
-import { api } from '../../api'
 import { playSound } from '../sound/sound'
 import { isOnStepPage, TOUR_STEPS, type TourStep } from './tourSteps'
 import { tourStore, useTour } from './tourStore'
@@ -58,12 +58,12 @@ const sameBox = (a: Box | null, b: Box | null) =>
   a === b || (!!a && !!b && a.top === b.top && a.left === b.left && a.width === b.width && a.height === b.height)
 
 /**
- * デモモードの操作ガイド。光らせた場所と「ここをタップ」で順番に案内する。
+ * 操作ガイド（管理者ツールから始める）。光らせた場所と「ここをタップ」で順番に案内する。
  * ガイドは画面の操作をじゃましない（光っている場所はそのままタップできる）
  */
 export function TourGuide() {
   const tour = useTour()
-  if (!tour.active || !api.demo) return null
+  if (!tour.active || !testTools()) return null
   const index = Math.min(tour.step, TOUR_STEPS.length - 1)
   return <TourPanel key={index} index={index} step={TOUR_STEPS[index]} />
 }

@@ -75,7 +75,7 @@ export function StepCounterCard({ onSynced }: { onSynced?: () => void }) {
 
       {state.status === 'unsupported' && (
         <p role="alert" className="text-sm font-bold text-red-700">
-          この端末・ブラウザでは動きのセンサーを使えません。スマートフォンで開いてください。パソコンでは下の「デモ操作」で歩数を追加できます。
+          この端末・ブラウザでは動きのセンサーを使えません。スマートフォンで開いてください。
         </p>
       )}
 

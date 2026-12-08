@@ -179,7 +179,7 @@ export function MikanMeter({
           </p>
           {demoAddedSteps > 0 && (
             <p className="mt-[1cqw] rounded-full bg-seto-50 px-2 font-bold whitespace-nowrap text-seto-700" style={{ fontSize: '3.4cqw' }}>
-              うちデモ操作 {demoAddedSteps.toLocaleString('ja-JP')} 歩
+              うちテストで追加 {demoAddedSteps.toLocaleString('ja-JP')} 歩
             </p>
           )}
         </div>

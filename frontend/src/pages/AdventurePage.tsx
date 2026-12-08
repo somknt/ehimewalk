@@ -1,4 +1,5 @@
 import { lazy, Suspense, useCallback, useEffect, useMemo, useState } from 'react'
+import { testTools } from '../features/admin/testMode'
 import { TierBadge } from '../components/TierMikans'
 import { Link, Navigate, useSearchParams } from 'react-router'
 import { api, type SmallSpot, type SpotStatus } from '../api'
@@ -39,7 +40,7 @@ const LARGE_COUNT = SPOTS.filter((s) => s.tier === 'large').length
 const MEDIUM_COUNT = SPOTS.filter((s) => s.tier === 'medium').length
 
 const formatDistance = (m: number) => (m >= 1000 ? `${(m / 1000).toFixed(1)}km` : `${Math.round(m)}m`)
-/** デモモードで現在地が無いときに、近くのお店を探す場所（松山市の中心部・大街道のあたり） */
+/** テスト用の操作がオンで現在地が無いときに、近くのお店を探す場所（松山市の中心部・大街道のあたり） */
 const DEMO_SMALL_SPOT_CENTER = { latitude: 33.8435, longitude: 132.7705 }
 const NO_SMALL_SPOTS: never[] = []
 /** 地図で見ている場所のまわりの小スポット（現在地のまわりより多めに出す） */
@@ -182,8 +183,8 @@ export function AdventurePage() {
   const note = LOCATION_NOTES[location.permission]
 
   // ---- 小スポット（近くのお店）と到着の知らせ ----
-  const demoMode = api.demo !== null
-  // 現在地があればそのまわり、なければデモモードのときだけ松山市の中心部のまわりを探す
+  const demoMode = testTools() !== null
+  // 現在地があればそのまわり、なければテスト用の操作がオンのときだけ松山市の中心部のまわりを探す
   const smallCenter = position ?? (demoMode ? DEMO_SMALL_SPOT_CENTER : null)
   const smallSpots = useSmallSpots(smallCenter)
   const [claimedToday, setClaimedToday] = useState<string[]>([])
