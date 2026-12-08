@@ -1,4 +1,5 @@
 import { Link } from 'react-router'
+import { TierBadge } from '../../components/TierMikans'
 import { PixelArt } from '../../components/PixelArt'
 import { Card, ProgressBar } from '../../components/ui'
 import { getItem } from '../../data/items'
@@ -6,7 +7,7 @@ import { SPOTS } from '../../data/spots'
 import type { SmallSpotActivity } from '../../api'
 import type { TouristSpot, Visit } from '../../domain/types'
 import { REGIONS } from '../../domain/spotCategories'
-import { SPOT_TIERS, TIER_STYLES } from '../../domain/spotTiers'
+import { SPOT_TIERS } from '../../domain/spotTiers'
 import { ItemThumbnail } from '../character/ItemThumbnail'
 import { SPOT_OBJECT_SIZE, spotObject } from '../map/spotObjects'
 
@@ -54,9 +55,7 @@ function ZukanCard({ spot, no, visit }: { spot: TouristSpot; no: number; visit: 
         {visit && <Stamp verified={visit.verified} />}
         <p className="flex items-center gap-1.5 font-pixel text-sm text-ink-soft">
           No.{String(no).padStart(3, '0')}
-          <span className={`rounded-full border-2 px-1.5 font-sans text-[0.65rem] font-bold ${TIER_STYLES[spot.tier].badge}`}>
-            {spot.tier === 'large' ? '大' : '中'}
-          </span>
+          <TierBadge tier={spot.tier} short className="font-sans text-[0.65rem]" />
         </p>
         <div
           className={`mx-auto mt-1 flex size-24 items-center justify-center rounded-2xl ${visit ? 'bg-seto-50' : 'bg-white/60'}`}

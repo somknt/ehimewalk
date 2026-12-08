@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
-import { useSearchParams } from 'react-router'
+import { Link, useSearchParams } from 'react-router'
 import { api } from '../api'
 import { checkAiQuestApi } from '../api/aiQuestClient'
 import { Tabs } from '../components/Tabs'
@@ -68,6 +68,9 @@ export function QuestsPage() {
   const tab = toTab(params.get('tab'))
   return (
     <div className="space-y-4">
+      <Link to="/adventure" className="inline-block font-bold text-seto-700 underline">
+        ← 冒険の地図へもどる
+      </Link>
       <PageTitle lead="今週の目標とおすすめ、みんなで同じ目標をめざすクエスト、AIがあなたに合わせて作る散策クエストがあります。">
         クエスト
       </PageTitle>

@@ -1,7 +1,9 @@
 // 冒険の地図の絞り込み（ランク・訪問・報酬・分類・市町・名前）
 import { useId, type ReactNode } from 'react'
+import { TierMikans } from '../../components/TierMikans'
 import { SPOTS } from '../../data/spots'
 import { CATEGORY_FILTERS, REGIONS } from '../../domain/spotCategories'
+import type { SpotTier } from '../../domain/types'
 import { EMPTY_FILTER, type SpotFilterState, type TierFilter, type VisitFilter } from './spotFilter'
 
 const MUNICIPALITIES = (() => {
@@ -10,11 +12,11 @@ const MUNICIPALITIES = (() => {
   return [...seen.values()].sort((a, b) => a.code.localeCompare(b.code))
 })()
 
-const TIER_OPTIONS: { id: TierFilter; label: string }[] = [
+const TIER_OPTIONS: { id: TierFilter; label: string; tier?: SpotTier }[] = [
   { id: 'all', label: 'すべて' },
-  { id: 'small', label: '小スポット' },
-  { id: 'medium', label: '中スポット' },
-  { id: 'large', label: '大スポット' },
+  { id: 'small', label: '小', tier: 'small' },
+  { id: 'medium', label: '中', tier: 'medium' },
+  { id: 'large', label: '大', tier: 'large' },
 ]
 const VISIT_OPTIONS: { id: VisitFilter; label: string }[] = [
   { id: 'all', label: 'すべて' },
@@ -76,7 +78,10 @@ export function SpotFilterPanel({
       <div className="mt-1 flex flex-wrap gap-1.5">
         {TIER_OPTIONS.map((o) => (
           <Chip key={o.id} selected={value.tier === o.id} onClick={() => set({ tier: o.id })}>
-            {o.label}
+            <span className="inline-flex items-center gap-1">
+              {o.tier && <TierMikans tier={o.tier} size={14} />}
+              <span aria-hidden={o.tier ? true : undefined}>{o.label}</span>
+            </span>
           </Chip>
         ))}
       </div>

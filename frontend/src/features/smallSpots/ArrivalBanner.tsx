@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { TierMikans } from '../../components/TierMikans'
 import { Link } from 'react-router'
 import { api, ApiError, type CheckInResult, type SmallSpotCheckInResult } from '../../api'
 import { PixelArt } from '../../components/PixelArt'
@@ -109,7 +110,10 @@ export function ArrivalBanner({
           <PixelArt width={SPOT_OBJECT_SIZE} height={SPOT_OBJECT_SIZE} layers={[art]} style={{ width: 40, height: 40 }} />
         </div>
         <div className="min-w-0 flex-1">
-          <p className="font-pixel text-xl leading-tight whitespace-nowrap [text-shadow:2px_2px_0_var(--color-ink)] min-[420px]:text-2xl">
+          <p className="flex items-center gap-1.5 font-pixel text-xl leading-tight whitespace-nowrap [text-shadow:2px_2px_0_var(--color-ink)] min-[420px]:text-2xl">
+            <span className="rounded-md bg-white/90 px-1 py-0.5 [text-shadow:none]">
+              <TierMikans tier={target.tier} size={16} />
+            </span>
             {tier.label}に到着！
           </p>
           <p className="truncate font-bold [text-shadow:1px_1px_0_var(--color-ink)]">

@@ -315,7 +315,7 @@ function FriendListCard({ data, onChange, onCheered }: { data: FriendsData; onCh
         </p>
       )}
       {data.friends.length > 0 && (
-        <Link to="/ranking" className="rpg-button mt-3 w-full bg-white">
+        <Link to="/global?tab=ranking" className="rpg-button mt-3 w-full bg-white">
           フレンドランキングを見る
         </Link>
       )}
@@ -323,13 +323,14 @@ function FriendListCard({ data, onChange, onCheered }: { data: FriendsData; onCh
   )
 }
 
-export function FriendsPage() {
+/** フレンド。embedded のときは、グローバルの画面の中に出す（見出しなし） */
+export function FriendsPage({ embedded = false }: { embedded?: boolean }) {
   const { state, reload, refresh, update } = useAsyncData(loadFriends)
   const replace = useCallback((data: FriendsData) => update(() => data), [update])
 
   return (
     <div className="space-y-4">
-      <PageTitle lead="フレンドと週間歩数を比べたり、応援を送り合ったりしよう。">フレンド</PageTitle>
+      {!embedded && <PageTitle lead="フレンドと週間歩数を比べたり、応援を送り合ったりしよう。">フレンド</PageTitle>}
       {state.status === 'loading' && <LoadingCards count={3} />}
       {state.status === 'error' && <ErrorMessage message={state.message} onRetry={reload} />}
       {state.status === 'ready' && (

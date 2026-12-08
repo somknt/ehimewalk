@@ -1,12 +1,14 @@
 import { lazy, Suspense, useCallback, useEffect, useMemo, useState } from 'react'
+import { TierBadge } from '../components/TierMikans'
 import { Link, Navigate, useSearchParams } from 'react-router'
 import { api, type SmallSpot, type SpotStatus } from '../api'
+import { NAV_ICONS } from '../components/icons'
 import { PixelArt } from '../components/PixelArt'
 import { Badge, Card, ErrorMessage } from '../components/ui'
 import { getItem } from '../data/items'
 import { SPOTS } from '../data/spots'
 import { distanceMeters } from '../domain/geo'
-import { shortDescription, SPOT_TIERS, spotRewardLabel, TIER_STYLES } from '../domain/spotTiers'
+import { shortDescription, spotRewardLabel, TIER_STYLES } from '../domain/spotTiers'
 import type { TouristSpot, Visit } from '../domain/types'
 import { activeFilterCount, EMPTY_FILTER, filterSmallSpots, filterSpots, type SpotFilterState } from '../features/map/spotFilter'
 import { SpotFilterPanel } from '../features/map/SpotFilters'
@@ -25,14 +27,16 @@ const SpotMap = lazy(() => import('../features/map/SpotMap').then((m) => ({ defa
 
 /** 以前の冒険画面のタブ（?tab=…）は、移った先の画面を開く */
 const LEGACY_TABS: Record<string, string> = {
-  quests: '/quests?tab=common',
-  ai: '/quests?tab=ai',
-  quest: '/quests?tab=ai',
+  quests: '/adventure/quests?tab=common',
+  ai: '/adventure/quests?tab=ai',
+  quest: '/adventure/quests?tab=ai',
   zukan: '/mypage/zukan',
   spots: '/adventure?sheet=spots',
   map: '/adventure',
 }
 const loadVisits = () => api.getVisits()
+const LARGE_COUNT = SPOTS.filter((s) => s.tier === 'large').length
+const MEDIUM_COUNT = SPOTS.filter((s) => s.tier === 'medium').length
 
 const formatDistance = (m: number) => (m >= 1000 ? `${(m / 1000).toFixed(1)}km` : `${Math.round(m)}m`)
 /** デモモードで現在地が無いときに、近くのお店を探す場所（松山市の中心部・大街道のあたり） */
@@ -85,9 +89,7 @@ function SpotList({
               <div className="min-w-0 flex-1">
                 <div className="flex items-start justify-between gap-2">
                   <div className="min-w-0">
-                    <span className={`inline-block rounded-full border-2 px-2 text-xs font-bold ${TIER_STYLES[spot.tier].badge}`}>
-                      {SPOT_TIERS[spot.tier].label}
-                    </span>
+                    <TierBadge tier={spot.tier} />
                     <h2 className={`font-pixel ${spot.tier === 'large' ? 'text-xl' : 'text-lg'}`}>{spot.name}</h2>
                   </div>
                   {visited.has(spot.spotId) ? <Badge tone="leaf">訪問済み</Badge> : <Badge tone="gray">未訪問</Badge>}
@@ -342,18 +344,36 @@ export function AdventurePage() {
           sheetOpen ? 'h-[65%]' : 'h-[var(--sheet-bar,3.5rem)]'
         }`}
       >
-        <button
-          type="button"
-          onClick={() => setSheetOpen(!sheetOpen)}
-          aria-expanded={sheetOpen}
-          data-tour="adventure-sheet-toggle"
-          className="flex h-[var(--sheet-bar,3.5rem)] w-full shrink-0 flex-col items-center justify-center gap-0.5"
-        >
-          <span aria-hidden="true" className="h-1.5 w-12 rounded-full bg-ink/30" />
-          <span className="font-pixel text-base">
-            {sheetOpen ? '▼ 地図にもどる' : `▲ スポット一覧（大${SPOTS.filter((s) => s.tier === 'large').length}・中${SPOTS.filter((s) => s.tier === 'medium').length}・近くのお店）`}
-          </span>
-        </button>
+        {/* 下のバー：スポット一覧（引き出す）とクエスト（クエストの画面へ） */}
+        <div className="flex h-[var(--sheet-bar,3.5rem)] w-full shrink-0 items-center gap-2 px-2">
+          <button
+            type="button"
+            onClick={() => setSheetOpen(!sheetOpen)}
+            aria-expanded={sheetOpen}
+            data-tour="adventure-sheet-toggle"
+            className="flex min-h-11 min-w-0 flex-1 items-center justify-center gap-1.5 rounded-xl border-[3px] border-ink bg-white px-2 shadow-[0_3px_0_0_var(--color-ink)] active:translate-y-0.5 active:shadow-none"
+          >
+            <PixelArt width={8} height={8} layers={[NAV_ICONS.zukan]} className="shrink-0 text-seto-600" style={{ width: 20, height: 20 }} />
+            <span className="flex min-w-0 flex-col items-start leading-tight">
+              <span className="font-pixel text-base whitespace-nowrap">{sheetOpen ? '▼ 地図にもどる' : 'スポット一覧'}</span>
+              {!sheetOpen && (
+                <span className="text-[0.65rem] whitespace-nowrap text-ink-soft">
+                  大{LARGE_COUNT}・中{MEDIUM_COUNT}・近くのお店
+                </span>
+              )}
+            </span>
+          </button>
+          {!sheetOpen && (
+            <Link
+              to="/adventure/quests"
+              data-tour="adventure-quests"
+              className="flex min-h-11 shrink-0 items-center justify-center gap-1.5 rounded-xl border-[3px] border-ink bg-mikan-400 px-3 text-white shadow-[0_3px_0_0_var(--color-ink)] [text-shadow:1px_1px_0_var(--color-ink)] active:translate-y-0.5 active:shadow-none"
+            >
+              <PixelArt width={8} height={8} layers={[NAV_ICONS.quest]} className="shrink-0 text-white" style={{ width: 20, height: 20 }} />
+              <span className="font-pixel text-base">クエスト</span>
+            </Link>
+          )}
+        </div>
         {sheetOpen && (
           <div className="min-h-0 flex-1 space-y-4 overflow-y-auto overscroll-contain px-3 pb-4">
             <SmallSpotList

@@ -37,6 +37,14 @@ export const SMALL_SPOT_RADIUS_M = 50
 /** 小スポットで、GPS の誤差として足す距離の上限 */
 export const SMALL_SPOT_ACCURACY_CAP_M = 30
 
+/** スポットの段階のしるし：みかんの数（小 1 個・中 2 個・大 3 個。2026-12-08 決定。前は王冠・星） */
+export const TIER_MIKANS: Record<SpotTier, 1 | 2 | 3> = { small: 1, medium: 2, large: 3 }
+
+/** 「大スポット（みかん3個）」 */
+export function tierMikanLabel(tier: SpotTier): string {
+  return `${SPOT_TIERS[tier].label}（みかん${TIER_MIKANS[tier]}個）`
+}
+
 /** 表示の色（Tailwind のクラス）。大：金、中：青、小：緑 */
 export const TIER_STYLES: Record<SpotTier, { badge: string; ring: string; banner: string; hex: string }> = {
   large: { badge: 'border-mikan-600 bg-mikan-100 text-mikan-800', ring: 'border-mikan-500', banner: 'bg-mikan-500', hex: '#e0a100' },

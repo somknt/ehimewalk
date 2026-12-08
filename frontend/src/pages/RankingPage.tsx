@@ -91,14 +91,19 @@ function MyStatus({ result }: { result: RankingResult }) {
   )
 }
 
-export function RankingPage() {
+/** ランキング。embedded のときは、グローバルの画面の中に出す（見出しなし） */
+export function RankingPage({ embedded = false }: { embedded?: boolean }) {
   const [scope, setScope] = useState<RankingScope>('all')
   const loader = useCallback(() => api.getRanking(scope), [scope])
   const { state, reload } = useAsyncData(loader)
 
   return (
     <div className="max-w-3xl space-y-4">
-      <PageTitle lead="週間歩数で競おう。毎週月曜 0:00（日本時間）に新しい週が始まります。">ランキング</PageTitle>
+      {embedded ? (
+        <p className="text-sm text-ink-soft">週間歩数で競おう。毎週月曜 0:00（日本時間）に新しい週が始まります。</p>
+      ) : (
+        <PageTitle lead="週間歩数で競おう。毎週月曜 0:00（日本時間）に新しい週が始まります。">ランキング</PageTitle>
+      )}
       <Tabs label="ランキングの種類" tabs={TABS} active={scope} onChange={setScope} tour="ranking-tab">
         <p className="mb-3">{DESCRIPTIONS[scope]}</p>
         {/* タブを切り替えた直後は前のタブのデータが残っているため、選択中のタブのデータが届くまで読み込み中にする */}
@@ -116,7 +121,7 @@ export function RankingPage() {
                 scope === 'friends' ? (
                   <div>
                     <p className="text-ink-soft">まだフレンドがいません。フレンドIDで友だちを追加しよう！</p>
-                    <Link to="/friends" className="rpg-button mt-3 w-full bg-seto-400">
+                    <Link to="/global" className="rpg-button mt-3 w-full bg-seto-400">
                       フレンドを追加する
                     </Link>
                   </div>

@@ -1,4 +1,5 @@
 import { useBalance } from '../hooks/useBalance'
+import { MIKAN_ART } from './icons'
 import { PixelArt, type PixelLayer } from './PixelArt'
 
 /** 8 × 8 のコインのアイコン */
@@ -7,18 +8,13 @@ const COIN_ICON: PixelLayer = {
   palette: { O: '#8a4a05', Y: '#ffd27a', y: '#d97f00' },
 }
 
-/** 8 × 8 のみかんのアイコン（みかんポイント） */
-const MIKAN_ICON: PixelLayer = {
-  rows: ['....GG..', '..OGGO..', '.OmmmmO.', 'OmwmmmMO', 'OmmmmmMO', 'OmmmmMMO', '.OMMMMO.', '..OOOO..'],
-  palette: { O: '#8a4a05', m: '#f9a61f', M: '#d97f00', w: '#ffe8c2', G: '#3b8f3f' },
-}
 
 export function CoinIcon({ size = 20 }: { size?: number }) {
   return <PixelArt width={8} height={8} layers={[COIN_ICON]} style={{ width: size, height: size }} />
 }
 
 export function MikanIcon({ size = 20 }: { size?: number }) {
-  return <PixelArt width={8} height={8} layers={[MIKAN_ICON]} style={{ width: size, height: size }} />
+  return <PixelArt width={8} height={8} layers={[MIKAN_ART]} style={{ width: size, height: size }} />
 }
 
 const BADGE =

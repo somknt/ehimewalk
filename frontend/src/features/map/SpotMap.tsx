@@ -13,16 +13,18 @@ import { useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router'
 import Supercluster from 'supercluster'
 import type { SmallSpot } from '../../api'
+import { MIKAN_ART } from '../../components/icons'
 import { pixelSvgString } from '../../components/pixelSvg'
+import { TierMikans } from '../../components/TierMikans'
 import { getItem } from '../../data/items'
 import { SPOTS } from '../../data/spots'
 import { exchangePrice } from '../../domain/mikanPoints'
 import { categoryLabel, spotCategory } from '../../domain/spotCategories'
-import { shortDescription, SPOT_TIERS, TIER_STYLES, tierRewardText } from '../../domain/spotTiers'
+import { shortDescription, SPOT_TIERS, TIER_MIKANS, TIER_STYLES, tierRewardText } from '../../domain/spotTiers'
 import type { Character, SpotTier, TouristSpot, Visit } from '../../domain/types'
 import { buildCharacterLayers } from '../character/characterLayers'
 import { CHARACTER_HEIGHT, CHARACTER_WIDTH } from '../character/sprites'
-import { CROWN_MARK, MEDIUM_MIN_ZOOM, SHOP_OBJECT, SMALL_SPOT_MIN_ZOOM, SPOT_OBJECT_SIZE, STAR_MARK, spotObject } from './spotObjects'
+import { MEDIUM_MIN_ZOOM, SHOP_OBJECT, SMALL_SPOT_MIN_ZOOM, SPOT_OBJECT_SIZE, spotObject } from './spotObjects'
 
 /** 愛媛県の中心付近 */
 const EHIME_CENTER: L.LatLngTuple = [33.84, 132.77]
@@ -44,7 +46,7 @@ const PIN_SIZE: Record<SpotTier, number> = { large: 48, medium: 36, small: 24 }
 
 /**
  * スポットのピン（ドット絵）。色だけでなく形でも見分けられるようにする
- * 大：金色の大きなピン＋王冠 / 中：青いピン＋星 / 小：緑の小さな丸
+ * 大：金色の大きなピン＋みかん 3 個 / 中：青いピン＋みかん 2 個 / 小：緑の小さな丸＋みかん 1 個
  */
 function spotIcon(spot: TouristSpot, visited: boolean): L.DivIcon {
   const tier = spot.tier
@@ -52,10 +54,8 @@ function spotIcon(spot: TouristSpot, visited: boolean): L.DivIcon {
   const artSize = Math.round(size * 0.68)
   const art = pixelSvgString(SPOT_OBJECT_SIZE, SPOT_OBJECT_SIZE, [spotObject(spot).layer], { width: artSize, height: artSize })
   const color = TIER_STYLES[tier].hex
-  const mark =
-    tier === 'large'
-      ? `<span style="position:absolute;left:50%;top:-15px;transform:translateX(-50%)">${pixelSvgString(9, 6, [CROWN_MARK], { width: 27, height: 18 })}</span>`
-      : `<span style="position:absolute;left:50%;top:-11px;transform:translateX(-50%);width:20px;height:20px;border-radius:50%;background:${color};border:2px solid #3d2b1f;display:flex;align-items:center;justify-content:center">${pixelSvgString(7, 7, [STAR_MARK], { width: 12, height: 12 })}</span>`
+  const mikan = tier === 'large' ? 16 : 14
+  const mark = `<span style="position:absolute;left:50%;top:-${mikan - 3}px;transform:translateX(-50%)">${mikansHtml(tier, mikan)}</span>`
   const check = visited
     ? `<span style="position:absolute;bottom:8px;right:-6px;width:18px;height:18px;border-radius:50%;background:#4caf50;border:2px solid #3d2b1f;color:#fff;font-size:11px;font-weight:bold;display:flex;align-items:center;justify-content:center">✓</span>`
     : ''
@@ -73,7 +73,13 @@ function spotIcon(spot: TouristSpot, visited: boolean): L.DivIcon {
   })
 }
 
-/** 小スポットのピン（緑の小さな丸・約 24px）。受け取り待ちのお店は ✓ */
+/** みかんを段階の数だけ並べた HTML（地図のピンとポップアップ用。小 1 個・中 2 個・大 3 個） */
+function mikansHtml(tier: SpotTier, size: number): string {
+  const one = pixelSvgString(8, 8, [MIKAN_ART], { width: size, height: size })
+  return `<span style="display:inline-flex;align-items:center;filter:drop-shadow(1px 1px 0 #3d2b1f)" aria-hidden="true">${Array.from({ length: TIER_MIKANS[tier] }, (_, i) => `<span style="display:inline-flex;margin-left:${i === 0 ? 0 : -2}px">${one}</span>`).join('')}</span>`
+}
+
+/** 小スポットのピン（緑の小さな丸・約 24px。右上にみかん 1 個）。受け取り待ちのお店は ✓ */
 function smallSpotIcon(claimed: boolean): L.DivIcon {
   const art = pixelSvgString(SPOT_OBJECT_SIZE, SPOT_OBJECT_SIZE, [SHOP_OBJECT], { width: 14, height: 14 })
   return L.divIcon({
@@ -81,7 +87,7 @@ function smallSpotIcon(claimed: boolean): L.DivIcon {
     iconSize: [24, 24],
     iconAnchor: [12, 12],
     popupAnchor: [0, -12],
-    html: `<div style="width:24px;height:24px;border-radius:50%;background:${claimed ? '#c8e6c9' : TIER_STYLES.small.hex};border:2px solid #3d2b1f;box-shadow:1px 2px 0 #3d2b1f;display:flex;align-items:center;justify-content:center;color:#2e7d32;font-size:12px;font-weight:bold;opacity:${claimed ? 0.75 : 1}">${claimed ? '✓' : art}</div>`,
+    html: `<div style="position:relative;width:24px;height:24px;border-radius:50%;background:${claimed ? '#c8e6c9' : TIER_STYLES.small.hex};border:2px solid #3d2b1f;box-shadow:1px 2px 0 #3d2b1f;display:flex;align-items:center;justify-content:center;color:#2e7d32;font-size:12px;font-weight:bold;opacity:${claimed ? 0.75 : 1}">${claimed ? '✓' : art}<span style="position:absolute;right:-6px;top:-7px">${mikansHtml('small', 11)}</span></div>`,
   })
 }
 
@@ -97,8 +103,8 @@ function clusterIcon(count: number, tier: SpotTier): L.DivIcon {
 }
 
 const LEGEND: { tier: SpotTier; label: string; note?: string }[] = [
-  { tier: 'large', label: '大スポット（王冠）' },
-  { tier: 'medium', label: '中スポット（星）', note: '少し拡大すると表示' },
+  { tier: 'large', label: '大スポット' },
+  { tier: 'medium', label: '中スポット', note: '少し拡大すると表示' },
   { tier: 'small', label: '小スポット（お店など）', note: '近くを拡大すると表示' },
 ]
 
@@ -129,7 +135,7 @@ function spotPopup(spot: TouristSpot, visited: boolean, onOpen: () => void): HTM
   popup.innerHTML = `<div style="display:flex;gap:8px;align-items:center">
       <div style="flex:none;width:${iconSize + 10}px;height:${iconSize + 10}px;border-radius:12px;border:2px solid ${TIER_STYLES[spot.tier].hex};background:#fff8ee;display:flex;align-items:center;justify-content:center">${icon}</div>
       <div>
-        <span style="display:inline-block;border-radius:9999px;background:${TIER_STYLES[spot.tier].hex};color:#fff;font-size:11px;font-weight:bold;padding:0 6px">${SPOT_TIERS[spot.tier].label}</span>
+        <span style="display:inline-block;border-radius:9999px;background:${TIER_STYLES[spot.tier].hex};color:#fff;font-size:11px;font-weight:bold;padding:0 6px 0 3px;vertical-align:middle">${mikansHtml(spot.tier, 12)} ${SPOT_TIERS[spot.tier].label}</span>
         <p style="font-weight:bold;font-size:${large ? 16 : 15}px;margin:2px 0 0;line-height:1.3">${escapeHtml(spot.name)}</p>
         <p style="margin:1px 0 0;color:#6b5546;font-size:12px">${escapeHtml(categoryLabel(spotCategory(spot)))}・${escapeHtml(spot.municipality)}・${visited ? '訪問済み' : '未訪問'}</p>
       </div>
@@ -335,7 +341,7 @@ export function SpotMap({
           const spot = small[p.index]
           const isClaimed = claimed.has(spot.osmId)
           const popup = document.createElement('div')
-          popup.innerHTML = `<p style="margin:0"><span style="display:inline-block;border-radius:9999px;background:${TIER_STYLES.small.hex};color:#fff;font-size:11px;font-weight:bold;padding:0 6px">小スポット</span>${isClaimed ? '<span style="margin-left:4px;font-size:11px;color:#2e7d32;font-weight:bold">受け取り済み（時間をあけるとまた）</span>' : ''}</p>
+          popup.innerHTML = `<p style="margin:0"><span style="display:inline-block;border-radius:9999px;background:${TIER_STYLES.small.hex};color:#fff;font-size:11px;font-weight:bold;padding:0 6px 0 3px;vertical-align:middle">${mikansHtml('small', 12)} 小スポット</span>${isClaimed ? '<span style="margin-left:4px;font-size:11px;color:#2e7d32;font-weight:bold">受け取り済み（時間をあけるとまた）</span>' : ''}</p>
             <p style="font-weight:bold;font-size:14px;margin:2px 0 0">${escapeHtml(spot.name)}</p>
             <p style="margin:1px 0 0;color:#6b5546;font-size:12px">${escapeHtml(spot.category)}・${escapeHtml(tierRewardText('small'))}</p>`
           if (callbacks.current.onSmallSpotDemo && !isClaimed) {
@@ -460,12 +466,9 @@ export function SpotMap({
       >
         {LEGEND.map((row) => (
           <p key={row.tier} className="flex items-center gap-1.5 py-0.5">
-            <span
-              aria-hidden="true"
-              className={`flex shrink-0 items-center justify-center border-2 border-ink text-white ${row.tier === 'large' ? 'rounded-md' : 'rounded-full'}`}
-              style={{ background: TIER_STYLES[row.tier].hex, width: row.tier === 'large' ? 22 : row.tier === 'medium' ? 18 : 15, height: row.tier === 'large' ? 22 : row.tier === 'medium' ? 18 : 15, fontSize: 9 }}
-            >
-              {row.tier === 'large' ? '♛' : row.tier === 'medium' ? '★' : TIER_SHORT.small}
+            {/* みかんの数で段階を表す（右にそろえるため、3 個ぶんの幅を取る） */}
+            <span className="flex w-[2.4rem] shrink-0 justify-end">
+              <TierMikans tier={row.tier} size={15} />
             </span>
             <span>
               {row.label}

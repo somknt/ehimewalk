@@ -1,21 +1,26 @@
-import { Route, Routes } from 'react-router'
+import { Navigate, Route, Routes, useLocation } from 'react-router'
 import { AppLayout } from './components/AppLayout'
 import { useGameSounds } from './features/sound/useGameSounds'
 import { AdventurePage } from './pages/AdventurePage'
-import { FriendsPage } from './pages/FriendsPage'
 import { GachaPage } from './pages/GachaPage'
+import { GlobalPage } from './pages/GlobalPage'
 import { HomePage } from './pages/HomePage'
 import { IphoneStepsPage } from './pages/IphoneStepsPage'
 import { MyPage, MySettingsPage } from './pages/MyPage'
 import { QuestsPage } from './pages/QuestsPage'
 import { ZukanPage } from './pages/ZukanPage'
 import { NotFoundPage } from './pages/NotFoundPage'
-import { RankingPage } from './pages/RankingPage'
 import { SpotDetailPage } from './pages/SpotDetailPage'
 import { StepsPage } from './pages/StepsPage'
 import { WardrobePage } from './pages/WardrobePage'
 import { WelcomePage } from './pages/WelcomePage'
 import { SessionProvider } from './session/SessionProvider'
+
+/** 前の場所から新しい場所へ（?tab= などはそのまま） */
+function RedirectKeepingQuery({ to }: { to: string }) {
+  const { search } = useLocation()
+  return <Navigate to={`${to}${search}`} replace />
+}
 
 export default function App() {
   // 効果音と BGM
@@ -33,9 +38,12 @@ export default function App() {
           <Route path="adventure/spots/:spotId" element={<SpotDetailPage />} />
           <Route path="gacha" element={<GachaPage />} />
           <Route path="gacha/wardrobe" element={<WardrobePage />} />
-          <Route path="friends" element={<FriendsPage />} />
-          <Route path="ranking" element={<RankingPage />} />
-          <Route path="quests" element={<QuestsPage />} />
+          <Route path="adventure/quests" element={<QuestsPage />} />
+          <Route path="global" element={<GlobalPage />} />
+          {/* 前の場所（ブックマークなど）は新しい場所へ */}
+          <Route path="quests" element={<RedirectKeepingQuery to="/adventure/quests" />} />
+          <Route path="friends" element={<Navigate to="/global" replace />} />
+          <Route path="ranking" element={<Navigate to="/global?tab=ranking" replace />} />
           <Route path="mypage" element={<MyPage />} />
           <Route path="mypage/zukan" element={<ZukanPage />} />
           <Route path="mypage/settings" element={<MySettingsPage />} />

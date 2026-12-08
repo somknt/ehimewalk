@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { TierBadge } from '../components/TierMikans'
 import { Link, useParams, useSearchParams } from 'react-router'
 import { api, type CheckInResult, type SpotGuide, type SpotStatus } from '../api'
 import { Badge, Card, CardTitle, ErrorMessage, LoadingCards } from '../components/ui'
@@ -7,7 +8,7 @@ import { exchangePrice } from '../domain/mikanPoints'
 import { getSpot } from '../data/spots'
 import { MAX_ACCEPTABLE_ACCURACY_M } from '../domain/checkin'
 import { categoryLabel, spotCategory } from '../domain/spotCategories'
-import { formatNextReward, SPOT_TIERS, TIER_STYLES, tierRewardText } from '../domain/spotTiers'
+import { formatNextReward, SPOT_TIERS, tierRewardText } from '../domain/spotTiers'
 import { googleMapsWalkingUrl } from '../domain/questPlanner'
 import type { TouristSpot, Visit } from '../domain/types'
 import { getCurrentPosition } from '../features/geo/getCurrentPosition'
@@ -239,7 +240,7 @@ export function SpotDetailPage() {
             </div>
             <div className="p-4">
               <p className="flex items-center gap-2 text-sm text-ink-soft">
-                <span className={`rounded-full border-2 px-2 text-xs font-bold ${TIER_STYLES[spot.tier].badge}`}>{SPOT_TIERS[spot.tier].label}</span>
+                <TierBadge tier={spot.tier} />
                 {categoryLabel(spotCategory(spot))}・{spot.municipality}
                 {spot.region && `（${spot.region}）`}
               </p>
