@@ -327,7 +327,7 @@ export function AdventurePage() {
 
       {/* 現在地を使っていないときの案内 */}
       {note && !sheetOpen && (
-        <p className="absolute bottom-[calc(var(--sheet-bar,3.5rem)+0.5rem)] left-2 z-[550] flex max-w-[60%] flex-wrap items-center gap-x-2 rounded-xl border-2 border-ink/30 bg-white/95 px-2 py-1 text-xs text-ink-soft">
+        <p className="absolute bottom-[calc(var(--sheet-bar,3.5rem)+1.75rem)] left-2 z-[550] flex max-w-[60%] flex-wrap items-center gap-x-2 rounded-xl border-2 border-ink/30 bg-white/95 px-2 py-1 text-xs text-ink-soft">
           {note}
           {location.permission === 'declined' && (
             <button type="button" onClick={location.allow} className="font-bold text-seto-700 underline">

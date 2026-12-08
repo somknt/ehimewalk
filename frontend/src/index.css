@@ -122,8 +122,32 @@
 }
 
 /* 冒険の画面いっぱいの地図：下の「スポット一覧」のバーに、地図の出典が隠れないよう上げる */
-.map-fullscreen .leaflet-bottom {
+.map-fullscreen .maplibregl-ctrl-bottom-left,
+.map-fullscreen .maplibregl-ctrl-bottom-right {
   margin-bottom: var(--sheet-bar, 3.5rem);
+}
+/* 地図の拡大・縮小のボタンと出典：ピンや吹き出しより上に出す（Leaflet と同じ重なり順） */
+.maplibregl-map .maplibregl-ctrl-top-left,
+.maplibregl-map .maplibregl-ctrl-top-right,
+.maplibregl-map .maplibregl-ctrl-bottom-left,
+.maplibregl-map .maplibregl-ctrl-bottom-right {
+  z-index: 1200;
+}
+/* 地図の情報の吹き出し：ピン（z-index は最大 1000）より上に出し、アプリの枠線に合わせる。
+   MapLibre の CSS は地図と一緒に後から読み込まれるため、.maplibregl-map を付けて優先させる */
+.maplibregl-map .maplibregl-popup {
+  z-index: 1100;
+}
+.maplibregl-map .maplibregl-popup-content {
+  border: 3px solid #3d2b1f;
+  border-radius: 12px;
+  padding: 10px 26px 10px 10px;
+  box-shadow: 2px 3px 0 #3d2b1f;
+}
+.maplibregl-map .maplibregl-popup-close-button {
+  min-width: 28px;
+  min-height: 28px;
+  font-size: 20px;
 }
 
 /* スポットに到着したときの知らせ */

@@ -1,5 +1,6 @@
-// 愛媛県の冒険マップ。地図は OpenStreetMap（API キー不要）を Leaflet で表示する。
-// OpenStreetMap のタイル利用規約に従い、出典を地図の右下に表示する。利用者が増えたら、商用利用できる地図サービスに切り替える。
+// 愛媛県の冒険マップ。地図は MapLibre GL JS で、OpenFreeMap のベクトル地図（OpenStreetMap のデータ。API キー不要）を表示する。
+// - ベクトル地図なので、色・文字・表示する物を style（transformStyle）で変えられる。地名は日本語を優先して出す
+// - OpenFreeMap と OpenStreetMap の出典を、地図の右下に常に表示する（利用の条件）
 // 現在地は、利用者が許可したときだけ、この地図を開いている間に取得して自分のキャラクターで表示する。
 // 現在地は端末の外に送らず、保存もしない（チェックインのときだけ、判定のためにその時点の位置を送る）。
 //
@@ -7,8 +8,14 @@
 // - 拡大率 10 まで：大スポットだけ / 11〜13：中・大 / 14 から：小スポットも
 // - 近くに集まっているピンは、supercluster でまとめて数を出す（押すと拡大する）
 // - 地図は 1 回だけ作り、ピンは表示範囲が変わるたびに描き直す（訪問やフィルターが変わっても地図は作り直さない）
-import L from 'leaflet'
-import 'leaflet/dist/leaflet.css'
+//
+// 拡大率について：MapLibre は 512px のタイルを基準にするため、同じ縮尺の拡大率が Leaflet（256px）より 1 小さい。
+// この部品の外（props の onViewChange、spotObjects.ts の境目、supercluster）では、これまでと同じ 256px 基準の値を使い、
+// MapLibre に渡すときだけ変換する（toMapZoom / appZoom）。
+import * as maplibregl from 'maplibre-gl'
+import 'maplibre-gl/dist/maplibre-gl.css'
+// 地図のデータを裏で処理する worker。MapLibre 6 では別のファイルなので、Vite が配置した場所を教える
+import mapWorkerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?url'
 import { useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router'
 import Supercluster from 'supercluster'
@@ -24,13 +31,29 @@ import { shortDescription, SPOT_TIERS, TIER_MIKANS, TIER_STYLES, tierRewardText 
 import type { Character, SpotTier, TouristSpot, Visit } from '../../domain/types'
 import { buildCharacterLayers } from '../character/characterLayers'
 import { CHARACTER_HEIGHT, CHARACTER_WIDTH } from '../character/sprites'
-import { MEDIUM_MIN_ZOOM, SHOP_OBJECT, SMALL_SPOT_MIN_ZOOM, SPOT_OBJECT_SIZE, spotObject } from './spotObjects'
+import { japaneseLabels, MAP_STYLE_URL } from './mapStyle'
+import { MEDIUM_MIN_ZOOM, SMALL_SPOT_MIN_ZOOM, SHOP_OBJECT, SPOT_OBJECT_SIZE, spotObject } from './spotObjects'
+
+maplibregl.setWorkerUrl(mapWorkerUrl)
+
+/** 経度・緯度の順（MapLibre の並び） */
+type LngLat = [number, number]
 
 /** 愛媛県の中心付近 */
-const EHIME_CENTER: L.LatLngTuple = [33.84, 132.77]
+const EHIME_CENTER: LngLat = [132.77, 33.84]
 /** 現在地がこの範囲（愛媛県のまわり）なら、現在地に地図を寄せる */
-const EHIME_BOUNDS = L.latLngBounds([32.8, 131.9], [34.5, 133.8])
+const EHIME_BOUNDS = { west: 131.9, south: 32.8, east: 133.8, north: 34.5 }
+const inEhime = ([lng, lat]: LngLat) => lng >= EHIME_BOUNDS.west && lng <= EHIME_BOUNDS.east && lat >= EHIME_BOUNDS.south && lat <= EHIME_BOUNDS.north
 
+/** これまで（256px 基準）の拡大率 → MapLibre の拡大率 */
+const toMapZoom = (zoom: number) => zoom - 1
+/** いまの拡大率を、これまで（256px 基準）の整数にする */
+const appZoom = (m: maplibregl.Map) => Math.round(m.getZoom() + 1)
+/** 拡大できる上限（256px 基準で 19。これまでと同じ） */
+const MAX_ZOOM = 19
+
+/** 日本語の地名を出すための、端末の文字（漢字・かなは地図のフォントを読み込まず、端末の文字で描く） */
+const JAPANESE_FONTS = "'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Noto Sans JP', 'Yu Gothic', Meiryo, sans-serif"
 
 export interface MapPosition {
   latitude: number
@@ -44,11 +67,21 @@ const escapeHtml = (text: string) =>
 const TIER_SHORT: Record<SpotTier, string> = { large: '大', medium: '中', small: '小' }
 const PIN_SIZE: Record<SpotTier, number> = { large: 48, medium: 36, small: 24 }
 
+/** ピンの見た目。anchor は、地図上の点に合わせるピンの中の位置（左上から） */
+interface PinIcon {
+  html: string
+  width: number
+  height: number
+  anchor: [number, number]
+  /** 情報の吹き出しを出す位置（地図上の点からの上方向の距離） */
+  popupOffset?: number
+}
+
 /**
  * スポットのピン（ドット絵）。色だけでなく形でも見分けられるようにする
  * 大：金色の大きなピン＋みかん 3 個 / 中：青いピン＋みかん 2 個 / 小：緑の小さな丸＋みかん 1 個
  */
-function spotIcon(spot: TouristSpot, visited: boolean): L.DivIcon {
+function spotIcon(spot: TouristSpot, visited: boolean): PinIcon {
   const tier = spot.tier
   const size = PIN_SIZE[tier]
   const artSize = Math.round(size * 0.68)
@@ -59,18 +92,18 @@ function spotIcon(spot: TouristSpot, visited: boolean): L.DivIcon {
   const check = visited
     ? `<span style="position:absolute;bottom:8px;right:-6px;width:18px;height:18px;border-radius:50%;background:#4caf50;border:2px solid #3d2b1f;color:#fff;font-size:11px;font-weight:bold;display:flex;align-items:center;justify-content:center">✓</span>`
     : ''
-  return L.divIcon({
-    className: '',
-    iconSize: [size, size + 12],
-    iconAnchor: [size / 2, size + 10],
-    popupAnchor: [0, -size - 8],
+  return {
+    width: size,
+    height: size + 12,
+    anchor: [size / 2, size + 10],
+    popupOffset: size + 8,
     html: `<div style="position:relative;width:${size}px;height:${size + 12}px" aria-label="${TIER_SHORT[tier]}スポット">
       <div style="width:${size}px;height:${size}px;border-radius:${tier === 'large' ? '14px' : '50%'};background:${visited ? '#eef8ee' : '#fffdf6'};border:3px solid #3d2b1f;box-shadow:0 0 0 3px ${color},2px 3px 0 3px #3d2b1f;display:flex;align-items:center;justify-content:center">${art}</div>
       <div style="position:absolute;left:${size / 2 - 6}px;top:${size}px;width:0;height:0;border-left:6px solid transparent;border-right:6px solid transparent;border-top:11px solid #3d2b1f"></div>
       ${mark}
       ${check}
     </div>`,
-  })
+  }
 }
 
 /** みかんを段階の数だけ並べた HTML（地図のピンとポップアップ用。小 1 個・中 2 個・大 3 個） */
@@ -80,26 +113,26 @@ function mikansHtml(tier: SpotTier, size: number): string {
 }
 
 /** 小スポットのピン（緑の小さな丸・約 24px。右上にみかん 1 個）。受け取り待ちのお店は ✓ */
-function smallSpotIcon(claimed: boolean): L.DivIcon {
+function smallSpotIcon(claimed: boolean): PinIcon {
   const art = pixelSvgString(SPOT_OBJECT_SIZE, SPOT_OBJECT_SIZE, [SHOP_OBJECT], { width: 14, height: 14 })
-  return L.divIcon({
-    className: '',
-    iconSize: [24, 24],
-    iconAnchor: [12, 12],
-    popupAnchor: [0, -12],
+  return {
+    width: 24,
+    height: 24,
+    anchor: [12, 12],
+    popupOffset: 12,
     html: `<div style="position:relative;width:24px;height:24px;border-radius:50%;background:${claimed ? '#c8e6c9' : TIER_STYLES.small.hex};border:2px solid #3d2b1f;box-shadow:1px 2px 0 #3d2b1f;display:flex;align-items:center;justify-content:center;color:#2e7d32;font-size:12px;font-weight:bold;opacity:${claimed ? 0.75 : 1}">${claimed ? '✓' : art}<span style="position:absolute;right:-6px;top:-7px">${mikansHtml('small', 11)}</span></div>`,
-  })
+  }
 }
 
 /** まとめたピン（数を出す）。中に大スポットがあれば金、中スポットがあれば青、小だけなら緑 */
-function clusterIcon(count: number, tier: SpotTier): L.DivIcon {
+function clusterIcon(count: number, tier: SpotTier): PinIcon {
   const size = count >= 50 ? 46 : count >= 10 ? 40 : 34
-  return L.divIcon({
-    className: '',
-    iconSize: [size, size],
-    iconAnchor: [size / 2, size / 2],
+  return {
+    width: size,
+    height: size,
+    anchor: [size / 2, size / 2],
     html: `<div style="width:${size}px;height:${size}px;border-radius:50%;background:${TIER_STYLES[tier].hex};border:3px solid #3d2b1f;box-shadow:0 0 0 3px #fff,2px 3px 0 3px #3d2b1f;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:bold;font-size:14px;text-shadow:1px 1px 0 #3d2b1f">${count}</div>`,
-  })
+  }
 }
 
 const LEGEND: { tier: SpotTier; label: string; note?: string }[] = [
@@ -109,17 +142,108 @@ const LEGEND: { tier: SpotTier; label: string; note?: string }[] = [
 ]
 
 /** 現在地を表す、自分のキャラクター（歩いているように揺れる） */
-function walkerIcon(character: Character): L.DivIcon {
+function walkerIcon(character: Character): PinIcon {
   const art = pixelSvgString(CHARACTER_WIDTH, CHARACTER_HEIGHT, buildCharacterLayers(character), { width: 36, height: 50 })
-  return L.divIcon({
-    className: '',
-    iconSize: [36, 58],
-    iconAnchor: [18, 56],
+  return {
+    width: 36,
+    height: 58,
+    anchor: [18, 56],
     html: `<div class="map-walker" style="position:relative;width:36px;height:58px">
       <div class="map-walker-body">${art}</div>
       <div style="position:absolute;left:6px;bottom:0;width:24px;height:7px;border-radius:50%;background:rgba(61,43,31,.35)"></div>
     </div>`,
+  }
+}
+
+/** ピンを作る。title は読み上げとマウスを重ねたときの名前。zIndex が大きいほど上に出す */
+function createMarker(icon: PinIcon, at: LngLat, options: { title: string; zIndex?: number; interactive?: boolean }): maplibregl.Marker {
+  const element = document.createElement('div')
+  element.innerHTML = icon.html
+  element.title = options.title
+  element.setAttribute('aria-label', options.title)
+  if (options.interactive !== false) {
+    element.setAttribute('role', 'button')
+    element.style.cursor = 'pointer'
+  }
+  if (options.zIndex) element.style.zIndex = String(options.zIndex)
+  // ピンの左上を、地図上の点から anchor だけずらした位置に置く（Leaflet の iconAnchor と同じ）
+  const marker = new maplibregl.Marker({ element, anchor: 'top-left', offset: [-icon.anchor[0], -icon.anchor[1]] }).setLngLat(at)
+  // キーボード（Enter・スペース）でも情報を開け閉めできるようにする
+  element.addEventListener('keydown', (event) => {
+    if ((event.key === 'Enter' || event.key === ' ') && marker.getPopup()) {
+      event.preventDefault()
+      marker.togglePopup()
+    }
   })
+  return marker
+}
+
+function setMarkerIcon(marker: maplibregl.Marker, icon: PinIcon) {
+  marker.getElement().innerHTML = icon.html
+  marker.setOffset([-icon.anchor[0], -icon.anchor[1]])
+}
+
+/** GPS の誤差の範囲（円）。地図に描くため、円をなぞる多角形にする */
+function accuracyPolygon([lng, lat]: LngLat, radiusM: number): GeoJSON.Feature<GeoJSON.Polygon> {
+  const steps = 48
+  const dLat = radiusM / 111_320
+  const dLng = radiusM / (111_320 * Math.cos((lat * Math.PI) / 180))
+  const ring: LngLat[] = []
+  for (let i = 0; i <= steps; i += 1) {
+    const a = (i / steps) * 2 * Math.PI
+    ring.push([lng + dLng * Math.cos(a), lat + dLat * Math.sin(a)])
+  }
+  return { type: 'Feature', properties: {}, geometry: { type: 'Polygon', coordinates: [ring] } }
+}
+
+const ACCURACY_SOURCE = 'me-accuracy'
+
+/** 吹き出しと地図の端との余白（px）。下は「スポット一覧」のバーのぶんも空ける */
+const POPUP_MARGIN = 12
+
+/**
+ * 吹き出しが地図からはみ出すときは、収まるように地図を動かす（Leaflet の autoPan と同じ）。
+ * 上に拡大・縮小のボタン、下に「スポット一覧」のバーがあるため、その分も空ける
+ */
+function panPopupIntoView(map: maplibregl.Map, popup: maplibregl.Popup) {
+  const element = popup.getElement()
+  if (!element) return
+  const box = element.getBoundingClientRect()
+  const area = map.getContainer().getBoundingClientRect()
+  const sheetBar = parseFloat(getComputedStyle(map.getContainer()).getPropertyValue('--sheet-bar')) || 0
+  const bottomLimit = area.bottom - POPUP_MARGIN - (map.getContainer().classList.contains('map-fullscreen') ? Math.max(sheetBar, 56) : 0)
+  let dx = 0
+  let dy = 0
+  if (box.top < area.top + POPUP_MARGIN) dy = box.top - (area.top + POPUP_MARGIN)
+  else if (box.bottom > bottomLimit) dy = Math.min(box.bottom - bottomLimit, box.top - (area.top + POPUP_MARGIN))
+  if (box.left < area.left + POPUP_MARGIN) dx = box.left - (area.left + POPUP_MARGIN)
+  else if (box.right > area.right - POPUP_MARGIN) dx = box.right - (area.right - POPUP_MARGIN)
+  if (dx !== 0 || dy !== 0) map.panBy([dx, dy])
+}
+
+/** 情報の吹き出しを作る。開いている吹き出しを opened に記録し、1 つでも開いていれば凡例を隠す */
+function createPopup(
+  map: maplibregl.Map,
+  content: HTMLElement,
+  offset: number | undefined,
+  opened: Set<maplibregl.Popup>,
+  setOpen: (open: boolean) => void,
+) {
+  // 吹き出しは、いつもピンの上に出す（地図を動かして画面に収める）
+  const popup = new maplibregl.Popup({ offset: offset ?? 0, anchor: 'bottom', maxWidth: '280px', focusAfterOpen: false }).setDOMContent(content)
+  popup.on('open', () => {
+    opened.add(popup)
+    setOpen(true)
+    // 吹き出しの大きさが決まってから測る
+    requestAnimationFrame(() => {
+      if (popup.isOpen()) panPopupIntoView(map, popup)
+    })
+  })
+  popup.on('close', () => {
+    opened.delete(popup)
+    setOpen(opened.size > 0)
+  })
+  return popup
 }
 
 type PointProps = { kind: 'spot'; index: number } | { kind: 'small'; index: number }
@@ -190,20 +314,24 @@ export function SpotMap({
   focusSpotId?: { spotId: string; at: number }
   onPosition?: (position: MapPosition) => void
   onLocationError?: (code: number) => void
-  /** 表示している範囲の中心と拡大率が変わったとき（小スポットを範囲で読み込むため） */
+  /** 表示している範囲の中心と拡大率（256px 基準）が変わったとき（小スポットを範囲で読み込むため） */
   onViewChange?: (view: { latitude: number; longitude: number; zoom: number }) => void
 }) {
   const container = useRef<HTMLDivElement>(null)
-  const map = useRef<L.Map | null>(null)
-  const walker = useRef<L.Marker | null>(null)
-  const accuracyCircle = useRef<L.Circle | null>(null)
-  const pinLayer = useRef<L.LayerGroup | null>(null)
-  const spotMarkers = useRef(new Map<string, L.Marker>())
+  const map = useRef<maplibregl.Map | null>(null)
+  const walker = useRef<maplibregl.Marker | null>(null)
+  const pendingAccuracy = useRef<GeoJSON.Feature<GeoJSON.Polygon> | null>(null)
+  const styleReady = useRef(false)
+  const placedMarkers = useRef(new Map<string, maplibregl.Marker>())
+  const spotMarkers = useRef(new Map<string, maplibregl.Marker>())
+  const openPopups = useRef(new Set<maplibregl.Popup>())
   const renderPins = useRef<() => void>(() => undefined)
   const centeredOnMe = useRef(false)
   const lastPosition = useRef<MapPosition | null>(null)
   const [hasPosition, setHasPosition] = useState(false)
   const [popupOpen, setPopupOpen] = useState(false)
+  // WebGL が使えない端末では地図を作らず、案内だけ出す
+  const [mapFailed, setMapFailed] = useState(() => !supportsWebGL())
   const navigate = useNavigate()
   // コールバックは毎回新しくなるため、最新のものを ref に入れて使う
   const callbacks = useRef({ onPosition, onLocationError, onViewChange, navigate, onSmallSpotDemo })
@@ -215,39 +343,68 @@ export function SpotMap({
 
   // 地図（1 回だけ作る）
   useEffect(() => {
-    if (!container.current) return
-    const m = L.map(container.current, { center: EHIME_CENTER, zoom: 9, scrollWheelZoom: false, zoomControl: true })
+    if (!container.current || mapFailed) return
+    let m: maplibregl.Map
+    try {
+      m = new maplibregl.Map({
+        container: container.current,
+        center: EHIME_CENTER,
+        zoom: toMapZoom(9),
+        maxZoom: toMapZoom(MAX_ZOOM),
+        // これまでの地図と同じく、マウスのホイールでは拡大しない（ページのスクロールと取り合わないように）
+        scrollZoom: false,
+        // 北を上に固定する（回転・傾きは使わない）
+        dragRotate: false,
+        pitchWithRotate: false,
+        touchPitch: false,
+        maxPitch: 0,
+        attributionControl: false,
+        localIdeographFontFamily: JAPANESE_FONTS,
+      })
+    } catch {
+      // WebGL の準備に失敗したときなど。スポット一覧は使えるので、地図の場所に案内だけ出す（描画の後に切り替える）
+      const frame = requestAnimationFrame(() => setMapFailed(true))
+      return () => cancelAnimationFrame(frame)
+    }
     map.current = m
-    m.on('popupopen', () => setPopupOpen(true))
-    m.on('popupclose', () => setPopupOpen(false))
+    m.touchZoomRotate.disableRotation()
+    m.keyboard.disableRotation()
+    m.addControl(new maplibregl.NavigationControl({ showCompass: false }), 'top-left')
+    m.addControl(new maplibregl.AttributionControl({ compact: false }), 'bottom-right')
+    // 地名を日本語にした地図の style（出典は style の情報から右下に出る）
+    m.setStyle(MAP_STYLE_URL, { transformStyle: (_previous, next) => japaneseLabels(next) })
+    m.on('load', () => {
+      styleReady.current = true
+      m.addSource(ACCURACY_SOURCE, { type: 'geojson', data: { type: 'FeatureCollection', features: [] } })
+      m.addLayer({ id: 'me-accuracy-fill', type: 'fill', source: ACCURACY_SOURCE, paint: { 'fill-color': '#4cc3d9', 'fill-opacity': 0.12 } })
+      m.addLayer({ id: 'me-accuracy-line', type: 'line', source: ACCURACY_SOURCE, paint: { 'line-color': '#2aa5bd', 'line-width': 1 } })
+      if (pendingAccuracy.current) (m.getSource(ACCURACY_SOURCE) as maplibregl.GeoJSONSource).setData(pendingAccuracy.current)
+    })
+    // 地図のデータが読めない（通信の失敗など）ときも、ピンと操作は使えるようにする。エラーの内容は出さない
+    m.on('error', () => undefined)
     // 画面の大きさが変わったら（スマホのアドレスバーの出入りなど）、地図の大きさを合わせ直す
-    const resize = new ResizeObserver(() => m.invalidateSize())
+    const resize = new ResizeObserver(() => m.resize())
     resize.observe(container.current)
-    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
-      maxZoom: 19,
-      attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
-    }).addTo(m)
-    pinLayer.current = L.layerGroup().addTo(m)
-    m.fitBounds(
-      SPOTS.map((s): L.LatLngTuple => [s.latitude, s.longitude]),
-      { padding: [30, 30], maxZoom: 13, animate: false },
-    )
+    m.fitBounds(spotsBounds(), { padding: 30, maxZoom: toMapZoom(13), animate: false })
     const onMove = () => {
       renderPins.current()
       const c = m.getCenter()
-      callbacks.current.onViewChange?.({ latitude: c.lat, longitude: c.lng, zoom: m.getZoom() })
+      callbacks.current.onViewChange?.({ latitude: c.lat, longitude: c.lng, zoom: appZoom(m) })
     }
     m.on('moveend', onMove)
+    const placed = placedMarkers.current
+    const markers = spotMarkers.current
     return () => {
       resize.disconnect()
       m.off('moveend', onMove)
       m.remove()
       map.current = null
       walker.current = null
-      accuracyCircle.current = null
-      pinLayer.current = null
+      styleReady.current = false
+      placed.clear()
+      markers.clear()
     }
-  }, [])
+  }, [mapFailed])
 
   // ピン（中・大・小）。表示範囲・拡大率・データが変わるたびに描き直す
   const visitedKey = visits.map((v) => v.spotId).sort().join(',')
@@ -260,8 +417,7 @@ export function SpotMap({
   }, [spots, smallSpots])
   useEffect(() => {
     const m = map.current
-    const layer = pinLayer.current
-    if (!m || !layer) return
+    if (!m) return
     const { spots: majorSpots, smallSpots: small } = dataRef.current
     const visited = new Set(visitedKey ? visitedKey.split(',') : [])
     const claimed = new Set(claimedKey ? claimedKey.split(',') : [])
@@ -285,19 +441,28 @@ export function SpotMap({
       all: new Supercluster<PointProps>({ radius: 40, maxZoom: 15 }).load(points),
     }
     const markers = spotMarkers.current
+    const opened = openPopups.current
+    const makePopup = (content: HTMLElement, offset?: number) => createPopup(m, content, offset, opened, setPopupOpen)
     // いま地図に置いているピン（キー → ピン）。表示範囲が変わったときは、増えた分と減った分だけを入れ替える
     // （開いている情報の吹き出しが、地図の自動スクロールで消えないように）
-    const placed = new Map<string, L.Marker>()
-    layer.clearLayers()
+    const placed = placedMarkers.current
+    // 作り直す前に開いていた情報は、作り直した後にもう一度開く
+    // （近くのお店を読み込み終わったときなど、データが変わっても吹き出しが消えないように）
+    const reopenKey = [...placed].find(([, marker]) => marker.getPopup()?.isOpen())?.[0]
+    for (const marker of placed.values()) marker.remove()
+    placed.clear()
     markers.clear()
 
     const render = () => {
-      const zoom = Math.round(m.getZoom())
-      const b = m.getBounds().pad(0.2)
+      const zoom = appZoom(m)
+      const b = m.getBounds()
+      const padLng = (b.getEast() - b.getWest()) * 0.2
+      const padLat = (b.getNorth() - b.getSouth()) * 0.2
       const level = zoom >= SMALL_SPOT_MIN_ZOOM ? 'all' : zoom >= MEDIUM_MIN_ZOOM ? 'medium' : 'large'
       const index = indexes[level]
       const wanted = new Set<string>()
-      for (const feature of index.getClusters([b.getWest(), b.getSouth(), b.getEast(), b.getNorth()], zoom)) {
+      const bbox: [number, number, number, number] = [b.getWest() - padLng, b.getSouth() - padLat, b.getEast() + padLng, b.getNorth() + padLat]
+      for (const feature of index.getClusters(bbox, zoom)) {
         const [lng, lat] = feature.geometry.coordinates
         const props = feature.properties as Supercluster.ClusterProperties | PointProps
         const key =
@@ -308,8 +473,8 @@ export function SpotMap({
               : `m:${small[(props as PointProps).index].osmId}`
         wanted.add(key)
         if (placed.has(key)) continue
-        const add = (marker: L.Marker) => {
-          marker.addTo(layer)
+        const add = (marker: maplibregl.Marker) => {
+          marker.addTo(m)
           placed.set(key, marker)
           return marker
         }
@@ -319,59 +484,76 @@ export function SpotMap({
             const t = tierOf(leaf.properties)
             return TIER_RANK[t] < TIER_RANK[acc] ? t : acc
           }, 'small')
-          const marker = add(L.marker([lat, lng], { icon: clusterIcon(props.point_count, top), title: `${props.point_count}か所`, alt: `${props.point_count}か所のスポット` }))
+          const marker = add(createMarker(clusterIcon(props.point_count, top), [lng, lat], { title: `${props.point_count}か所のスポット`, zIndex: 300 }))
           const clusterId = props.cluster_id
-          marker.on('click', () => m.setView([lat, lng], Math.max(zoom + 1, Math.min(index.getClusterExpansionZoom(clusterId), 18))))
+          const expand = () =>
+            m.easeTo({ center: [lng, lat], zoom: toMapZoom(Math.max(zoom + 1, Math.min(index.getClusterExpansionZoom(clusterId), 18))) })
+          const element = marker.getElement()
+          element.tabIndex = 0
+          element.addEventListener('click', (event) => {
+            event.stopPropagation()
+            expand()
+          })
+          element.addEventListener('keydown', (event) => {
+            if (event.key === 'Enter' || event.key === ' ') {
+              event.preventDefault()
+              expand()
+            }
+          })
           continue
         }
         const p = props as PointProps
         if (p.kind === 'spot') {
           const spot = majorSpots[p.index]
           const isVisited = visited.has(spot.spotId)
+          const icon = spotIcon(spot, isVisited)
           const marker = add(
-            L.marker([spot.latitude, spot.longitude], {
-              icon: spotIcon(spot, isVisited),
-              title: spot.name,
-              alt: spot.name,
-              zIndexOffset: spot.tier === 'large' ? 500 : 200,
-            }).bindPopup(spotPopup(spot, isVisited, () => callbacks.current.navigate(`/adventure/spots/${spot.spotId}`))),
+            createMarker(icon, [spot.longitude, spot.latitude], { title: spot.name, zIndex: spot.tier === 'large' ? 500 : 200 }).setPopup(
+              makePopup(
+                spotPopup(spot, isVisited, () => callbacks.current.navigate(`/adventure/spots/${spot.spotId}`)),
+                icon.popupOffset,
+              ),
+            ),
           )
           markers.set(spot.spotId, marker)
         } else {
           const spot = small[p.index]
           const isClaimed = claimed.has(spot.osmId)
-          const popup = document.createElement('div')
-          popup.innerHTML = `<p style="margin:0"><span style="display:inline-block;border-radius:9999px;background:${TIER_STYLES.small.hex};color:#fff;font-size:11px;font-weight:bold;padding:0 6px 0 3px;vertical-align:middle">${mikansHtml('small', 12)} 小スポット</span>${isClaimed ? '<span style="margin-left:4px;font-size:11px;color:#2e7d32;font-weight:bold">受け取り済み（時間をあけるとまた）</span>' : ''}</p>
+          const content = document.createElement('div')
+          content.innerHTML = `<p style="margin:0"><span style="display:inline-block;border-radius:9999px;background:${TIER_STYLES.small.hex};color:#fff;font-size:11px;font-weight:bold;padding:0 6px 0 3px;vertical-align:middle">${mikansHtml('small', 12)} 小スポット</span>${isClaimed ? '<span style="margin-left:4px;font-size:11px;color:#2e7d32;font-weight:bold">受け取り済み（時間をあけるとまた）</span>' : ''}</p>
             <p style="font-weight:bold;font-size:14px;margin:2px 0 0">${escapeHtml(spot.name)}</p>
             <p style="margin:1px 0 0;color:#6b5546;font-size:12px">${escapeHtml(spot.category)}・${escapeHtml(tierRewardText('small'))}</p>`
+          const icon = smallSpotIcon(isClaimed)
+          const popup = makePopup(content, icon.popupOffset)
           if (callbacks.current.onSmallSpotDemo && !isClaimed) {
             const button = document.createElement('button')
             button.type = 'button'
             button.textContent = 'デモ用：着いたことにする'
             button.style.cssText = 'margin-top:8px;min-height:36px;width:100%;border:3px solid #3d2b1f;border-radius:10px;background:#e4f4e5;font-weight:bold;cursor:pointer'
             button.addEventListener('click', () => {
-              m.closePopup()
+              popup.remove()
               callbacks.current.onSmallSpotDemo?.(spot)
             })
-            popup.appendChild(button)
+            content.appendChild(button)
           }
-          add(L.marker([spot.latitude, spot.longitude], { icon: smallSpotIcon(isClaimed), title: spot.name, alt: spot.name }).bindPopup(popup))
+          add(createMarker(icon, [spot.longitude, spot.latitude], { title: spot.name, zIndex: 100 }).setPopup(popup))
         }
       }
       for (const [key, marker] of placed) {
         if (wanted.has(key)) continue
-        layer.removeLayer(marker)
+        marker.remove()
         placed.delete(key)
         if (key.startsWith('s:')) markers.delete(key.slice(2))
       }
     }
     renderPins.current = render
     render()
+    if (reopenKey) placed.get(reopenKey)?.togglePopup()
   }, [visitedKey, spotsKey, smallKey, claimedKey])
 
   // キャラクターの見た目が変わったら、現在地のアイコンを差し替える
   useEffect(() => {
-    walker.current?.setIcon(walkerIcon(character))
+    if (walker.current) setMarkerIcon(walker.current, walkerIcon(character))
   }, [character])
 
   // 現在地（地図を開いている間だけ追いかける）
@@ -389,24 +571,16 @@ export function SpotMap({
         callbacks.current.onPosition?.(next)
         const m = map.current
         if (!m) return
-        const latLng: L.LatLngTuple = [next.latitude, next.longitude]
-        if (walker.current) walker.current.setLatLng(latLng)
-        else walker.current = L.marker(latLng, { icon: walkerIcon(characterRef.current), title: '現在地', alt: '現在地', zIndexOffset: 1000 }).addTo(m)
-        // GPS の誤差の範囲を薄い円で示す
-        if (accuracyCircle.current) accuracyCircle.current.setLatLng(latLng).setRadius(next.accuracyM)
-        else
-          accuracyCircle.current = L.circle(latLng, {
-            radius: next.accuracyM,
-            color: '#2aa5bd',
-            weight: 1,
-            fillColor: '#4cc3d9',
-            fillOpacity: 0.12,
-            interactive: false,
-          }).addTo(m)
+        const at: LngLat = [next.longitude, next.latitude]
+        if (walker.current) walker.current.setLngLat(at)
+        else walker.current = createMarker(walkerIcon(characterRef.current), at, { title: '現在地', zIndex: 1000, interactive: false }).addTo(m)
+        // GPS の誤差の範囲を薄い円で示す（地図の style を読み込む前なら、読み込んだ後に描く）
+        pendingAccuracy.current = accuracyPolygon(at, next.accuracyM)
+        if (styleReady.current) (m.getSource(ACCURACY_SOURCE) as maplibregl.GeoJSONSource | undefined)?.setData(pendingAccuracy.current)
         // 最初の 1 回だけ、愛媛県内にいれば現在地に地図を寄せる（拡大率 16：小スポットのピンも見える）
-        if (!centeredOnMe.current && EHIME_BOUNDS.contains(latLng)) {
+        if (!centeredOnMe.current && inEhime(at)) {
           centeredOnMe.current = true
-          m.setView(latLng, 16, { animate: false })
+          m.jumpTo({ center: at, zoom: toMapZoom(16) })
         }
       },
       (error) => callbacks.current.onLocationError?.(error.code),
@@ -418,7 +592,7 @@ export function SpotMap({
   // 一覧から選んだお店（小スポット）に地図を寄せる（小スポットのピンが見える拡大率にする）
   useEffect(() => {
     if (!focusPoint || !map.current) return
-    map.current.setView([focusPoint.latitude, focusPoint.longitude], 17, { animate: false })
+    map.current.jumpTo({ center: [focusPoint.longitude, focusPoint.latitude], zoom: toMapZoom(17) })
     container.current?.scrollIntoView({ block: 'nearest', behavior: 'smooth' })
   }, [focusPoint])
 
@@ -427,21 +601,19 @@ export function SpotMap({
     if (!focusSpotId || !map.current) return
     const spot = dataRef.current.spots.find((s) => s.spotId === focusSpotId.spotId) ?? SPOTS.find((s) => s.spotId === focusSpotId.spotId)
     if (!spot) return
-    map.current.setView([spot.latitude, spot.longitude], 16, { animate: false })
+    map.current.jumpTo({ center: [spot.longitude, spot.latitude], zoom: toMapZoom(16) })
     renderPins.current()
-    spotMarkers.current.get(spot.spotId)?.openPopup()
+    const marker = spotMarkers.current.get(spot.spotId)
+    if (marker && !marker.getPopup()?.isOpen()) marker.togglePopup()
     container.current?.scrollIntoView({ block: 'nearest', behavior: 'smooth' })
   }, [focusSpotId])
 
   const goToMe = () => {
     const position = lastPosition.current
-    if (position && map.current) map.current.setView([position.latitude, position.longitude], 16)
+    if (position && map.current) map.current.easeTo({ center: [position.longitude, position.latitude], zoom: toMapZoom(16) })
   }
   const showAll = () => {
-    map.current?.fitBounds(
-      SPOTS.map((s): L.LatLngTuple => [s.latitude, s.longitude]),
-      { padding: [30, 30], maxZoom: 13 },
-    )
+    map.current?.fitBounds(spotsBounds(), { padding: 30, maxZoom: toMapZoom(13) })
   }
 
   return (
@@ -456,10 +628,15 @@ export function SpotMap({
             : 'relative z-0 h-[52vh] min-h-72 overflow-hidden rounded-2xl border-[3px] border-ink lg:h-[60vh]'
         }
       />
+      {mapFailed && (
+        <div role="status" className="absolute inset-0 z-[500] flex items-center justify-center bg-seto-50 p-6 text-center text-sm font-bold">
+          この端末では地図を表示できませんでした。スポット一覧から選んでください。
+        </div>
+      )}
       {/* 凡例：大・中・小の見分け方（スポットの情報を開いている間は隠す） */}
       <div
         aria-label="地図の見方"
-        hidden={popupOpen || hideLegend}
+        hidden={popupOpen || hideLegend || mapFailed}
         className={`pointer-events-none absolute z-[500] rounded-xl border-2 border-ink bg-white/95 px-2 py-1 text-[0.68rem] leading-tight font-bold shadow-[0_2px_0_0_var(--color-ink)] ${
           fullScreen ? 'top-2 right-2' : 'bottom-7 left-2'
         }`}
@@ -478,6 +655,7 @@ export function SpotMap({
         ))}
       </div>
       <div
+        hidden={mapFailed}
         className={`pointer-events-none absolute right-2 z-[500] flex flex-col gap-2 ${fullScreen ? 'bottom-[calc(var(--sheet-bar,3.5rem)+1.75rem)]' : 'bottom-8'}`}
       >
         {hasPosition && (
@@ -499,4 +677,22 @@ export function SpotMap({
       </div>
     </div>
   )
+}
+
+/** この端末で WebGL（MapLibre の描画に必要）が使えるか */
+function supportsWebGL(): boolean {
+  if (typeof document === 'undefined') return false
+  try {
+    const canvas = document.createElement('canvas')
+    return Boolean(canvas.getContext('webgl2') ?? canvas.getContext('webgl'))
+  } catch {
+    return false
+  }
+}
+
+/** 登録している中・大スポット全体が入る範囲 */
+function spotsBounds(): maplibregl.LngLatBounds {
+  const bounds = new maplibregl.LngLatBounds()
+  for (const s of SPOTS) bounds.extend([s.longitude, s.latitude])
+  return bounds
 }
