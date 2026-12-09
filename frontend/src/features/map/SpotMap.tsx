@@ -20,6 +20,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { useNavigate } from 'react-router'
 import Supercluster from 'supercluster'
 import type { SmallSpot } from '../../api'
+import { DIRECTIONS_LABEL, directionsAriaLabel, directionsUrl } from '../../domain/directions'
 import { MIKAN_ART } from '../../components/icons'
 import { pixelSvgString } from '../../components/pixelSvg'
 import { TierMikans } from '../../components/TierMikans'
@@ -308,7 +309,21 @@ function spotPopup(spot: TouristSpot, visited: boolean, onOpen: () => void): HTM
   button.style.cssText = 'margin-top:8px;min-height:40px;width:100%;border:3px solid #3d2b1f;border-radius:10px;background:#ffd27a;font-weight:bold;cursor:pointer'
   button.addEventListener('click', onOpen)
   popup.appendChild(button)
+  popup.appendChild(directionsAnchor(spot, spot.name))
   return popup
+}
+
+/** 吹き出しの「Google マップで道案内」（地図の吹き出しは React の外で作るため、リンクも DOM で作る） */
+function directionsAnchor(destination: { latitude: number; longitude: number }, name: string): HTMLAnchorElement {
+  const link = document.createElement('a')
+  link.href = directionsUrl(destination)
+  link.target = '_blank'
+  link.rel = 'noopener noreferrer'
+  link.textContent = DIRECTIONS_LABEL
+  link.setAttribute('aria-label', directionsAriaLabel(name))
+  link.style.cssText =
+    'margin-top:6px;min-height:40px;width:100%;box-sizing:border-box;border:3px solid #3d2b1f;border-radius:10px;background:#e8f6f8;color:#3d2b1f;font-weight:bold;display:flex;align-items:center;justify-content:center;text-decoration:none'
+  return link
 }
 
 export function SpotMap({
@@ -604,6 +619,7 @@ export function SpotMap({
             })
             content.appendChild(button)
           }
+          content.appendChild(directionsAnchor(spot, spot.name))
           const at: LngLat = [spot.longitude, spot.latitude]
           if (reachable) {
             const marker: maplibregl.Marker = createMarker(icon, at, {

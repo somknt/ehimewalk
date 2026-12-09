@@ -2,6 +2,7 @@ import { lazy, Suspense, useCallback, useEffect, useMemo, useState } from 'react
 import { TierBadge } from '../components/TierMikans'
 import { Link, Navigate, useSearchParams } from 'react-router'
 import { api, type SmallSpot, type SpotStatus } from '../api'
+import { DirectionsLink } from '../components/DirectionsLink'
 import { NAV_ICONS } from '../components/icons'
 import { PixelArt } from '../components/PixelArt'
 import { Badge, Card, ErrorMessage } from '../components/ui'
@@ -114,6 +115,7 @@ function SpotList({
               >
                 くわしく・チェックイン
               </Link>
+              <DirectionsLink destination={spot} name={spot.name} className="col-span-2 bg-seto-50 px-2 text-base" />
             </div>
           </Card>
         </li>

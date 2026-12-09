@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { TierBadge } from '../components/TierMikans'
 import { Link, useParams, useSearchParams } from 'react-router'
 import { api, type CheckInResult, type SpotGuide, type SpotStatus } from '../api'
+import { DirectionsLink } from '../components/DirectionsLink'
 import { Badge, Card, CardTitle, ErrorMessage, LoadingCards } from '../components/ui'
 import { getItem } from '../data/items'
 import { exchangePrice } from '../domain/mikanPoints'
@@ -9,7 +10,6 @@ import { getSpot } from '../data/spots'
 import { MAX_ACCEPTABLE_ACCURACY_M } from '../domain/checkin'
 import { categoryLabel, spotCategory } from '../domain/spotCategories'
 import { formatNextReward, SPOT_TIERS, tierRewardText } from '../domain/spotTiers'
-import { googleMapsWalkingUrl } from '../domain/questPlanner'
 import type { TouristSpot, Visit } from '../domain/types'
 import { getCurrentPosition } from '../features/geo/getCurrentPosition'
 import { SpotItemExchange } from '../features/spots/SpotItemExchange'
@@ -220,7 +220,6 @@ export function SpotDetailPage() {
     (state.status === 'ready' ? state.data.find((v) => v.spotId === spot.spotId) : undefined)
   const nearby = spot.nearbySpotIds.map(getSpot).filter((s): s is TouristSpot => Boolean(s))
   const mapUrl = `https://www.google.com/maps/search/?${new URLSearchParams({ api: '1', query: `${spot.latitude},${spot.longitude}` })}`
-  const routeUrl = googleMapsWalkingUrl(null, [spot])
 
   return (
     <div className="space-y-4">
@@ -255,16 +254,14 @@ export function SpotDetailPage() {
               <p className="mt-3">{spot.description}</p>
               <p className="mt-2 text-sm text-ink-soft">所在地：{spot.address}</p>
               <div className="mt-3 grid gap-2 sm:grid-cols-2">
+                <DirectionsLink destination={spot} name={spot.name} className="bg-seto-500 text-base text-white [text-shadow:1px_1px_0_var(--color-ink)]" />
                 <a href={mapUrl} target="_blank" rel="noopener noreferrer" className="rpg-button bg-white text-base">
                   地図で場所を見る
                 </a>
-                {routeUrl && (
-                  <a href={routeUrl} target="_blank" rel="noopener noreferrer" className="rpg-button bg-white text-base">
-                    ここまでの徒歩ルート
-                  </a>
-                )}
               </div>
-              <p className="mt-2 text-xs text-ink-soft">地図と徒歩ルートは Googleマップ（外部サイト）で開きます。</p>
+              <p className="mt-2 text-xs text-ink-soft">
+                道案内と地図は Googleマップ（外部のアプリ）で開きます。アプリから送るのは行き先の位置だけで、現在地は送りません。
+              </p>
             </div>
           </Card>
 

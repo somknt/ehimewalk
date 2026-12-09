@@ -1,4 +1,5 @@
 import type { SmallSpot } from '../../api'
+import { DirectionsLink } from '../../components/DirectionsLink'
 import { PixelArt } from '../../components/PixelArt'
 import { Card, CardTitle } from '../../components/ui'
 import { SMALL_SPOT_DAILY_LIMIT, SPOT_TIERS, TIER_STYLES } from '../../domain/spotTiers'
@@ -86,6 +87,7 @@ export function SmallSpotList({
                   <button type="button" onClick={() => onShowOnMap(spot)} className="rpg-button min-h-10 bg-white px-2 text-sm">
                     地図
                   </button>
+                  <DirectionsLink destination={spot} name={spot.name} short className="min-h-10 bg-seto-50 px-2 text-sm" />
                   {onDemoArrive && !done && (
                     <button
                       type="button"
