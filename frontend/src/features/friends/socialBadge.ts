@@ -22,7 +22,7 @@ export async function refreshSocialBadge(): Promise<void> {
   try {
     setSocialBadge(await api.getSocialBadge())
   } catch {
-    // 通信の失敗や、サーバーがまだ 019 より前のときは何もしない
+    // 通信の失敗や、サーバーがまだ 020 より前のときは何もしない
   }
 }
 

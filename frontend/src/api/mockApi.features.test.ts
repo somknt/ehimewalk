@@ -33,7 +33,7 @@ const createApi = () => new MockGameApi({ storage, provider, latencyMs: 0, now: 
 const onboarding: OnboardingInput = {
   username: 'てすと',
   characterName: 'ミカン',
-  appearance: { hairStyle: 'bob', hairColor: 'mikan', skinTone: 'light', eyeColor: 'brown' },
+  appearance: { gender: 'girl', hairStyle: 'bob', hairColor: 'mikan', skinTone: 'light', eyeColor: 'brown' },
   topItemId: 'top_leaf_tee',
   bottomItemId: 'bottom_navy_skirt',
 }

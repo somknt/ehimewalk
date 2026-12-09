@@ -89,6 +89,11 @@ function withMikan(balance: PointBalance): PointBalance {
   return { ...balance, mikanPoints: Number.isInteger(balance.mikanPoints) ? balance.mikanPoints : 0 }
 }
 
+/** 性別（019）がまだないサーバーからのキャラクターは、男の子にする */
+function withGender(character: Character): Character {
+  return character.appearance.gender ? character : { ...character, appearance: { ...character.appearance, gender: 'boy' } }
+}
+
 /** サーバーのプロフィールには、管理者・テスト用のアカウントかも入っている（017・018） */
 type RoleSession = SessionData & { profile: UserProfile & { isAdmin?: boolean; isTester?: boolean } }
 
@@ -235,7 +240,7 @@ export class SupabaseGameApi implements GameApi {
   private withRoles(session: RoleSession): SessionData {
     this.isAdmin = session.profile.isAdmin === true
     this.isTester = session.profile.isTester === true
-    return session
+    return { ...session, character: withGender(session.character) }
   }
 
   async getProfile(): Promise<UserProfile> {
@@ -261,8 +266,8 @@ export class SupabaseGameApi implements GameApi {
     return this.withRoles(await this.rpc<RoleSession>('update_profile', { p_patch: patch }))
   }
 
-  updateCharacter(patch: CharacterPatch): Promise<Character> {
-    return this.rpc<Character>('update_character', { p_patch: patch })
+  async updateCharacter(patch: CharacterPatch): Promise<Character> {
+    return withGender(await this.rpc<Character>('update_character', { p_patch: patch }))
   }
 
   equipItem(slot: EquipSlot, itemId: string | null): Promise<Character> {
@@ -357,7 +362,7 @@ export class SupabaseGameApi implements GameApi {
     return this.rpc<FriendsData>('remove_friend', { p_user_id: userId })
   }
 
-  // ブロック・応援の既読・しるし（019）
+  // ブロック・応援の既読・しるし（020）
   blockUser(userId: string): Promise<FriendsData> {
     return this.rpc<FriendsData>('block_user', { p_user_id: userId })
   }

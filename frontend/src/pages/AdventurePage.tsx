@@ -1,6 +1,6 @@
 import { lazy, Suspense, useCallback, useEffect, useMemo, useState } from 'react'
 import { testTools } from '../features/admin/testMode'
-import { TierBadge } from '../components/TierMikans'
+import { TierBadge, TierMikans } from '../components/TierMikans'
 import { Link, Navigate, useSearchParams } from 'react-router'
 import { api, type SmallSpot, type SpotStatus } from '../api'
 import { DirectionsLink } from '../components/DirectionsLink'
@@ -11,7 +11,7 @@ import { getItem } from '../data/items'
 import { SPOTS } from '../data/spots'
 import { distanceMeters } from '../domain/geo'
 import { shortDescription, spotRewardLabel, TIER_STYLES } from '../domain/spotTiers'
-import type { TouristSpot, Visit } from '../domain/types'
+import type { SpotTier, TouristSpot, Visit } from '../domain/types'
 import { activeFilterCount, EMPTY_FILTER, filterSmallSpots, filterSpots, type SpotFilterState } from '../features/map/spotFilter'
 import { SpotFilterPanel } from '../features/map/SpotFilters'
 import { useLocationPermission, type LocationPermission } from '../features/geo/useLocationPermission'
@@ -20,7 +20,7 @@ import { SMALL_SPOT_MIN_ZOOM, SPOT_OBJECT_SIZE, spotObject } from '../features/m
 import { arrivalKey, type ArrivalTarget } from '../features/smallSpots/arrival'
 import { ArrivalBanner } from '../features/smallSpots/ArrivalBanner'
 import { SmallSpotList } from '../features/smallSpots/SmallSpotList'
-import { useSmallSpots } from '../features/smallSpots/useSmallSpots'
+import { useSmallSpots, type SmallSpotsState } from '../features/smallSpots/useSmallSpots'
 import { useAsyncData } from '../hooks/useAsyncData'
 import { useSession } from '../session/sessionContext'
 
@@ -50,6 +50,8 @@ const NO_VISITS: never[] = []
 
 /** 一覧に一度に出す数（スマホで重くならないように。もっと見るで増やす） */
 const LIST_PAGE = 20
+/** みかん 1 個（近くのお店）だけを見るときに出す、近くのお店の数 */
+const SMALL_ONLY_LIST_SIZE = 20
 
 function SpotList({
   spots: source,
@@ -131,6 +133,58 @@ function SpotList({
   )
 }
 
+/** スポット一覧の検索（名前・市町。ひらがな・カタカナの違いは気にしない） */
+function SpotSearchField({ value, onChange }: { value: string; onChange: (next: string) => void }) {
+  return (
+    <label className="relative block min-w-0 flex-1">
+      <span className="sr-only">スポットを名前で探す</span>
+      <span aria-hidden="true" className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-lg">
+        🔍
+      </span>
+      <input
+        type="search"
+        value={value}
+        onChange={(e) => onChange(e.target.value)}
+        placeholder="スポット名・市町で探す"
+        enterKeyHint="search"
+        autoComplete="off"
+        className="block min-h-12 w-full rounded-xl border-[3px] border-ink bg-white pr-3 pl-10 text-base"
+      />
+    </label>
+  )
+}
+
+/** 一覧のボタン：みかん 1 個（近くのお店）・2 個（中）・3 個（大）。もう一度押すと、すべてに戻る */
+const TIER_BUTTONS: { tier: SpotTier; caption: string }[] = [
+  { tier: 'small', caption: '近くのお店' },
+  { tier: 'medium', caption: `中スポット ${MEDIUM_COUNT}` },
+  { tier: 'large', caption: `大スポット ${LARGE_COUNT}` },
+]
+
+function TierButtons({ value, onChange }: { value: SpotTier | null; onChange: (next: SpotTier | null) => void }) {
+  return (
+    <div role="group" aria-label="みかんの数（位）でしぼりこむ" className="grid grid-cols-3 gap-2">
+      {TIER_BUTTONS.map(({ tier, caption }) => {
+        const selected = value === tier
+        return (
+          <button
+            key={tier}
+            type="button"
+            aria-pressed={selected}
+            onClick={() => onChange(selected ? null : tier)}
+            className={`flex min-h-14 flex-col items-center justify-center gap-0.5 rounded-xl border-[3px] px-1 shadow-[0_3px_0_0_var(--color-ink)] active:translate-y-0.5 active:shadow-none ${
+              selected ? `border-ink ${TIER_STYLES[tier].badge}` : 'border-ink bg-white'
+            }`}
+          >
+            <TierMikans tier={tier} size={20} />
+            <span className="text-[0.7rem] leading-tight font-bold whitespace-nowrap">{caption}</span>
+          </button>
+        )
+      })}
+    </div>
+  )
+}
+
 /** 地図を表示する前に、現在地を使ってよいかを聞く */
 function LocationPrompt({ permission, onAllow, onDecline }: { permission: LocationPermission; onAllow: () => void; onDecline: () => void }) {
   if (permission !== 'ask') return null
@@ -170,7 +224,7 @@ const LOCATION_NOTES: Partial<Record<LocationPermission, string>> = {
   unavailable: 'この端末・ブラウザでは位置情報を使えません。',
 }
 
-/** 冒険：画面いっぱいの地図。スポットの一覧は、下から引き出して見る */
+/** 冒険：画面いっぱいの地図。上の「スポット一覧」で、画面いっぱいの一覧を開く */
 export function AdventurePage() {
   const [params, setParams] = useSearchParams()
   const legacy = params.get('tab')
@@ -239,6 +293,22 @@ export function AdventurePage() {
   const claimedSet = useMemo(() => new Set(claimedToday), [claimedToday])
   const filteredSmall = useMemo(() => filterSmallSpots(mapSmallSpots, filter, claimedSet), [mapSmallSpots, filter, claimedSet])
   const filterCount = activeFilterCount(filter)
+
+  // ---- スポット一覧の検索と、みかんの数（位）のボタン（一覧だけに効く。地図のピンは「絞り込み」で） ----
+  const [listQuery, setListQuery] = useState('')
+  const [listTier, setListTier] = useState<SpotTier | null>(null)
+  const listSpots = useMemo(
+    () => filterSpots(filteredSpots, { ...EMPTY_FILTER, tier: listTier ?? 'all', query: listQuery }, visitedIds, statuses),
+    [filteredSpots, listTier, listQuery, visitedIds, statuses],
+  )
+  // 小スポットは、現在地のまわりのお店だけ（数が多いため）
+  const listSmallSpots = useMemo<SmallSpotsState>(
+    () =>
+      smallSpots.status === 'ready'
+        ? { ...smallSpots, spots: filterSmallSpots(smallSpots.spots, { ...EMPTY_FILTER, query: listQuery }, claimedSet) }
+        : smallSpots,
+    [smallSpots, listQuery, claimedSet],
+  )
   // 地図の円（半径 80m）の中のスポットをタップしたとき：クルンと回ったあと、すぐチェックインして結果を出す
   const [tapped, setTapped] = useState<{ target: ArrivalTarget; at: number } | null>(null)
   const onReach = useCallback((target: ArrivalTarget) => {
@@ -274,7 +344,6 @@ export function AdventurePage() {
         <Suspense fallback={<div className="h-full animate-pulse bg-seto-50" />}>
           <SpotMap
             fullScreen
-            hideLegend={arrival !== null}
             visits={state.data}
             spots={filteredSpots}
             character={session.character}
@@ -295,14 +364,43 @@ export function AdventurePage() {
       )}
       <LocationPrompt permission={location.permission} onAllow={location.allow} onDecline={location.decline} />
 
-      {/* 絞り込み（地図の左上、拡大・縮小のボタンの下） */}
+      {/* 上のバー：スポット一覧（画面いっぱいの一覧を開く）とクエスト（クエストの画面へ） */}
+      {!sheetOpen && (
+        <div className="absolute inset-x-0 top-0 z-[600] flex gap-2 p-2">
+          <button
+            type="button"
+            onClick={() => setSheetOpen(true)}
+            aria-expanded={false}
+            data-tour="adventure-sheet-toggle"
+            className="flex min-h-12 min-w-0 flex-1 items-center justify-center gap-1.5 rounded-xl border-[3px] border-ink bg-white px-2 shadow-[0_3px_0_0_var(--color-ink)] active:translate-y-0.5 active:shadow-none"
+          >
+            <PixelArt width={8} height={8} layers={[NAV_ICONS.zukan]} className="shrink-0 text-seto-600" style={{ width: 22, height: 22 }} />
+            <span className="flex min-w-0 flex-col items-start leading-tight">
+              <span className="font-pixel text-base whitespace-nowrap">スポット一覧</span>
+              <span className="text-[0.65rem] whitespace-nowrap text-ink-soft">
+                大{LARGE_COUNT}・中{MEDIUM_COUNT}・近くのお店
+              </span>
+            </span>
+          </button>
+          <Link
+            to="/adventure/quests"
+            data-tour="adventure-quests"
+            className="flex min-h-12 shrink-0 items-center justify-center gap-1.5 rounded-xl border-[3px] border-ink bg-mikan-400 px-3 text-white shadow-[0_3px_0_0_var(--color-ink)] [text-shadow:1px_1px_0_var(--color-ink)] active:translate-y-0.5 active:shadow-none"
+          >
+            <PixelArt width={8} height={8} layers={[NAV_ICONS.quest]} className="shrink-0 text-white" style={{ width: 22, height: 22 }} />
+            <span className="font-pixel text-base">クエスト</span>
+          </Link>
+        </div>
+      )}
+
+      {/* 絞り込み（地図の左上、上のバーの下） */}
       {!sheetOpen && !arrival && (
         <button
           type="button"
           onClick={() => setFilterOpen((open) => !open)}
           aria-expanded={filterOpen}
           data-tour="adventure-filter"
-          className="absolute top-[5.6rem] left-[10px] z-[550] min-h-10 rounded-full border-[3px] border-ink bg-white px-3 text-sm font-bold shadow-[0_3px_0_0_var(--color-ink)]"
+          className="absolute top-[4.5rem] left-2 z-[550] min-h-10 rounded-full border-[3px] border-ink bg-white px-3 text-sm font-bold shadow-[0_3px_0_0_var(--color-ink)]"
         >
           絞り込み{filterCount > 0 && <span className="ml-1 rounded-full bg-mikan-500 px-1.5 text-white">{filterCount}</span>}
         </button>
@@ -331,7 +429,7 @@ export function AdventurePage() {
 
       {/* 現在地を使っていないときの案内 */}
       {note && !sheetOpen && (
-        <p className="absolute bottom-[calc(var(--sheet-bar,3.5rem)+1.75rem)] left-2 z-[550] flex max-w-[60%] flex-wrap items-center gap-x-2 rounded-xl border-2 border-ink/30 bg-white/95 px-2 py-1 text-xs text-ink-soft">
+        <p className="absolute bottom-8 left-2 z-[550] flex max-w-[60%] flex-wrap items-center gap-x-2 rounded-xl border-2 border-ink/30 bg-white/95 px-2 py-1 text-xs text-ink-soft">
           {note}
           {location.permission === 'declined' && (
             <button type="button" onClick={location.allow} className="font-bold text-seto-700 underline">
@@ -341,73 +439,69 @@ export function AdventurePage() {
         </p>
       )}
 
-      {/* スポット一覧（下から引き出す） */}
-      <section
-        aria-label="スポット一覧"
-        className={`absolute inset-x-0 bottom-0 z-[600] flex flex-col rounded-t-2xl border-t-[3px] border-ink bg-cream shadow-[0_-4px_12px_rgba(61,43,31,0.25)] transition-[height] duration-300 motion-reduce:transition-none lg:rounded-b-2xl lg:border-x-[3px] lg:border-b-[3px] ${
-          // 開いたら画面いっぱい（地図にもどるときは下のバーの「地図にもどる」）
-          sheetOpen ? 'h-full rounded-t-none border-t-0' : 'h-[var(--sheet-bar,3.5rem)]'
-        }`}
-      >
-        {/* 下のバー：スポット一覧（引き出す）とクエスト（クエストの画面へ） */}
-        <div className="flex h-[var(--sheet-bar,3.5rem)] w-full shrink-0 items-center gap-2 px-2">
-          <button
-            type="button"
-            onClick={() => setSheetOpen(!sheetOpen)}
-            aria-expanded={sheetOpen}
-            data-tour="adventure-sheet-toggle"
-            className="flex min-h-11 min-w-0 flex-1 items-center justify-center gap-1.5 rounded-xl border-[3px] border-ink bg-white px-2 shadow-[0_3px_0_0_var(--color-ink)] active:translate-y-0.5 active:shadow-none"
-          >
-            <PixelArt width={8} height={8} layers={[NAV_ICONS.zukan]} className="shrink-0 text-seto-600" style={{ width: 20, height: 20 }} />
-            <span className="flex min-w-0 flex-col items-start leading-tight">
-              <span className="font-pixel text-base whitespace-nowrap">{sheetOpen ? '▼ 地図にもどる' : 'スポット一覧'}</span>
-              {!sheetOpen && (
-                <span className="text-[0.65rem] whitespace-nowrap text-ink-soft">
-                  大{LARGE_COUNT}・中{MEDIUM_COUNT}・近くのお店
-                </span>
-              )}
-            </span>
-          </button>
-          {!sheetOpen && (
-            <Link
-              to="/adventure/quests"
-              data-tour="adventure-quests"
-              className="flex min-h-11 shrink-0 items-center justify-center gap-1.5 rounded-xl border-[3px] border-ink bg-mikan-400 px-3 text-white shadow-[0_3px_0_0_var(--color-ink)] [text-shadow:1px_1px_0_var(--color-ink)] active:translate-y-0.5 active:shadow-none"
-            >
-              <PixelArt width={8} height={8} layers={[NAV_ICONS.quest]} className="shrink-0 text-white" style={{ width: 20, height: 20 }} />
-              <span className="font-pixel text-base">クエスト</span>
-            </Link>
-          )}
-        </div>
-        {sheetOpen && (
-          <div className="min-h-0 flex-1 space-y-4 overflow-y-auto overscroll-contain px-3 pb-4">
-            <SmallSpotList
-              state={smallSpots}
-              usingDemoCenter={!position && demoMode}
-              locationReady={location.permission === 'granted'}
-              claimedToday={claimedToday}
-              todayCount={smallTodayCount}
-              onShowOnMap={(spot) => {
-                setSheetOpen(false)
-                setFocusPoint({ latitude: spot.latitude, longitude: spot.longitude, at: Date.now() })
-              }}
-              onDemoArrive={demoMode ? demoArrive : undefined}
-            />
-            {filterCount > 0 && (
-              <p className="rounded-xl bg-mikan-50 px-3 py-2 text-sm">
-                絞り込み中（中・大スポット {filteredSpots.length} か所）。
-                <button type="button" onClick={() => setFilter(EMPTY_FILTER)} className="ml-1 font-bold text-seto-700 underline">
-                  解除する
-                </button>
-              </p>
+      {/* スポット一覧（画面いっぱい）。上に検索と、みかんの数（位）のボタン */}
+      {sheetOpen && (
+        <section aria-label="スポット一覧" className="absolute inset-0 z-[600] flex flex-col bg-cream lg:rounded-2xl lg:border-[3px] lg:border-ink">
+          <div className="shrink-0 space-y-2 border-b-[3px] border-ink bg-cream p-2">
+            <div className="flex gap-2">
+              <button
+                type="button"
+                onClick={() => setSheetOpen(false)}
+                aria-expanded={true}
+                aria-label="地図にもどる"
+                data-tour="adventure-sheet-toggle"
+                className="flex min-h-12 shrink-0 items-center justify-center rounded-xl border-[3px] border-ink bg-white px-3 font-pixel text-base shadow-[0_3px_0_0_var(--color-ink)] active:translate-y-0.5 active:shadow-none"
+              >
+                ◀ 地図
+              </button>
+              <SpotSearchField value={listQuery} onChange={setListQuery} />
+            </div>
+            <TierButtons value={listTier} onChange={setListTier} />
+          </div>
+          <div className="min-h-0 flex-1 space-y-4 overflow-y-auto overscroll-contain px-3 py-3">
+            {listTier !== 'large' && listTier !== 'medium' && (
+              <SmallSpotList
+                state={listSmallSpots}
+                usingDemoCenter={!position && demoMode}
+                locationReady={location.permission === 'granted'}
+                claimedToday={claimedToday}
+                todayCount={smallTodayCount}
+                maxItems={listTier === 'small' ? SMALL_ONLY_LIST_SIZE : undefined}
+                emptyMessage={listQuery.trim() ? '近くに、名前が当てはまるお店はありません。' : undefined}
+                onShowOnMap={(spot) => {
+                  setSheetOpen(false)
+                  setFocusPoint({ latitude: spot.latitude, longitude: spot.longitude, at: Date.now() })
+                }}
+                onDemoArrive={demoMode ? demoArrive : undefined}
+              />
             )}
-            {state.status === 'ready' && <SpotList spots={filteredSpots} visits={state.data} position={position} onShowOnMap={showSpotOnMap} />}
+            {listTier !== 'small' && (
+              <>
+                {filterCount > 0 && (
+                  <p className="rounded-xl bg-mikan-50 px-3 py-2 text-sm">
+                    地図の絞り込み中（中・大スポット {filteredSpots.length} か所）。
+                    <button type="button" onClick={() => setFilter(EMPTY_FILTER)} className="ml-1 font-bold text-seto-700 underline">
+                      解除する
+                    </button>
+                  </p>
+                )}
+                {state.status === 'ready' && (
+                  <SpotList
+                    key={`${listTier ?? 'all'}:${listQuery}`}
+                    spots={listSpots}
+                    visits={state.data}
+                    position={position}
+                    onShowOnMap={showSpotOnMap}
+                  />
+                )}
+              </>
+            )}
             <p className="text-xs text-ink-soft">
               地図：© OpenStreetMap contributors。歩きスマホはやめましょう。立入禁止の場所には入らないでください。
             </p>
           </div>
-        )}
-      </section>
+        </section>
+      )}
     </div>
   )
 }

@@ -206,7 +206,7 @@ export interface RankingResult {
     /** 正式ランキングの対象か（デモデータは対象外） */
     eligible: boolean
     /**
-     * 自分の順位（上位 100 人の外でも本当の順位。019 より前のサーバーでは上位 100 人の中でだけ数えた値）。
+     * 自分の順位（上位 100 人の外でも本当の順位。020 より前のサーバーでは上位 100 人の中でだけ数えた値）。
      * 対象外の場合は、自分の歩数を入れたら何位に相当するか（参考）
      */
     referenceRank: number
@@ -238,7 +238,7 @@ export interface FriendEntry {
   since: string
   /** 自分がこの相手に送った応援の回数（これまでの合計） */
   cheersSent: number
-  /** 自分がこの相手に、今日（日本時間）送った応援の回数。019 より前のサーバーでは届かない */
+  /** 自分がこの相手に、今日（日本時間）送った応援の回数。020 より前のサーバーでは届かない */
   cheersToday?: number
   isSample: boolean
 }
@@ -275,7 +275,7 @@ export interface FriendsData {
   limit: number
   /** モックだけ：試しに申請できるサンプルユーザーのフレンドコード */
   sampleCodes: { username: string; friendCode: string }[]
-  /** 同じフレンドに 1 日に送れる応援の回数（019 より前のサーバーでは届かない。届かなければ 3） */
+  /** 同じフレンドに 1 日に送れる応援の回数（020 より前のサーバーでは届かない。届かなければ 3） */
   cheerLimit?: number
   /** 届いた応援（新しい順・直近 7 日） */
   receivedCheers?: ReceivedCheer[]

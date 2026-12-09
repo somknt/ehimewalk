@@ -1,7 +1,7 @@
 // ランキング表示を確認するための架空のサンプルユーザー。実在の人物ではない。
 // 画面には「サンプル」と表示し、フェーズ2 で実際のユーザーに置き換える。
 import { ITEMS, NORMAL_GACHA_POOL, STARTER_EQUIPMENT } from '../data/items'
-import type { Character, EquipSlot, EyeColorId, HairColorId, HairStyleId, SkinToneId } from '../domain/types'
+import type { Character, EquipSlot, EyeColorId, GenderId, HairColorId, HairStyleId, SkinToneId } from '../domain/types'
 import { TITLES } from '../domain/titles'
 
 export interface SampleUser {
@@ -28,6 +28,7 @@ const NAMES = [
   'さくら坂', 'くるしまブルー',
 ]
 
+const GENDERS: GenderId[] = ['boy', 'girl']
 const HAIR_STYLES: HairStyleId[] = ['short', 'bob', 'long']
 const HAIR_COLORS: HairColorId[] = ['black', 'brown', 'mikan', 'blonde', 'seto', 'pink']
 const SKIN_TONES: SkinToneId[] = ['light', 'medium', 'tan', 'deep']
@@ -66,6 +67,7 @@ export const SAMPLE_USERS: readonly SampleUser[] = NAMES.map((username, i) => {
     character: {
       name: username,
       appearance: {
+        gender: pick(GENDERS, `${seed}:gd`),
         hairStyle: pick(HAIR_STYLES, `${seed}:hs`),
         hairColor: pick(HAIR_COLORS, `${seed}:hc`),
         skinTone: pick(SKIN_TONES, `${seed}:sk`),

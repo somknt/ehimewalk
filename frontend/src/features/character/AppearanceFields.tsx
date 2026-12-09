@@ -1,14 +1,14 @@
 import { ChoiceGroup } from '../../components/forms'
-import type { Appearance, EyeColorId, HairColorId, HairStyleId, SkinToneId } from '../../domain/types'
-import { EYE_COLORS, HAIR_COLORS, HAIR_STYLES, SKIN_TONES } from './sprites'
+import type { Appearance, EyeColorId, GenderId, HairColorId, HairStyleId, SkinToneId } from '../../domain/types'
+import { EYE_COLORS, GENDERS, HAIR_COLORS, HAIR_STYLES, SKIN_TONES } from './sprites'
 
 const entries = <K extends string, V>(record: Record<K, V>) => Object.entries(record) as [K, V][]
 
-/** 髪型・髪色・肌色・目の色の選択。性別で分けず、すべての外見を選べる */
+/** 性別・髪型・髪色・肌色・目の色の選択。髪型などは性別で分けず、どれでも選べる */
 export function AppearanceFields({
   value,
   onChange,
-  fields = ['hairStyle', 'hairColor', 'skinTone', 'eyeColor'],
+  fields = ['gender', 'hairStyle', 'hairColor', 'skinTone', 'eyeColor'],
 }: {
   value: Appearance
   onChange: (next: Appearance) => void
@@ -18,6 +18,15 @@ export function AppearanceFields({
 
   return (
     <div className="space-y-5">
+      {fields.includes('gender') && (
+        <ChoiceGroup<GenderId>
+          legend="性別"
+          columns={2}
+          value={value.gender}
+          onChange={(v) => set('gender', v)}
+          options={entries(GENDERS).map(([id, gender]) => ({ value: id, label: gender.label }))}
+        />
+      )}
       {fields.includes('hairStyle') && (
         <ChoiceGroup<HairStyleId>
           legend="髪型"

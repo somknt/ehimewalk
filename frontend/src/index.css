@@ -158,12 +158,7 @@
   }
 }
 
-/* 冒険の画面いっぱいの地図：下の「スポット一覧」のバーに、地図の出典が隠れないよう上げる */
-.map-fullscreen .maplibregl-ctrl-bottom-left,
-.map-fullscreen .maplibregl-ctrl-bottom-right {
-  margin-bottom: var(--sheet-bar, 3.5rem);
-}
-/* 地図の拡大・縮小のボタンと出典：ピンや吹き出しより上に出す（Leaflet と同じ重なり順） */
+/* 地図の出典：ピンや吹き出しより上に出す（Leaflet と同じ重なり順） */
 .maplibregl-map .maplibregl-ctrl-top-left,
 .maplibregl-map .maplibregl-ctrl-top-right,
 .maplibregl-map .maplibregl-ctrl-bottom-left,

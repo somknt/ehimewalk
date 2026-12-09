@@ -200,12 +200,14 @@ select public.admin_grant('XXXX-XXXX', false);  -- やめる
 | `tests/017_admin_tools_test.sql` | 017 の動作確認（最後に ROLLBACK）。003〜005 のテストは 017 のあとは通らない | |
 | `migrations/018_name_roles.sql` | 名前とユーザー名で、管理者（名前 admin ＋ 合言葉）・テスト用のアカウント（名前とユーザー名が demo / デモ）になる。`is_tester`、`admin_new_passphrase`。説明は上の「名前とユーザー名で決まるアカウント（018）」 | 手で書いたもの |
 | `tests/018_name_roles_test.sql` | 018 の動作確認（最後に ROLLBACK。合言葉の作り直しも元に戻る） | |
-| `migrations/019_friends_safety.sql` | フレンド機能：届いた応援（`receivedCheers`・`unseenCheers`・`mark_cheers_seen`）、応援の今日の回数（`cheersToday`・`cheerLimit`）、ブロック（`user_blocks`・`block_user`・`unblock_user`）、管理者が名前を直す（`admin_rename_user`）、101 位以下も本当の順位（`get_ranking` の `referenceRank`）、下のメニューのしるし（`get_social_badge`）。**画面（2026-12-09 の feature/global-friends）を公開する前に実行する**。015 を実行し直したら、019 も実行し直す（データ削除の関数を 019 が置き換えているため） | 手で書いたもの |
-| `tests/019_friends_safety_test.sql` | 019 の動作確認（最後に ROLLBACK）。27 項目 | |
+| `migrations/019_character_gender.sql` | キャラクターの性別（`characters.gender`：`boy` / `girl`）。いまのキャラクターは男の子。キャラクター作成と見た目の変更で受け取る（性別を送らない古い画面からは男の子）。018 を実行し直したら、019 も実行し直す | 手で書いたもの |
+| `tests/019_character_gender_test.sql` | 019 の動作確認（最後に ROLLBACK） | |
+| `migrations/020_friends_safety.sql` | フレンド機能：届いた応援（`receivedCheers`・`unseenCheers`・`mark_cheers_seen`）、応援の今日の回数（`cheersToday`・`cheerLimit`）、ブロック（`user_blocks`・`block_user`・`unblock_user`）、管理者が名前を直す（`admin_rename_user`）、101 位以下も本当の順位（`get_ranking` の `referenceRank`）、下のメニューのしるし（`get_social_badge`）。**画面（feature/global-friends）を公開する前に実行する**。015 を実行し直したら、020 も実行し直す（データ削除の関数を 020 が置き換えているため） | 手で書いたもの |
+| `tests/020_friends_safety_test.sql` | 020 の動作確認（最後に ROLLBACK）。27 項目 | |
 
 - 012（2026-12-04 に本番で実行済み）：実行するまでの歩数はコインでもらい済みなので、みかんポイントはさかのぼって付けない。いままでのコインと、持っている限定アイテムはそのまま。012 のあとに 011 を実行し直すと止まる（チェックインが限定アイテムを無料で配る形に戻るため）
 
-- 実行の状況：008〜011 は本番で実行済み（2026-12-03 に、小 4,726・中 92・大 29 と 011 の報酬の表を確認）。014〜016 は 2026-12-08 に本番で実行済み（016：半径 80m 未満のスポット 0 件を確認）（015：登録前の日を数えないことを確認）。017 は 2026-12-09 に本番で実行済み（ログインしていない呼び出しは `admin_get_dashboard`・`admin_find_user`・`admin_take_presenter_code`・`admin_grant`・`demo_add_coins` のどれも permission denied になることを確認）。018 は 2026-12-09 に本番で実行済み（合言葉も作成済み。ログインしていない呼び出しは `admin_new_passphrase` が permission denied になることを確認）。013 は 2026-12-07 に本番で実行済み（有効な小スポット 4,701 件・外した 25 件を確認）。
+- 実行の状況：008〜011 は本番で実行済み（2026-12-03 に、小 4,726・中 92・大 29 と 011 の報酬の表を確認）。014〜016 は 2026-12-08 に本番で実行済み（016：半径 80m 未満のスポット 0 件を確認）（015：登録前の日を数えないことを確認）。017 は 2026-12-09 に本番で実行済み（ログインしていない呼び出しは `admin_get_dashboard`・`admin_find_user`・`admin_take_presenter_code`・`admin_grant`・`demo_add_coins` のどれも permission denied になることを確認）。018 は 2026-12-09 に本番で実行済み（合言葉も作成済み。ログインしていない呼び出しは `admin_new_passphrase` が permission denied になることを確認）。019 は 2026-12-09 に本番で実行済み（`characters.gender` の列があることを確認）。013 は 2026-12-07 に本番で実行済み（有効な小スポット 4,701 件・外した 25 件を確認）。
 - 実行し直してよいのは 002〜005・007・009・010・011・013・014・015。012 を実行し直したら、014 も実行し直す（データの削除の関数を 014 が置き換えているため）。001・006・008 は、後のファイルを実行したあとに実行すると、チェックインなどの関数が古い規則に戻るため、ファイルの先頭で止めるようにした（001 は 006 のあと、006 は 008 のあと、008 は 011 のあと）。関数を作り直したいときは 011 を実行し直す。010 は `_1` → `_2` → `_3` の順に実行する（011 の前でも後でもよい。同じタブに貼り替えて実行してよい）。1 つのファイルにすると SQL Editor が「Query is too large」で実行しない。`_3` は、3 つとも入っているときだけ、今回のデータにない古い小スポットを無効にする。
 - 011 の規則（2026-12-02 決定。`frontend/src/domain/spotTiers.ts` と同じ値）
   - 小：初回 25 コイン。同じお店は前に受け取ってから 10 時間あけると 20 コイン。1 日 10 回まで

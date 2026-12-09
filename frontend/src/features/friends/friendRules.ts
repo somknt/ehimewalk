@@ -9,7 +9,7 @@ export const CHEERS: { id: CheerReaction; label: string }[] = [
 
 export const cheerLabel = (reaction: CheerReaction) => CHEERS.find((c) => c.id === reaction)?.label ?? reaction
 
-/** 同じフレンドに 1 日に送れる応援の回数（サーバーが返さないとき＝019 より前のサーバーで使う） */
+/** 同じフレンドに 1 日に送れる応援の回数（サーバーが返さないとき＝020 より前のサーバーで使う） */
 export const DEFAULT_CHEER_LIMIT = 3
 
 /** ブロックの確認（相手には知らせないことも伝える） */

@@ -8,6 +8,8 @@ import {
   FACE_LAYER_ROWS,
   FACE_OFFSET_Y,
   FACE_PALETTE,
+  GIRL_LASH_OFFSET_Y,
+  GIRL_LASH_ROWS,
   HAIR_COLORS,
   HAIR_STYLES,
   OUTLINE,
@@ -41,6 +43,8 @@ export function buildCharacterLayers(character: Character): PixelLayer[] {
     { rows: FACE_LAYER_ROWS, offsetY: FACE_OFFSET_Y, palette: { ...FACE_PALETTE, E: EYE_COLORS[appearance.eyeColor].E } },
     ...FRONT_ORDER.flatMap((slot) => outfitFront(item(slot))),
     { rows: HAIR_STYLES[appearance.hairStyle].rows, offsetY: BODY_OFFSET_Y, palette: { O: OUTLINE, H: hair.H, h: hair.h } },
+    // 女の子はまつげ（髪の上に描く。性別がない古いデータは男の子）
+    ...(appearance.gender === 'girl' ? [{ rows: GIRL_LASH_ROWS, offsetY: GIRL_LASH_OFFSET_Y, palette: { O: OUTLINE } }] : []),
     ...OVER_HAIR_ORDER.flatMap((slot) => outfitFront(item(slot))),
   ]
 }
