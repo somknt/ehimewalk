@@ -42,7 +42,7 @@
 
 | 内容 | 出典 | URL | 確認日 | アプリでの使い方 |
 |---|---|---|---|---|
-| OpenStreetMap の地図タイルは、出典の表示などの利用規約を守れば利用できる。大量の利用は禁止されており、利用者が増えたら別の地図サービスに切り替える | OpenStreetMap Foundation「Tile Usage Policy」、「Copyright and License」 | https://operations.osmfoundation.org/policies/tiles/ / https://www.openstreetmap.org/copyright | 2026-11-12 | 冒険画面の観光マップ（出典を地図に表示） |
+| 地図は OpenFreeMap のベクトル地図（OpenStreetMap のデータを毎週反映）を使う。無料・API キー不要で、出典（OpenFreeMap・OpenMapTiles・OpenStreetMap）を表示する。データは OpenStreetMap のライセンス（ODbL）に従う | OpenFreeMap「Terms of Service」「Quick Start」、OpenStreetMap「Copyright and License」 | https://openfreemap.org/tos/ / https://openfreemap.org/quick_start / https://www.openstreetmap.org/copyright | 2026-12-08 | 冒険画面の観光マップ（出典を地図の右下に常に表示） |
 | 小スポット（近くのお店）は、愛媛県内の名前のあるお店（shop、カフェ・飲食店など）1,931 件を OpenStreetMap から 1 回だけ取得し、アプリ（frontend/public/data/ehime-small-spots.json）とサーバー（supabase/migrations/007）に同梱した。データは ODbL で、出典「© OpenStreetMap contributors」を画面に表示する。作り直しは frontend/scripts/build-small-spots.mjs。公開の Overpass API（overpass-api.de）はこの開発環境から 406 で使えなかったため、別の公開サーバー（maps.mail.ru）から取得した | OpenStreetMap「Copyright and License」、OpenStreetMap Wiki「Overpass API」 | https://www.openstreetmap.org/copyright / https://wiki.openstreetmap.org/wiki/Overpass_API | 2026-11-25 | 冒険画面の「近くの小スポット」（実行中は外部に問い合わせず、現在地を外に送らない） |
 | サークルK・サンクスは、2018 年 11 月 30 日で国内の全店の営業が終わり、ファミリーマートへのブランドの切り替えが終わった | ファミリーマート ニュースリリース（2018-11-29） | https://www.family.co.jp/company/news_releases/2018/20181129_01.html | 2026-12-07 | OSM に古い名前で残っていた小スポット 22 件を外した（`supabase/migrations/013_close_stale_small_spots.sql`、取得スクリプトの `CLOSED_CONVENIENCE_NAME`）。お店の出入口・駐車場入口の点 3 件も外した。ほかのお店の閉店は、1 件ずつの確認が要るため**未確認** |
 

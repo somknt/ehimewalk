@@ -14,7 +14,7 @@
 | キャラクター | 16×22 のドット絵。描く順は、後ろの絵 → 体 → 顔 → bottom・shoes・top → 髪 → head・accessory | `features/character/characterLayers.ts` |
 | 報酬（調査時点の本番。011 で 11 章の規則に変わる） | 大：初回 100＋限定アイテム、2 回目から 1 日 1 回 20。中：初回 50、2 回目から 1 日 1 回 10。小：1 日 1 回 5（1 日 10 か所まで） | `006_spot_tiers.sql`、`domain/spotTiers.ts` |
 | 受け取りの記録 | `spot_rewards`（主キー：user_id＋reward_key）と、コイン台帳 `coin_transactions`（理由 `spot_reward` は 006 で追加済み） | 006 |
-| 地図 | Leaflet 1.9、OSM 標準タイル、divIcon。クラスタリング・フィルター・範囲での取得はない | `features/map/SpotMap.tsx` |
+| 地図 | MapLibre GL JS、OpenFreeMap のベクトル地図、HTML のピン（Marker）。2026-12-08 に Leaflet 1.9 ＋ OSM 標準タイルから入れ替え | `features/map/SpotMap.tsx`、`features/map/mapStyle.ts` |
 | AI 散策クエスト | Vercel Functions → Bedrock（Nova 2 Lite）。候補はフロントの 13 件だけ。経路は直線×1.3 で計算し直す。答えに候補以外の ID があれば採用しない | `backend/src/quests/*` |
 
 ## 2. 全体の方針
@@ -242,8 +242,8 @@ flowchart LR
 
 ### クラスタリング
 
-- `supercluster`（ISC ライセンス・約 30 KB）で計算し、Leaflet の divIcon で描く。
-- `leaflet.markercluster` より軽く、描くピンを React の外で作るいまの作りに合う。
+- `supercluster`（ISC ライセンス・約 30 KB）で計算し、MapLibre の Marker（HTML のピン）で描く。
+- 拡大率は、これまでと同じ 256px タイル基準の値で決める（MapLibre の拡大率 ＋ 1）。表の境目（10・11・14）はそのまま使える。
 - 中・大は 3 つ以上、小は 5 つ以上が近いときにまとめ、ピンに件数を出す。
 
 ### 範囲での取得
@@ -326,7 +326,7 @@ flowchart LR
 | Supabase の通信量（Free：5GB/月） | 小スポットの表示を Supabase から配ると、1,000 人×20 回/日×50KB で 1 日約 1GB | 小スポットの表示は Vercel の静的なファイルにする（6 章） |
 | Vercel（Hobby） | 静的なファイルは CDN から配る。関数は AI だけ | Hobby は個人の非商用が条件。商用にするなら Pro（月 20 ドル） |
 | Bedrock（Nova 2 Lite） | 入力 100 万トークンあたり 0.30 ドル、出力 2.50 ドル。1 回約 1,500＋500 トークンで約 0.002 ドル。全体の上限 200 回/日なら最大約 0.4 ドル/日 | 回数の制限とキャッシュはそのまま |
-| OSM のタイル | 標準タイルは寄付で運営。大量の利用は遮断されることがある | 出典表示・事前の一括取得をしない、は守っている。利用者が増えたら、タイルの配信サービスを検討 |
+| 地図（OpenFreeMap） | 無料・登録不要。保証はない（止まることがある）。組み込む人は 18 歳以上が条件 | 出典を常に表示。事前の一括取得はしない。利用者が増えたら、愛媛の地図データを自分たちで配信することを検討 |
 | 経路検索 | Amazon Location Service（従量課金。金額は料金表で要確認）か、openrouteservice（無料・1 日 2,000 回） | 契約は承認待ち。それまでは直線距離の目安で出す |
 
 費用の出典は次のとおり。
@@ -336,7 +336,7 @@ flowchart LR
 - Nova 2 Lite：[料金の一覧](https://models.litellm.ai/models/nova-2-lite)。Amazon の公式の料金表では確かめていない
 - Amazon Location Service：[料金](https://aws.amazon.com/location/pricing/)
 - openrouteservice：[フォーラムの説明](https://ask.openrouteservice.org/t/pricing-plan-from-the-api/5806/3)
-- OSM のタイル：[利用規約](https://operations.osmfoundation.org/policies/tiles/)
+- OpenFreeMap：[利用規約](https://openfreemap.org/tos/)、[使い方](https://openfreemap.org/quick_start)（2026-12-08 に確認）
 
 いずれも 2026-12-02 に確認した。料金の文章は、出典の内容を言い換えて書いている。
 

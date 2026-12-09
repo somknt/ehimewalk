@@ -55,7 +55,7 @@ flowchart LR
 | 処理 | Lambda（Node.js 22 以上、TypeScript） | ゲーム処理、AI 呼び出し | 機能ごとに関数を分ける |
 | DB | DynamoDB（オンデマンド） | ユーザーデータ、マスタ | 6 章参照 |
 | AI | Bedrock | クエスト・ミッション・ガイド生成 | モデル ID は環境変数で指定 |
-| 地図表示 | MapLibre GL JS + ベクトル地図（地理院の最適化ベクトルタイル、または OpenStreetMap ベースの OpenFreeMap） | 観光マップ・現在地・スポットの表示 | 2026-11-12 チームで決定。API キー不要・無料。各提供元の出典表示と利用規約に従う |
+| 地図表示 | MapLibre GL JS + OpenFreeMap のベクトル地図（OpenStreetMap のデータ。style は Liberty をもとに、地名を日本語にする） | 観光マップ・現在地・スポットの表示 | 2026-11-12 チームで決定、2026-12-08 に Leaflet から入れ替え。API キー不要・無料。出典（OpenFreeMap・OpenMapTiles・OpenStreetMap）を常に表示し、利用規約に従う |
 | 経路 | Amazon Location Service | 徒歩経路計算 | 利用可否を要確認。不可なら利用規約に適合する別サービス |
 | 定期実行 | EventBridge Scheduler | 週間ランキングの締め | タイムゾーン `Asia/Tokyo` |
 | 画像 | S3 | スポット写真、アイテム画像 | CloudFront 経由で配信 |

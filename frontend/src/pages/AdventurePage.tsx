@@ -3,6 +3,7 @@ import { testTools } from '../features/admin/testMode'
 import { TierBadge } from '../components/TierMikans'
 import { Link, Navigate, useSearchParams } from 'react-router'
 import { api, type SmallSpot, type SpotStatus } from '../api'
+import { DirectionsLink } from '../components/DirectionsLink'
 import { NAV_ICONS } from '../components/icons'
 import { PixelArt } from '../components/PixelArt'
 import { Badge, Card, ErrorMessage } from '../components/ui'
@@ -115,6 +116,7 @@ function SpotList({
               >
                 くわしく・チェックイン
               </Link>
+              <DirectionsLink destination={spot} name={spot.name} className="col-span-2 bg-seto-50 px-2 text-base" />
             </div>
           </Card>
         </li>
@@ -329,7 +331,7 @@ export function AdventurePage() {
 
       {/* 現在地を使っていないときの案内 */}
       {note && !sheetOpen && (
-        <p className="absolute bottom-[calc(var(--sheet-bar,3.5rem)+0.5rem)] left-2 z-[550] flex max-w-[60%] flex-wrap items-center gap-x-2 rounded-xl border-2 border-ink/30 bg-white/95 px-2 py-1 text-xs text-ink-soft">
+        <p className="absolute bottom-[calc(var(--sheet-bar,3.5rem)+1.75rem)] left-2 z-[550] flex max-w-[60%] flex-wrap items-center gap-x-2 rounded-xl border-2 border-ink/30 bg-white/95 px-2 py-1 text-xs text-ink-soft">
           {note}
           {location.permission === 'declined' && (
             <button type="button" onClick={location.allow} className="font-bold text-seto-700 underline">
