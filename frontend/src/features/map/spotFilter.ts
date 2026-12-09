@@ -68,11 +68,7 @@ const SMALL_CATEGORY_FILTER: Record<string, CategoryFilterId> = {
   '銅像・アート': 'culture',
 }
 
-export function filterSmallSpots(
-  spots: readonly SmallSpot[],
-  f: SpotFilterState,
-  claimedIds: ReadonlySet<string>,
-): SmallSpot[] {
+export function filterSmallSpots<T extends SmallSpot>(spots: readonly T[], f: SpotFilterState, claimedIds: ReadonlySet<string>): T[] {
   if (f.tier === 'large' || f.tier === 'medium' || f.visit === 'visited') return []
   const q = normalize(f.query.trim())
   return spots.filter((spot) => {

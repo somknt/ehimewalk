@@ -23,7 +23,6 @@ import type { SmallSpot } from '../../api'
 import { DIRECTIONS_LABEL, directionsAriaLabel, directionsUrl } from '../../domain/directions'
 import { MIKAN_ART } from '../../components/icons'
 import { pixelSvgString } from '../../components/pixelSvg'
-import { TierMikans } from '../../components/TierMikans'
 import { getItem } from '../../data/items'
 import { SPOTS } from '../../data/spots'
 import { exchangePrice } from '../../domain/mikanPoints'
@@ -145,12 +144,6 @@ function clusterIcon(count: number, tier: SpotTier): PinIcon {
   }
 }
 
-/** 凡例。位はみかんの数で分かるので、文字は表示の条件だけ */
-const LEGEND: { tier: SpotTier; note?: string }[] = [
-  { tier: 'large' },
-  { tier: 'medium', note: '少し拡大すると表示' },
-  { tier: 'small', note: '近くを拡大すると表示' },
-]
 /** タップしたスポットが回る時間（index.css の spot-spin と同じ） */
 const SPIN_MS = 700
 /** 自分のまわりの、チェックインできる円の色 */
@@ -237,39 +230,35 @@ const REACH_SOURCE = 'me-reach'
 /** 吹き出しと地図の端との余白（px）。下は「スポット一覧」のバーのぶんも空ける */
 const POPUP_MARGIN = 12
 
+/** 画面いっぱいの地図の上にある「スポット一覧」「クエスト」のバーの高さ（吹き出しが隠れないように空ける） */
+const TOP_BAR_PX = 64
+
 /**
  * 吹き出しが地図からはみ出すときは、収まるように地図を動かす（Leaflet の autoPan と同じ）。
- * 上に拡大・縮小のボタン、下に「スポット一覧」のバーがあるため、その分も空ける
+ * 画面いっぱいの地図では、上の「スポット一覧」「クエスト」のバーの分も空ける
  */
 function panPopupIntoView(map: maplibregl.Map, popup: maplibregl.Popup) {
   const element = popup.getElement()
   if (!element) return
   const box = element.getBoundingClientRect()
   const area = map.getContainer().getBoundingClientRect()
-  const sheetBar = parseFloat(getComputedStyle(map.getContainer()).getPropertyValue('--sheet-bar')) || 0
-  const bottomLimit = area.bottom - POPUP_MARGIN - (map.getContainer().classList.contains('map-fullscreen') ? Math.max(sheetBar, 56) : 0)
+  const topLimit = area.top + POPUP_MARGIN + (map.getContainer().classList.contains('map-fullscreen') ? TOP_BAR_PX : 0)
+  const bottomLimit = area.bottom - POPUP_MARGIN
   let dx = 0
   let dy = 0
-  if (box.top < area.top + POPUP_MARGIN) dy = box.top - (area.top + POPUP_MARGIN)
-  else if (box.bottom > bottomLimit) dy = Math.min(box.bottom - bottomLimit, box.top - (area.top + POPUP_MARGIN))
+  if (box.top < topLimit) dy = box.top - topLimit
+  else if (box.bottom > bottomLimit) dy = Math.min(box.bottom - bottomLimit, box.top - topLimit)
   if (box.left < area.left + POPUP_MARGIN) dx = box.left - (area.left + POPUP_MARGIN)
   else if (box.right > area.right - POPUP_MARGIN) dx = box.right - (area.right - POPUP_MARGIN)
   if (dx !== 0 || dy !== 0) map.panBy([dx, dy])
 }
 
-/** 情報の吹き出しを作る。開いている吹き出しを opened に記録し、1 つでも開いていれば凡例を隠す */
-function createPopup(
-  map: maplibregl.Map,
-  content: HTMLElement,
-  offset: number | undefined,
-  opened: Set<maplibregl.Popup>,
-  setOpen: (open: boolean) => void,
-) {
+/** 情報の吹き出しを作る。開いている吹き出しを opened に記録する */
+function createPopup(map: maplibregl.Map, content: HTMLElement, offset: number | undefined, opened: Set<maplibregl.Popup>) {
   // 吹き出しは、いつもピンの上に出す（地図を動かして画面に収める）
   const popup = new maplibregl.Popup({ offset: offset ?? 0, anchor: 'bottom', maxWidth: '280px', focusAfterOpen: false }).setDOMContent(content)
   popup.on('open', () => {
     opened.add(popup)
-    setOpen(true)
     // 吹き出しの大きさが決まってから測る
     requestAnimationFrame(() => {
       if (popup.isOpen()) panPopupIntoView(map, popup)
@@ -277,7 +266,6 @@ function createPopup(
   })
   popup.on('close', () => {
     opened.delete(popup)
-    setOpen(opened.size > 0)
   })
   return popup
 }
@@ -339,14 +327,11 @@ export function SpotMap({
   onSmallSpotDemo,
   focusPoint,
   fullScreen = false,
-  hideLegend = false,
   onViewChange,
   onReach,
 }: {
-  /** 画面いっぱいに出す（冒険の画面）。下の「スポット一覧」のぶん、ボタンと出典を上げる */
+  /** 画面いっぱいに出す（冒険の画面）。上の「スポット一覧」「クエスト」のバーのぶん、吹き出しを下げる */
   fullScreen?: boolean
-  /** 凡例を隠す（到着の知らせを上に出している間など） */
-  hideLegend?: boolean
   /** この場所に地図を寄せる（値が変わるたびに動く） */
   focusPoint?: { latitude: number; longitude: number; at: number }
   visits: readonly Visit[]
@@ -382,7 +367,6 @@ export function SpotMap({
   const centeredOnMe = useRef(false)
   const lastPosition = useRef<MapPosition | null>(null)
   const [hasPosition, setHasPosition] = useState(false)
-  const [popupOpen, setPopupOpen] = useState(false)
   // WebGL が使えない端末では地図を作らず、案内だけ出す
   const [mapFailed, setMapFailed] = useState(() => !supportsWebGL())
   const navigate = useNavigate()
@@ -422,7 +406,7 @@ export function SpotMap({
     map.current = m
     m.touchZoomRotate.disableRotation()
     m.keyboard.disableRotation()
-    m.addControl(new maplibregl.NavigationControl({ showCompass: false }), 'top-left')
+    // 拡大・縮小のボタンは出さない（指でつまむ・ダブルタップで拡大できる。上には「スポット一覧」「クエスト」を置く）
     m.addControl(new maplibregl.AttributionControl({ compact: false }), 'bottom-right')
     // 地名を日本語にした地図の style（出典は style の情報から右下に出る）
     m.setStyle(MAP_STYLE_URL, { transformStyle: (_previous, next) => japaneseLabels(next) })
@@ -524,7 +508,7 @@ export function SpotMap({
     }
     const markers = spotMarkers.current
     const opened = openPopups.current
-    const makePopup = (content: HTMLElement, offset?: number) => createPopup(m, content, offset, opened, setPopupOpen)
+    const makePopup = (content: HTMLElement, offset?: number) => createPopup(m, content, offset, opened)
     // いま地図に置いているピン（キー → ピン）。表示範囲が変わったときは、増えた分と減った分だけを入れ替える
     // （開いている情報の吹き出しが、地図の自動スクロールで消えないように）
     const placed = placedMarkers.current
@@ -729,40 +713,8 @@ export function SpotMap({
           この端末では地図を表示できませんでした。スポット一覧から選んでください。
         </div>
       )}
-      {/* 凡例：大・中・小の見分け方（スポットの情報を開いている間は隠す） */}
-      <div
-        aria-label="地図の見方"
-        hidden={popupOpen || hideLegend || mapFailed}
-        className={`pointer-events-none absolute z-[500] rounded-xl border-2 border-ink bg-white/95 px-2 py-1 text-[0.68rem] leading-tight font-bold shadow-[0_2px_0_0_var(--color-ink)] ${
-          fullScreen ? 'top-2 right-2' : 'bottom-7 left-2'
-        }`}
-      >
-        {LEGEND.map((row) => (
-          <p key={row.tier} className="flex items-center gap-1.5 py-0.5">
-            {/* みかんの数で段階を表す（右にそろえるため、3 個ぶんの幅を取る） */}
-            <span className="flex w-[2.4rem] shrink-0 justify-end">
-              <TierMikans tier={row.tier} size={15} />
-            </span>
-            {row.note && <span className="text-[0.6rem] font-normal text-ink-soft">{row.note}</span>}
-          </p>
-        ))}
-        {hasPosition && (
-          <p className="mt-0.5 flex items-center gap-1.5 border-t border-ink/15 pt-1">
-            <span aria-hidden="true" className="flex w-[2.4rem] shrink-0 justify-end">
-              <span className="size-4 rounded-full border-[3px] border-dashed bg-[#ffb000]/20" style={{ borderColor: REACH_COLOR }} />
-            </span>
-            <span className="text-[0.6rem]">
-              円の中をタップで
-              <br />
-              チェックイン
-            </span>
-          </p>
-        )}
-      </div>
-      <div
-        hidden={mapFailed}
-        className={`pointer-events-none absolute right-2 z-[500] flex flex-col gap-2 ${fullScreen ? 'bottom-[calc(var(--sheet-bar,3.5rem)+1.75rem)]' : 'bottom-8'}`}
-      >
+      {/* 現在地へ・全体を見る（右下。出典の上） */}
+      <div hidden={mapFailed} className="pointer-events-none absolute right-2 bottom-8 z-[500] flex flex-col gap-2">
         {hasPosition && (
           <button
             type="button"

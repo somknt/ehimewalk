@@ -19,7 +19,13 @@ export function SmallSpotList({
   todayCount,
   onShowOnMap,
   onDemoArrive,
+  maxItems = LIST_SIZE,
+  emptyMessage = '近くに登録されているお店が見つかりませんでした。',
 }: {
+  /** 一覧に出すお店の数（近い順） */
+  maxItems?: number
+  /** お店が 1 つもないときの文（検索で 0 件のときなど） */
+  emptyMessage?: string
   state: SmallSpotsState
   /** 現在地の代わりに、デモ用の場所（松山市の中心部）のまわりを表示している */
   usingDemoCenter: boolean
@@ -65,11 +71,11 @@ export function SmallSpotList({
         </p>
       )}
       {state.status === 'ready' && state.spots.length === 0 && (
-        <p className="mt-3 rounded-lg bg-white p-3 text-sm text-ink-soft">近くに登録されているお店が見つかりませんでした。</p>
+        <p className="mt-3 rounded-lg bg-white p-3 text-sm text-ink-soft">{emptyMessage}</p>
       )}
       {state.status === 'ready' && state.spots.length > 0 && (
         <ul className="mt-3 space-y-2" aria-label="近くの小スポット一覧">
-          {state.spots.slice(0, LIST_SIZE).map((spot, index) => {
+          {state.spots.slice(0, maxItems).map((spot, index) => {
             const done = claimed.has(spot.osmId)
             return (
               <li key={spot.osmId} className="flex flex-wrap items-center gap-2 rounded-xl border-2 border-ink/15 bg-white p-2">
