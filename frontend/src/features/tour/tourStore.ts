@@ -54,8 +54,3 @@ export const tourStore = {
 export function useTour(): TourState {
   return useSyncExternalStore(tourStore.subscribe, tourStore.get, tourStore.get)
 }
-
-/** デモモードになるユーザー名（サーバーの private.demo_usernames() と同じ） */
-const DEMO_USERNAMES = ['デモ', 'demo']
-
-export const isDemoUsername = (username: string) => DEMO_USERNAMES.includes(username.trim().toLowerCase())

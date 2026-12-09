@@ -79,6 +79,8 @@ select ewq_test.ok((select count(distinct c) = 3000 and bool_and(c ~ '^[ABCDEFGH
                    'フレンドコードを3000個作っても重ならない');
 insert into ewq_test.vals select 'code_a', friend_code from public.profiles where user_id = ewq_test.id('a');
 select public.admin_set_demo_account(ewq_test.id('c'), true);
+-- 017 から、テスト用の操作は管理者だけ（c を管理者にする）
+update public.profiles set is_admin = true where user_id = ewq_test.id('c');
 
 -- ---- 2. 未ログイン（anon）は RPC を呼べない ----
 set local role anon;

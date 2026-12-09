@@ -36,7 +36,7 @@ function Stamp({ verified }: { verified: boolean }) {
       className="absolute top-1 right-1 flex size-14 rotate-12 flex-col items-center justify-center rounded-full border-[3px] border-red-600 bg-white/90 font-pixel leading-none text-red-600"
     >
       <span className="text-lg">訪問</span>
-      <span className="text-[0.6rem]">{verified ? 'GPS' : 'デモ'}</span>
+      <span className="text-[0.6rem]">{verified ? 'GPS' : 'テスト'}</span>
     </span>
   )
 }

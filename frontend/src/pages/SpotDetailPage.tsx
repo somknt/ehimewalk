@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { testTools } from '../features/admin/testMode'
 import { TierBadge } from '../components/TierMikans'
 import { Link, useParams, useSearchParams } from 'react-router'
 import { api, type CheckInResult, type SpotGuide, type SpotStatus } from '../api'
@@ -138,8 +139,8 @@ function CheckInCard({
       >
         {checkIn.pending ? '位置を確認しています…' : '現在地でチェックインする'}
       </button>
-      {/* デモ用チェックインは、モックと、オンラインのデモ用アカウントだけ（サーバー側でも確かめる） */}
-      {(api.mode === 'mock' || api.demo !== null) && (
+      {/* テスト用のチェックインは、管理者がテスト用の操作を画面に出したときだけ（サーバー側でも管理者かを確かめる） */}
+      {testTools() !== null && (
         <button
           type="button"
           onClick={() => void checkIn.run(true)}
@@ -147,7 +148,7 @@ function CheckInCard({
           data-tour="demo-checkin"
           className="rpg-button mt-2 w-full bg-white text-base disabled:opacity-60"
         >
-          デモ用：現地にいるものとしてチェックイン
+          テスト：現地にいるものとしてチェックイン
         </button>
       )}
       {checkIn.error && (
@@ -162,7 +163,7 @@ function CheckInCard({
       )}
       <p className="mt-3 text-xs text-ink-soft">
         位置情報はボタンを押したときに1回だけ取得し、判定に使ったあとは保存しません。精度が{MAX_ACCEPTABLE_ACCURACY_M}mより悪いときは判定しません。
-        {(api.mode === 'mock' || api.demo !== null) && 'デモ用チェックインは、現地確認なしの記録として区別されます。'}
+        {testTools() !== null && 'テスト用のチェックインは、現地確認なしの記録として区別されます。'}
       </p>
     </Card>
   )

@@ -357,7 +357,7 @@ export function SpotMap({
   smallSpots?: readonly SmallSpot[]
   /** いまは報酬を受け取れない小スポット */
   claimedSmallSpotIds?: readonly string[]
-  /** デモモードだけ：お店のポップアップから「着いたことにする」 */
+  /** テスト用の操作がオンのときだけ（管理者）：お店のポップアップから「着いたことにする」 */
   onSmallSpotDemo?: (spot: SmallSpot) => void
   /** 現在地を表示するか（利用者が許可したとき true） */
   trackLocation: boolean
@@ -611,7 +611,7 @@ export function SpotMap({
           if (callbacks.current.onSmallSpotDemo && !isClaimed) {
             const button = document.createElement('button')
             button.type = 'button'
-            button.textContent = 'デモ用：着いたことにする'
+            button.textContent = 'テスト：着いたことにする'
             button.style.cssText = 'margin-top:8px;min-height:36px;width:100%;border:3px solid #3d2b1f;border-radius:10px;background:#e4f4e5;font-weight:bold;cursor:pointer'
             button.addEventListener('click', () => {
               popup.remove()

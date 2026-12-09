@@ -82,7 +82,7 @@ function MyStatus({ result }: { result: RankingResult }) {
       ) : (
         <p className="mt-1 text-sm">
           {me.excludedReason === 'demo_data'
-            ? 'デモ操作で追加した歩数を含むため、正式な順位には入りません'
+            ? 'テストで追加した歩数を含むため、正式な順位には入りません'
             : '端末のセンサーで数えた歩数は、不正防止の確認ができるまで正式な順位には入りません'}
           （参考：<span className="font-bold">{me.referenceRank}位</span>相当）。
         </p>
@@ -137,7 +137,7 @@ export function RankingPage({ embedded = false }: { embedded?: boolean }) {
               )}
               <p className="mt-3 text-xs text-ink-soft">
                 {ONLINE
-                  ? '端末のセンサーで数えた歩数（推定値）で並べています。デモ操作で追加した歩数は入りません。'
+                  ? '端末のセンサーで数えた歩数（推定値）で並べています。テストで追加した歩数は入りません。'
                   : 'いまはAWS未接続のため、表示確認用の架空のサンプルユーザーを表示しています。'}
                 位置情報や訪問先はランキングに表示しません。
               </p>

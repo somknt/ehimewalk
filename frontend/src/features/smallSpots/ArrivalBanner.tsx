@@ -141,7 +141,7 @@ export function ArrivalBanner({
       </div>
       <div className="space-y-2 p-4">
         <p className="text-sm">{tierRewardText(target.tier)}</p>
-        {demo && <p className="text-xs font-bold text-seto-700">デモモード：お店にいるものとしてチェックインします（現地確認なしの記録になります）</p>}
+        {demo && <p className="text-xs font-bold text-seto-700">テスト：その場にいるものとしてチェックインします（現地確認なしの記録になります）</p>}
         {outcome ? (
           <p
             role="status"

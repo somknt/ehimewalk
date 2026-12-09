@@ -28,6 +28,9 @@ import {
   type DemoCoinAmount,
   type DemoHistoryEntry,
   type DemoStepAmount,
+  type AdminApi,
+  type AdminDashboard,
+  type AdminUserLookup,
   type DemoTools,
   type FriendCandidate,
   type FriendsData,
@@ -85,6 +88,9 @@ function withMikan(balance: PointBalance): PointBalance {
   return { ...balance, mikanPoints: Number.isInteger(balance.mikanPoints) ? balance.mikanPoints : 0 }
 }
 
+/** サーバーのプロフィールには、管理者・テスト用のアカウントかも入っている（017・018） */
+type RoleSession = SessionData & { profile: UserProfile & { isAdmin?: boolean; isTester?: boolean } }
+
 interface StepRow {
   step_date: string
   steps: number
@@ -133,18 +139,26 @@ export class SupabaseGameApi implements GameApi {
   private readonly balanceListeners = new Set<BalanceListener>()
   private readonly demoTools: DemoTools
   private authReady: Promise<void> | null = null
-  /** デモ用アカウントか（get_session で分かる。デモ操作の入口はデモ用アカウントにだけ出す） */
-  private isDemo = false
+  /** 管理者か（get_session で分かる。管理者ツールは管理者にだけ出す。017） */
+  private isAdmin = false
+  /** テスト用のアカウントか（名前とユーザー名が demo / デモ。テスト用の操作だけ使える。018） */
+  private isTester = false
+  private readonly adminApi: AdminApi
 
   constructor(client: SupabaseClient, options: SupabaseGameApiOptions = {}) {
     this.client = client
     this.provider = options.provider
     this.now = options.now ?? (() => new Date())
     this.demoTools = this.createDemoTools()
+    this.adminApi = this.createAdminApi()
   }
 
   get demo(): DemoTools | null {
-    return this.isDemo ? this.demoTools : null
+    return this.isAdmin || this.isTester ? this.demoTools : null
+  }
+
+  get admin(): AdminApi | null {
+    return this.isAdmin ? this.adminApi : null
   }
 
   // ---- 認証と呼び出し ----
@@ -213,8 +227,13 @@ export class SupabaseGameApi implements GameApi {
   // ---- プロフィール・キャラクター ----
 
   async getSession(): Promise<SessionData> {
-    const session = await this.rpc<SessionData & { profile: UserProfile & { isDemo?: boolean } }>('get_session')
-    this.isDemo = session.profile.isDemo === true
+    return this.withRoles(await this.rpc<RoleSession>('get_session'))
+  }
+
+  /** プロフィールから、管理者・テスト用のアカウントかを覚える（サーバーも毎回確かめる） */
+  private withRoles(session: RoleSession): SessionData {
+    this.isAdmin = session.profile.isAdmin === true
+    this.isTester = session.profile.isTester === true
     return session
   }
 
@@ -227,20 +246,18 @@ export class SupabaseGameApi implements GameApi {
   }
 
   async completeOnboarding(input: OnboardingInput): Promise<SessionData> {
-    // ユーザー名を「デモ」にすると、サーバーがデモ用アカウントにする（デモ操作の入口が出る）
-    const session = await this.rpc<SessionData & { profile: UserProfile & { isDemo?: boolean } }>('complete_onboarding', {
+    const session = await this.rpc<RoleSession>('complete_onboarding', {
       p_username: input.username,
       p_character_name: input.characterName,
       p_appearance: input.appearance,
       p_top_item_id: input.topItemId,
       p_bottom_item_id: input.bottomItemId,
     })
-    this.isDemo = session.profile.isDemo === true
-    return session
+    return this.withRoles(session)
   }
 
-  updateProfile(patch: ProfilePatch): Promise<SessionData> {
-    return this.rpc<SessionData>('update_profile', { p_patch: patch })
+  async updateProfile(patch: ProfilePatch): Promise<SessionData> {
+    return this.withRoles(await this.rpc<RoleSession>('update_profile', { p_patch: patch }))
   }
 
   updateCharacter(patch: CharacterPatch): Promise<Character> {
@@ -550,7 +567,17 @@ export class SupabaseGameApi implements GameApi {
     this.notifyBalance(await this.getPointBalance())
   }
 
-  // ---- デモ操作（デモ用アカウントだけ。サーバー側でも確かめる） ----
+  // ---- 管理者ツール・テスト用の操作（管理者だけ。サーバー側でも確かめる） ----
+
+  private createAdminApi(): AdminApi {
+    return {
+      getDashboard: () => this.rpc<AdminDashboard>('admin_get_dashboard'),
+      findUser: (friendCode: string) => this.rpc<AdminUserLookup>('admin_find_user', { p_friend_code: friendCode }),
+      takePresenterCode: async () => {
+        await this.rpc<SessionData>('admin_take_presenter_code')
+      },
+    }
+  }
 
   private createDemoTools(): DemoTools {
     return {

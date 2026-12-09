@@ -107,9 +107,8 @@ export type DemoCoinAmount = (typeof DEMO_COIN_AMOUNTS)[number]
 export type DemoStepAmount = (typeof DEMO_STEP_AMOUNTS)[number]
 
 /**
- * 動作確認・発表用のデモ操作。モック API（端末内で動く版）でだけ使える。
- * デモで追加した歩数は記録上区別し、正式ランキングには入れない。
- * 本番の API（フェーズ2 の HttpGameApi）では必ず null にし、サーバー側にもこの操作の入口を作らない。
+ * 動作確認・発表用のテスト操作。管理者だけが使える（サーバーが管理者かを確かめる。017）。
+ * テストで追加した歩数は記録上区別し、正式ランキングには入れない。
  */
 export interface DemoTools {
   addCoins(amount: DemoCoinAmount): Promise<PointBalance>
@@ -159,6 +158,11 @@ export interface OnboardingInput {
 
 export interface ProfilePatch {
   username?: string
+  /**
+   * 保存しない。ユーザー名と一緒に送ると、サーバーが名前の決まりの判定に使う（018）。
+   * 名前「admin」＋ユーザー名「合言葉」で管理者、名前とユーザー名が「demo」「デモ」でテスト用のアカウント
+   */
+  characterName?: string
   dailyGoal?: number
   ehimeRankingOptIn?: boolean
   reduceGachaEffects?: boolean
@@ -313,7 +317,7 @@ export interface SmallSpotCheckInRequest {
   latitude: number
   longitude: number
   accuracyM: number
-  /** デモモードだけ：お店にいなくても着いたものとして試す */
+  /** 管理者だけ：お店にいなくても着いたものとして試す */
   demoLocation?: boolean
 }
 
@@ -430,6 +434,50 @@ export interface QuestClaimResult {
   quests: CommonQuestStatus[]
 }
 
+// ---------- 管理者ツール（supabase/migrations/017_admin_tools.sql） ----------
+
+/** 管理者の集計（管理者・デモ用アカウントは入れない） */
+export interface AdminDashboard {
+  generatedAt: string
+  today: DateKey
+  users: { total: number; newToday: number; new7d: number; excluded: number }
+  active: { today: number; d7: number; d30: number }
+  steps: { today: number; d7: number; avgPerUserDay7d: number; bySource7d: Record<string, number> }
+  checkIns: { today: number; d7: number; small7d: number; spot7d: number; verified7d: number }
+  visits: { total: number; viaAiQuest: number; viaList: number; municipalities: number }
+  aiQuests7d: number
+  gachaDraws7d: number
+  iphoneImports7d: number
+  /** 直近 14 日（古い順） */
+  daily: { date: DateKey; activeUsers: number; steps: number; checkIns: number; newUsers: number }[]
+  topSpots: { spotId: string; name: string; tier: SpotTier; municipality: string; visits: number; viaAiQuest: number }[]
+  /** 直近 30 日のチェックイン（市町ごと） */
+  byMunicipality: { municipality: string; visits: number }[]
+}
+
+/** フレンドIDで調べた利用者（位置は持っていないので出ない） */
+export interface AdminUserLookup {
+  found: boolean
+  profile?: UserProfile & { isDemo?: boolean; isAdmin?: boolean; isTester?: boolean }
+  balance?: PointBalance
+  lastActive?: DateKey | null
+  activeDays?: number
+  steps7d?: { date: DateKey; steps: number; source: StepSource; verification: string }[]
+  visits?: number
+  checkIns7d?: number
+  friends?: number
+  gachaDraws?: number
+  lastIphoneImport?: string | null
+}
+
+/** 管理者だけが使える操作（管理者のアカウントのときだけ api.admin が null でない） */
+export interface AdminApi {
+  getDashboard(): Promise<AdminDashboard>
+  findUser(friendCode: string): Promise<AdminUserLookup>
+  /** 発表用のフレンドID（ABCD-2345）を自分のアカウントにする */
+  takePresenterCode(): Promise<void>
+}
+
 export interface StepImportToken {
   token: string
   expiresAt: string
@@ -476,7 +524,10 @@ export interface GameApi {
    * ヘッダーと各画面が同じ残高を表示するために使う。戻り値の関数で登録を解除する
    */
   onBalanceChange(listener: BalanceListener): () => void
-  /** 開発用のデモ操作。使えない環境（本番）では null */
+  /**
+   * テスト用の操作（コイン・歩数の追加など）。公開版（Supabase）では管理者のアカウントのときだけ null でない。
+   * 画面に出すのは、管理者ツールで「テスト用の操作を画面に出す」をオンにしたときだけ（features/admin/testMode.ts）
+   */
   readonly demo: DemoTools | null
 
   // ---- プロフィール・キャラクター ----
@@ -533,6 +584,9 @@ export interface GameApi {
   claimCommonQuest(questId: string): Promise<QuestClaimResult>
   getWeeklyMission(): Promise<WeeklyMission>
   getActivitySummary(): Promise<ActivitySummary>
+
+  /** 管理者ツール。管理者のアカウントのときだけ null でない（get_session のあとに決まる） */
+  readonly admin: AdminApi | null
 
   /**
    * iPhone のヘルスケアの歩数を「ショートカット」で取り込むための、10 分だけ使える 1 回限りの合言葉を作る。

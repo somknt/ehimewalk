@@ -1,4 +1,5 @@
 import { useEffect } from 'react'
+import { testTools } from '../features/admin/testMode'
 import { Link, Navigate, Outlet, useLocation } from 'react-router'
 import { api } from '../api'
 import { PedometerController } from '../features/pedometer/PedometerController'
@@ -34,7 +35,7 @@ export function AppLayout() {
   // ホームは、ヘッダーと下のメニューの間に収める（ページはスクロールしない。収まらない小さな画面だけ中でスクロール）
   const fitScreen = pathname === '/'
   // 操作ガイドを出している間は、ページの最後までガイドに隠れずに見えるよう下を空ける
-  const guiding = tour.active && api.demo !== null
+  const guiding = tour.active && testTools() !== null
 
   // 初回はキャラクター作成から始める
   if (!session.profile.onboarded) return <Navigate to="/welcome" replace />
@@ -97,7 +98,7 @@ export function AppLayout() {
       <BottomNav />
       {/* アプリを開いたら歩数の計測を自動で始める（どの画面でも計測・同期を続ける） */}
       <PedometerController />
-      {/* デモモードの操作ガイド */}
+      {/* 操作ガイド（管理者が発表・説明に使う） */}
       <TourGuide />
     </div>
   )

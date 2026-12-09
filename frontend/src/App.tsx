@@ -1,5 +1,6 @@
 import { Navigate, Route, Routes, useLocation } from 'react-router'
 import { AppLayout } from './components/AppLayout'
+import { AdminPage } from './pages/AdminPage'
 import { useGameSounds } from './features/sound/useGameSounds'
 import { AdventurePage } from './pages/AdventurePage'
 import { GachaPage } from './pages/GachaPage'
@@ -47,6 +48,8 @@ export default function App() {
           <Route path="mypage" element={<MyPage />} />
           <Route path="mypage/zukan" element={<ZukanPage />} />
           <Route path="mypage/settings" element={<MySettingsPage />} />
+          {/* 管理者ツール（管理者でなければ「管理者だけのページです」） */}
+          <Route path="admin" element={<AdminPage />} />
           <Route path="*" element={<NotFoundPage />} />
         </Route>
       </Routes>

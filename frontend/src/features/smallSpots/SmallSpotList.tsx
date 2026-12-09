@@ -29,7 +29,7 @@ export function SmallSpotList({
   /** 今日、小スポットで報酬を受け取った回数 */
   todayCount: number
   onShowOnMap: (spot: SmallSpot) => void
-  /** デモモードだけ */
+  /** テスト用の操作がオンのときだけ（管理者） */
   onDemoArrive?: (spot: SmallSpot) => void
 }) {
   const claimed = new Set(claimedToday)
@@ -49,7 +49,7 @@ export function SmallSpotList({
       </p>
       {usingDemoCenter && (
         <p className="mt-2 rounded-lg bg-white px-3 py-2 text-xs font-bold text-seto-700">
-          デモモード：現在地の代わりに、松山市の中心部のまわりのお店を表示しています。
+          テスト：現在地の代わりに、松山市の中心部のまわりのお店を表示しています。
         </p>
       )}
 
@@ -95,7 +95,7 @@ export function SmallSpotList({
                       data-tour={index === 0 ? 'small-demo-arrive' : undefined}
                       className="rpg-button min-h-10 bg-leaf-100 px-2 text-sm"
                     >
-                      デモ：着いた
+                      テスト：着いた
                     </button>
                   )}
                 </span>

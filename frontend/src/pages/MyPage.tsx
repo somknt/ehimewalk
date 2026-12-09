@@ -9,19 +9,17 @@ import { getSpot, SPOTS } from '../data/spots'
 import { addDays, formatMonthDay, toJstDateKey, weekdayLabel } from '../domain/date'
 import { BODY_LIMITS, STRIDE_PER_HEIGHT, strideFor, weightFor } from '../domain/health'
 import { MAX_DAILY_GOAL, MIN_DAILY_GOAL, summarizeSteps } from '../domain/steps'
+import { isTesterOnly, setTestMode } from '../features/admin/testMode'
 import { bodySettings, useBodySettings } from '../features/health/bodySettings'
 import { titleName } from '../domain/titles'
 import type { StepRecord, Visit } from '../domain/types'
 import { AppearanceFields } from '../features/character/AppearanceFields'
 import { CharacterAvatar } from '../features/character/CharacterAvatar'
 import { CharacterStage } from '../features/character/CharacterStage'
-import { DemoToolsCard } from '../features/demo/DemoToolsCard'
-import { ShowcaseCard } from '../features/demo/ShowcaseCard'
 import { StepCounterCard } from '../features/pedometer/StepCounterCard'
 import { pedometer } from '../features/pedometer/pedometer'
 import { aiQuestHistory } from '../features/quests/aiQuestHistory'
 import { SoundSettingsCard } from '../features/sound/SoundControls'
-import { TourReplayCard } from '../features/tour/TourReplayCard'
 import { useAction } from '../hooks/useAction'
 import { useAsyncData } from '../hooks/useAsyncData'
 import { useSession } from '../session/sessionContext'
@@ -29,7 +27,7 @@ import { useSession } from '../session/sessionContext'
 const GOAL_PRESETS = [4000, 6000, 8000, 10000]
 const SOURCE_LABELS: Record<StepRecord['source'], string> = {
   device_motion: 'センサー',
-  demo: 'デモ',
+  demo: 'テスト',
   healthkit: 'ヘルスケア',
   health_connect: 'ヘルスコネクト',
 }
@@ -61,8 +59,25 @@ function ProfileCard() {
 
   const save = useAction(async () => {
     setSaved(false)
+    const wasAdmin = api.admin !== null
+    const wasTester = isTesterOnly()
+    // 先にユーザー名（名前も一緒に送り、管理者・テスト用のアカウントになるかをサーバーが決める）。
+    // 名前「admin」は管理者にしか保存できないため、名前はそのあとで保存する
+    const next = await api.updateProfile({ username, characterName })
     applyCharacter(await api.updateCharacter({ name: characterName, appearance }))
-    setSession(await api.updateProfile({ username }))
+    setSession(next)
+    if (!wasAdmin && api.admin) {
+      // 管理者になった：管理者ツールを開き直す（各画面のメニューを新しくする）
+      window.location.assign(`${import.meta.env.BASE_URL}admin`)
+      return
+    }
+    if (!wasAdmin && !wasTester && isTesterOnly()) {
+      // テスト用のアカウントになった：テスト用の操作を画面に出して、テスト用ツールを開く
+      setTestMode(true)
+      window.location.assign(`${import.meta.env.BASE_URL}admin`)
+      return
+    }
+    setUsername(next.profile.username)
     setSaved(true)
   })
   const onSubmit = (e: FormEvent) => {
@@ -382,7 +397,7 @@ function VisitHistoryCard({ visits }: { visits: Visit[] }) {
               <span className="font-bold">{getSpot(visit.spotId)?.name}</span>
               <span className="text-sm text-ink-soft">
                 {formatDate(visit.visitedAt)}・{visit.via === 'ai_quest' ? 'AIクエスト経由' : '一覧から'}
-                {!visit.verified && '・デモ'}
+                {!visit.verified && '・テスト'}
               </span>
             </li>
           ))}
@@ -412,7 +427,7 @@ function ActivityCard({ activity }: { activity: ActivitySummary }) {
           </div>
         ))}
       </dl>
-      <p className="mt-2 text-xs text-ink-soft">この端末に保存された記録です。デモデータを含みます。</p>
+      <p className="mt-2 text-xs text-ink-soft">{api.mode === 'mock' ? 'この端末に保存された記録です。' : 'あなたのアカウントの記録です。'}</p>
     </Card>
   )
 }
@@ -497,6 +512,12 @@ export function MyPage() {
             tone="bg-mikan-50"
           />
           <MenuItem to="/mypage/settings" icon="settings" label="設定" detail="音・ランキング・データ" tone="bg-seto-50" />
+          {/* 管理者のアカウントだけ。テスト用のアカウントには、テスト用の操作だけ */}
+          {api.admin ? (
+            <MenuItem to="/admin" icon="globe" label="管理者ツール" detail="集計・利用者・テスト" tone="bg-red-50" />
+          ) : api.demo ? (
+            <MenuItem to="/admin" icon="globe" label="テスト用ツール" detail="歩数・コインの追加・ガイド" tone="bg-red-50" />
+          ) : null}
         </ul>
       </nav>
 
@@ -515,8 +536,6 @@ export function MyPage() {
           <GoalCard />
           <BodyCard />
           <TitlesCard />
-          {/* デモ操作（コインの追加・最近の操作など。デモモードだけ）。歩数の追加はホームにもある */}
-          <DemoToolsCard />
         </div>
         <div className="space-y-4">
           {state.status === 'loading' && <LoadingCards count={2} />}
@@ -586,8 +605,6 @@ export function MySettingsPage() {
           <SettingsCard />
         </div>
         <div className="space-y-4">
-          <TourReplayCard />
-          <ShowcaseCard />
           <DangerZone />
         </div>
       </div>

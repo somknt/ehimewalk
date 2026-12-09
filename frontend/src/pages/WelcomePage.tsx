@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from 'react'
-import { Navigate, useNavigate } from 'react-router'
+import { Navigate } from 'react-router'
 import { api } from '../api'
 import { TextField } from '../components/forms'
 import { Card } from '../components/ui'
@@ -10,7 +10,8 @@ import { CharacterAvatar } from '../features/character/CharacterAvatar'
 import { pedometer } from '../features/pedometer/pedometer'
 import { playSound } from '../features/sound/sound'
 import { SoundToggleButton } from '../features/sound/SoundControls'
-import { isDemoUsername, tourStore } from '../features/tour/tourStore'
+import { isTesterOnly, setTestMode } from '../features/admin/testMode'
+import { tourStore } from '../features/tour/tourStore'
 import { useAction } from '../hooks/useAction'
 import { useSession } from '../session/sessionContext'
 
@@ -54,7 +55,6 @@ function OutfitChoice({
 
 export function WelcomePage() {
   const { session, setSession } = useSession()
-  const navigate = useNavigate()
   const [username, setUsername] = useState('')
   const [characterName, setCharacterName] = useState('')
   const [appearance, setAppearance] = useState<Appearance>(session.character.appearance)
@@ -63,20 +63,21 @@ export function WelcomePage() {
 
   const submit = useAction(async () => {
     const next = await api.completeOnboarding({ username, characterName, appearance, topItemId, bottomItemId })
-    // ユーザー名「デモ」で始めた人（審査・お試し）には、操作ガイドを出す
-    if (api.demo !== null && isDemoUsername(username)) tourStore.start()
-    else tourStore.stop()
     playSound('start')
     setSession(next)
-    navigate('/', { replace: true })
+    if (isTesterOnly()) {
+      // テスト用のアカウント（名前とユーザー名が demo / デモ）：テスト用の操作を画面に出して、操作ガイドを始める
+      setTestMode(true)
+      tourStore.start()
+    } else {
+      // 操作ガイドは、ふつうの利用者には出さない（管理者は管理者ツールから始める）
+      tourStore.stop()
+    }
+    // 移動は下の Navigate に任せる（作成済みになったら、ここで行き先を決める）
   })
-  const demoName = isDemoUsername(username)
-  const fillDemoName = () => {
-    setUsername('デモ')
-    if (!characterName.trim()) setCharacterName('みかん')
-  }
 
-  if (session.profile.onboarded) return <Navigate to="/" replace />
+  // 名前「admin」＋合言葉で管理者になったら、管理者ツールを開く（お試し版は、いつも管理者なのでホーム）
+  if (session.profile.onboarded) return <Navigate to={api.mode === 'supabase' && api.admin ? '/admin' : '/'} replace />
 
   const character = (top = topItemId, bottom = bottomItemId): Character => ({
     name: characterName || 'あなたのキャラクター',
@@ -127,23 +128,6 @@ export function WelcomePage() {
               maxLength={12}
               hint="12文字まで。本名は入れないでください。"
             />
-            <div className="rounded-xl border-[3px] border-dashed border-seto-600 bg-seto-50 p-3">
-              <p className="font-bold">審査・お試しの方へ</p>
-              <p className="mt-1 text-sm leading-relaxed">
-                ユーザー名に<span className="font-bold">「デモ」</span>と入力すると、
-                <span className="font-bold">デモモード</span>
-                で始まります。歩かなくても歩数やコインを足せて、現地に行かなくてもチェックインを試せます。最初に操作ガイドが出るので、順番にタップするだけでアプリをひととおり体験できます。
-              </p>
-              {demoName ? (
-                <p role="status" className="mt-2 rounded-lg bg-white px-3 py-2 text-center font-bold text-seto-700">
-                  ✓ デモモードで始めます（下の「この姿で冒険をはじめる」へ）
-                </p>
-              ) : (
-                <button type="button" onClick={fillDemoName} className="rpg-button mt-2 w-full bg-white text-base">
-                  ユーザー名を「デモ」にする
-                </button>
-              )}
-            </div>
           </Card>
 
           <Card>
