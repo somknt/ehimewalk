@@ -48,6 +48,7 @@ import {
   type RankingResult,
   type RankingScope,
   type SessionData,
+  type SocialBadge,
   type SmallSpotCheckInRequest,
   type SmallSpotCheckInResult,
   type SmallSpotStatus,
@@ -361,6 +362,23 @@ export class SupabaseGameApi implements GameApi {
     return this.rpc<FriendsData>('remove_friend', { p_user_id: userId })
   }
 
+  // ブロック・応援の既読・しるし（020）
+  blockUser(userId: string): Promise<FriendsData> {
+    return this.rpc<FriendsData>('block_user', { p_user_id: userId })
+  }
+
+  unblockUser(userId: string): Promise<FriendsData> {
+    return this.rpc<FriendsData>('unblock_user', { p_user_id: userId })
+  }
+
+  async markCheersSeen(): Promise<void> {
+    await this.rpc<null>('mark_cheers_seen')
+  }
+
+  getSocialBadge(): Promise<SocialBadge> {
+    return this.rpc<SocialBadge>('get_social_badge')
+  }
+
   // ---- 観光 ----
 
   async getVisits(): Promise<Visit[]> {
@@ -578,6 +596,8 @@ export class SupabaseGameApi implements GameApi {
     return {
       getDashboard: () => this.rpc<AdminDashboard>('admin_get_dashboard'),
       findUser: (friendCode: string) => this.rpc<AdminUserLookup>('admin_find_user', { p_friend_code: friendCode }),
+      renameUser: (friendCode: string, username: string) =>
+        this.rpc<AdminUserLookup>('admin_rename_user', { p_friend_code: friendCode, p_username: username }),
       takePresenterCode: async () => {
         await this.rpc<SessionData>('admin_take_presenter_code')
       },

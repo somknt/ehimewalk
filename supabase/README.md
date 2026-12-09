@@ -202,6 +202,8 @@ select public.admin_grant('XXXX-XXXX', false);  -- やめる
 | `tests/018_name_roles_test.sql` | 018 の動作確認（最後に ROLLBACK。合言葉の作り直しも元に戻る） | |
 | `migrations/019_character_gender.sql` | キャラクターの性別（`characters.gender`：`boy` / `girl`）。いまのキャラクターは男の子。キャラクター作成と見た目の変更で受け取る（性別を送らない古い画面からは男の子）。018 を実行し直したら、019 も実行し直す | 手で書いたもの |
 | `tests/019_character_gender_test.sql` | 019 の動作確認（最後に ROLLBACK） | |
+| `migrations/020_friends_safety.sql` | フレンド機能：届いた応援（`receivedCheers`・`unseenCheers`・`mark_cheers_seen`）、応援の今日の回数（`cheersToday`・`cheerLimit`）、ブロック（`user_blocks`・`block_user`・`unblock_user`）、管理者が名前を直す（`admin_rename_user`）、101 位以下も本当の順位（`get_ranking` の `referenceRank`）、下のメニューのしるし（`get_social_badge`）。**画面（feature/global-friends）を公開する前に実行する**。015 を実行し直したら、020 も実行し直す（データ削除の関数を 020 が置き換えているため） | 手で書いたもの |
+| `tests/020_friends_safety_test.sql` | 020 の動作確認（最後に ROLLBACK）。27 項目 | |
 
 - 012（2026-12-04 に本番で実行済み）：実行するまでの歩数はコインでもらい済みなので、みかんポイントはさかのぼって付けない。いままでのコインと、持っている限定アイテムはそのまま。012 のあとに 011 を実行し直すと止まる（チェックインが限定アイテムを無料で配る形に戻るため）
 

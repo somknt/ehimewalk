@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react'
 import type { Rarity } from '../domain/types'
+import { usePopover } from '../hooks/usePopover'
 
 /** tour：操作ガイドで光らせるときの目印（data-tour） */
 export function Card({ children, className = '', tour }: { children: ReactNode; className?: string; tour?: string }) {
@@ -98,11 +99,43 @@ export function Stat({ label, value, unit, note }: { label: string; value: strin
   )
 }
 
+/**
+ * ページの見出し。説明（lead）は、見出しをタップしたときだけ小さなウィンドウで出す（画面の上を広く使うため）
+ */
 export function PageTitle({ children, lead }: { children: ReactNode; lead?: ReactNode }) {
+  const { open: popoverOpen, rootRef: popoverRoot, triggerRef: popoverTrigger, triggerProps: popoverTriggerProps, panelProps: popoverPanelProps } = usePopover()
+  if (!lead) {
+    return (
+      <div className="mb-4">
+        <h1 className="font-pixel text-2xl">{children}</h1>
+      </div>
+    )
+  }
   return (
-    <div className="mb-4">
-      <h1 className="font-pixel text-2xl">{children}</h1>
-      {lead && <p className="mt-1 text-ink-soft">{lead}</p>}
+    <div ref={popoverRoot} className="relative mb-4">
+      <h1 className="font-pixel text-2xl">
+        <button ref={popoverTrigger} {...popoverTriggerProps} className="inline-flex items-center gap-2 rounded-lg text-left">
+          {children}
+          <span
+            aria-hidden="true"
+            className={`inline-flex size-6 shrink-0 items-center justify-center rounded-full border-2 border-ink font-sans text-sm font-bold ${
+              popoverOpen ? 'bg-mikan-500 text-white' : 'bg-white text-ink-soft'
+            }`}
+          >
+            ?
+          </span>
+          <span className="sr-only">（{popoverOpen ? '説明を閉じる' : 'このページの説明を見る'}）</span>
+        </button>
+      </h1>
+      {popoverOpen && (
+        <div
+          {...popoverPanelProps}
+          role="note"
+          className="absolute top-full left-0 z-40 mt-2 w-[min(22rem,calc(100vw-2rem))] rounded-xl border-[3px] border-ink bg-white p-3 text-sm leading-relaxed shadow-[0_4px_0_0_var(--color-ink)]"
+        >
+          {lead}
+        </div>
+      )}
     </div>
   )
 }

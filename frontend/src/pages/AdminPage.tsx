@@ -342,8 +342,69 @@ function UserLookupCard({ admin }: { admin: AdminApi }) {
         </div>
       )}
       {result && <UserLookupResult result={result} />}
+      {result?.found && result.profile && <RenameUserForm admin={admin} profile={result.profile} onDone={setResult} />}
       <p className="mt-3 text-xs text-ink-soft">位置の記録はサーバーに残さないため、ここにも出ません。</p>
     </Card>
+  )
+}
+
+/** 不適切な名前を直す（直した名前は、本人が次に変えるまで残る） */
+function RenameUserForm({
+  admin,
+  profile,
+  onDone,
+}: {
+  admin: AdminApi
+  profile: NonNullable<AdminUserLookup['profile']>
+  onDone: (result: AdminUserLookup) => void
+}) {
+  const [name, setName] = useState('')
+  const [done, setDone] = useState<string | null>(null)
+  const rename = useAction(async () => {
+    const result = await admin.renameUser(profile.friendCode, name)
+    onDone(result)
+    setDone(`「${result.profile?.username ?? name}」に直しました。`)
+    setName('')
+  })
+  const onSubmit = (e: FormEvent) => {
+    e.preventDefault()
+    if (!name.trim()) return
+    if (window.confirm(`「${profile.username}」を「${name.trim()}」に直しますか？\n本人が次に変えるまで、この名前のままになります。`)) void rename.run()
+  }
+  return (
+    <form onSubmit={onSubmit} className="mt-4 rounded-xl border-2 border-ink/15 bg-white p-3">
+      <p className="font-bold">不適切な名前を直す</p>
+      <p className="mt-1 text-xs text-ink-soft">ランキングやフレンドに出る名前（ユーザー名）を変えます。本人が次に変えるまで、この名前のままです。</p>
+      <div className="mt-2 flex items-end gap-2">
+        <label className="min-w-0 flex-1">
+          <span className="text-sm font-bold">新しいユーザー名（12文字まで）</span>
+          <input
+            value={name}
+            onChange={(e) => {
+              setName(e.target.value)
+              setDone(null)
+            }}
+            maxLength={12}
+            autoComplete="off"
+            placeholder="ぼうけんしゃ"
+            className="mt-1 block min-h-12 w-full rounded-xl border-[3px] border-ink bg-white px-3 text-lg"
+          />
+        </label>
+        <button type="submit" disabled={rename.pending || !name.trim()} className="rpg-button bg-white disabled:opacity-60">
+          直す
+        </button>
+      </div>
+      {rename.error && (
+        <div className="mt-2">
+          <ActionError message={rename.error} />
+        </div>
+      )}
+      {done && (
+        <p role="status" className="mt-2 text-sm font-bold text-leaf-700">
+          {done}
+        </p>
+      )}
+    </form>
   )
 }
 

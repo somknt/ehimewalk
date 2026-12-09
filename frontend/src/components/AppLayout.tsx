@@ -2,6 +2,7 @@ import { useEffect } from 'react'
 import { demoPanelPath, testTools } from '../features/admin/testMode'
 import { Link, Navigate, Outlet, useLocation } from 'react-router'
 import { api } from '../api'
+import { refreshSocialBadge } from '../features/friends/socialBadge'
 import { PedometerController } from '../features/pedometer/PedometerController'
 import { SoundToggleButton } from '../features/sound/SoundControls'
 import { TourGuide } from '../features/tour/TourGuide'
@@ -19,6 +20,19 @@ function useScrollToTopOnNavigate() {
   }, [pathname])
 }
 
+/** 下のメニューのしるし（申請・応援）を、アプリを開いたときと、ほかのアプリから戻ってきたときに確かめる */
+function useSocialBadgeRefresh(enabled: boolean) {
+  useEffect(() => {
+    if (!enabled) return
+    void refreshSocialBadge()
+    const onVisible = () => {
+      if (document.visibilityState === 'visible') void refreshSocialBadge()
+    }
+    document.addEventListener('visibilitychange', onVisible)
+    return () => document.removeEventListener('visibilitychange', onVisible)
+  }, [enabled])
+}
+
 /**
  * 画面幅ごとのレイアウト
  * - スマートフォン（〜767px）：1 列、下部ナビ
@@ -28,6 +42,7 @@ function useScrollToTopOnNavigate() {
 export function AppLayout() {
   useScrollToTopOnNavigate()
   const { session } = useSession()
+  useSocialBadgeRefresh(session.profile.onboarded)
   const tour = useTour()
   const { pathname } = useLocation()
   // 冒険の画面は、地図を画面いっぱいに出す（ページはスクロールしない）
