@@ -44,6 +44,7 @@ import {
   SAMPLE_INCOMING_REQUEST_IDS,
   SAMPLE_USERS,
   sampleWeeklySteps,
+  seeded,
   type SampleUser,
 } from './sampleUsers'
 import { DeviceMotionStepProvider } from './stepProviders/deviceMotionStepProvider'
@@ -64,6 +65,7 @@ import {
   type FriendEntry,
   type FriendRelation,
   type FriendsData,
+  type SocialBadge,
   type DemoCoinAmount,
   type AdminApi,
   type AdminDashboard,
@@ -194,8 +196,16 @@ interface MockDb {
   aiQuota: { date: DateKey; count: number }
   /** 直近に提案したクエスト（チェックインを AI 経由と判定するため） */
   quests: Record<string, RememberedQuest>
-  /** フレンドへ送った応援の回数 */
+  /** フレンドへ送った応援の回数（これまでの合計） */
   cheers: Record<string, number>
+  /** フレンドへ今日送った応援の回数（相手のユーザー ID ごと。日付が変わったら数え直す） */
+  cheersToday: Record<string, { date: DateKey; count: number }>
+  /** 届いた応援（新しい順。サンプルユーザーから届く） */
+  receivedCheers: MockReceivedCheer[]
+  /** 届いた応援を、どこまで見たか（ISO 8601） */
+  cheersSeenAt: string | null
+  /** ブロックしている相手（ユーザー ID → ブロックした日時） */
+  blocked: Record<string, string>
   /** アプリを利用した日（効果検証の「利用日数」） */
   activeDates: DateKey[]
   /** フレンド関係（相手のユーザー ID ごと）。フレンド・申請中・申請が届いている */
@@ -204,6 +214,19 @@ interface MockDb {
   questClaims: Record<string, string>
 
 }
+
+interface MockReceivedCheer {
+  id: string
+  fromUserId: string
+  reaction: CheerReaction
+  sentAt: string
+}
+
+/** 同じフレンドに 1 日に送れる応援の回数（サーバーの send_cheer と同じ） */
+export const CHEER_DAILY_LIMIT = 3
+/** 届いた応援を見せる期間（日）と件数（サーバーの 020 と同じ） */
+const RECEIVED_CHEER_DAYS = 7
+const RECEIVED_CHEER_MAX = 30
 
 interface Friendship {
   status: 'accepted' | 'pending_sent' | 'pending_received'
@@ -300,6 +323,10 @@ function createInitialDb(now: Date): MockDb {
     aiQuota: { date: '', count: 0 },
     quests: {},
     cheers: {},
+    cheersToday: {},
+    receivedCheers: [],
+    cheersSeenAt: null,
+    blocked: {},
     activeDates: [],
     friendships: initialFriendships(createdAt),
     questClaims: {},
@@ -529,6 +556,42 @@ function normalizeCheers(raw: unknown): MockDb['cheers'] {
   return cheers
 }
 
+const isSampleUserId = (userId: string) => SAMPLE_USERS.some((u) => u.userId === userId)
+
+function normalizeCheersToday(raw: unknown): MockDb['cheersToday'] {
+  const result: MockDb['cheersToday'] = {}
+  if (!isObject(raw)) return result
+  for (const [userId, value] of Object.entries(raw)) {
+    if (isObject(value) && isString(value.date) && isDateKey(value.date) && isNonNegativeInt(value.count)) {
+      result[userId] = { date: value.date, count: value.count }
+    }
+  }
+  return result
+}
+
+function normalizeReceivedCheers(raw: unknown): MockDb['receivedCheers'] {
+  if (!Array.isArray(raw)) return []
+  return raw
+    .filter(
+      (c): c is MockReceivedCheer =>
+        isObject(c) &&
+        isString(c.id) &&
+        isString(c.fromUserId) &&
+        isSampleUserId(c.fromUserId) &&
+        CHEER_REACTIONS.includes(c.reaction as CheerReaction) &&
+        isString(c.sentAt) &&
+        Number.isFinite(Date.parse(c.sentAt)),
+    )
+    .slice(0, 100)
+}
+
+function normalizeBlocked(raw: unknown): MockDb['blocked'] {
+  const result: MockDb['blocked'] = {}
+  if (!isObject(raw)) return result
+  for (const [userId, at] of Object.entries(raw)) if (isSampleUserId(userId) && isString(at)) result[userId] = at
+  return result
+}
+
 /** フレンド関係が保存されていない古いデータは、初めて使うときと同じ状態にする */
 function normalizeFriendships(raw: unknown, createdAt: string): MockDb['friendships'] {
   if (!isObject(raw)) return initialFriendships(createdAt)
@@ -588,6 +651,10 @@ export function normalizeDb(raw: unknown, now: Date = new Date()): MockDb | null
     aiQuota: normalizeAiQuota(raw.aiQuota),
     quests: normalizeQuests(raw.quests),
     cheers: normalizeCheers(raw.cheers),
+    cheersToday: normalizeCheersToday(raw.cheersToday),
+    receivedCheers: normalizeReceivedCheers(raw.receivedCheers),
+    cheersSeenAt: isString(raw.cheersSeenAt) && Number.isFinite(Date.parse(raw.cheersSeenAt)) ? raw.cheersSeenAt : null,
+    blocked: normalizeBlocked(raw.blocked),
     activeDates: normalizeActiveDates(raw.activeDates),
     friendships: normalizeFriendships(raw.friendships, profile.createdAt),
     questClaims: normalizeQuestClaims(raw.questClaims),
@@ -1152,13 +1219,16 @@ export class MockGameApi implements GameApi {
     return this.simulateNetwork(() => {
       if (!RANKING_SCOPES.includes(scope)) throw invalid('ランキングの種類が正しくありません。')
       const db = this.loadDb()
-      if (this.settleSampleRequests(db)) this.saveDb(db)
+      this.settleSamples(db)
       const today = toJstDateKey(this.now())
       const weekStart = startOfWeek(today)
       const daysElapsed = ((dayOfWeek(today) + 6) % 7) + 1
 
-      const users = SAMPLE_USERS.filter((user) =>
-        scope === 'ehime' ? user.ehimeOptIn : scope === 'friends' ? db.friendships[user.userId]?.status === 'accepted' : true,
+      // ブロックした相手は、ランキングに出さない
+      const users = SAMPLE_USERS.filter(
+        (user) =>
+          !db.blocked[user.userId] &&
+          (scope === 'ehime' ? user.ehimeOptIn : scope === 'friends' ? db.friendships[user.userId]?.status === 'accepted' : true),
       )
       const weekRecords = Object.values(db.stepRecords).filter((r) => r.date >= weekStart && r.date <= today)
       const myWeeklySteps = weekRecords.reduce((sum, r) => sum + r.steps, 0)
@@ -1208,9 +1278,65 @@ export class MockGameApi implements GameApi {
       if (db.friendships[friendUserId]?.status !== 'accepted') throw new ApiError('フレンドが見つかりません。', { code: 'not_found' })
       // 応援は定型のものだけ（自由文による嫌がらせを防ぐ）
       if (!CHEER_REACTIONS.includes(reaction)) throw invalid('送れない応援です。')
+      const today = toJstDateKey(this.now())
+      const sentToday = this.cheersToday(db, friendUserId, today)
+      if (sentToday >= CHEER_DAILY_LIMIT) throw invalid(`同じフレンドへの応援は1日${CHEER_DAILY_LIMIT}回までです。`)
       db.cheers[friendUserId] = (db.cheers[friendUserId] ?? 0) + 1
+      db.cheersToday[friendUserId] = { date: today, count: sentToday + 1 }
       this.saveDb(db)
     })
+  }
+
+  private cheersToday(db: MockDb, userId: string, today: DateKey): number {
+    const entry = db.cheersToday[userId]
+    return entry?.date === today ? entry.count : 0
+  }
+
+  /**
+   * モックだけ：フレンドのサンプルユーザーから、ときどき応援が届く（実際のサーバーでは、相手が送ったときに届く）。
+   * 1 人につき 1 日 1 回まで、その日の決まった時刻（7〜21 時）を過ぎたら届く。変更があれば true
+   */
+  private settleSampleCheers(db: MockDb): boolean {
+    const now = this.now()
+    const today = toJstDateKey(now)
+    let changed = false
+    for (const [userId, friendship] of Object.entries(db.friendships)) {
+      if (friendship.status !== 'accepted' || db.blocked[userId]) continue
+      if (seeded(`${userId}:${today}:cheer`) >= 0.6) continue
+      const id = `sample:${userId}:${today}`
+      if (db.receivedCheers.some((c) => c.id === id)) continue
+      const minutes = 7 * 60 + Math.floor(seeded(`${userId}:${today}:at`) * 14 * 60)
+      const at = Date.parse(`${today}T${String(Math.floor(minutes / 60)).padStart(2, '0')}:${String(minutes % 60).padStart(2, '0')}:00+09:00`)
+      if (now.getTime() < at) continue
+      // フレンドになる前の時刻にはしない
+      const sentAt = new Date(Math.max(at, Date.parse(friendship.since))).toISOString()
+      const reaction = CHEER_REACTIONS[Math.floor(seeded(`${userId}:${today}:reaction`) * CHEER_REACTIONS.length)]
+      this.addReceivedCheer(db, { id, fromUserId: userId, reaction, sentAt })
+      changed = true
+    }
+    return changed
+  }
+
+  private addReceivedCheer(db: MockDb, cheer: MockReceivedCheer) {
+    db.receivedCheers = [cheer, ...db.receivedCheers].sort((a, b) => b.sentAt.localeCompare(a.sentAt)).slice(0, 100)
+  }
+
+  /** モックの「サーバー側の時間の進み」をまとめて反映する（申請の承認・応援が届く） */
+  private settleSamples(db: MockDb) {
+    const requests = this.settleSampleRequests(db)
+    const cheers = this.settleSampleCheers(db)
+    if (requests || cheers) this.saveDb(db)
+  }
+
+  private visibleReceivedCheers(db: MockDb) {
+    const since = this.now().getTime() - RECEIVED_CHEER_DAYS * 86_400_000
+    return db.receivedCheers.filter((c) => !db.blocked[c.fromUserId] && Date.parse(c.sentAt) >= since).slice(0, RECEIVED_CHEER_MAX)
+  }
+
+  private unseenCheerCount(db: MockDb): number {
+    const seenAt = db.cheersSeenAt ? Date.parse(db.cheersSeenAt) : -Infinity
+    const since = this.now().getTime() - RECEIVED_CHEER_DAYS * 86_400_000
+    return db.receivedCheers.filter((c) => !db.blocked[c.fromUserId] && Date.parse(c.sentAt) >= since && Date.parse(c.sentAt) > seenAt).length
   }
 
   // ---- フレンド ----
@@ -1226,7 +1352,10 @@ export class MockGameApi implements GameApi {
       if (friendship.status !== 'pending_sent') continue
       const sentAt = Date.parse(friendship.since)
       if (Number.isFinite(sentAt) && now - sentAt >= SAMPLE_ACCEPT_DELAY_MS) {
-        db.friendships[userId] = { status: 'accepted', since: new Date(now).toISOString() }
+        const acceptedAt = new Date(now).toISOString()
+        db.friendships[userId] = { status: 'accepted', since: acceptedAt }
+        // 承認したサンプルユーザーから「いっしょに歩こう」が届く（届いた応援を試せるように）
+        this.addReceivedCheer(db, { id: `sample:${userId}:accepted:${acceptedAt}`, fromUserId: userId, reaction: 'thanks', sentAt: acceptedAt })
         changed = true
       }
     }
@@ -1235,6 +1364,7 @@ export class MockGameApi implements GameApi {
 
   private relationOf(db: MockDb, userId: string): FriendRelation {
     if (userId === db.profile.userId) return 'self'
+    if (db.blocked[userId]) return 'blocked'
     const status = db.friendships[userId]?.status
     return status === 'accepted' ? 'friend' : (status ?? 'none')
   }
@@ -1255,9 +1385,11 @@ export class MockGameApi implements GameApi {
         relation,
         since: friendship.since,
         cheersSent: db.cheers[user.userId] ?? 0,
+        cheersToday: this.cheersToday(db, user.userId, today),
         isSample: true,
       }
     }
+    const seenAt = db.cheersSeenAt ? Date.parse(db.cheersSeenAt) : -Infinity
     const listOf = (status: Friendship['status']) =>
       SAMPLE_USERS.flatMap((user) => {
         const friendship = db.friendships[user.userId]
@@ -1269,17 +1401,36 @@ export class MockGameApi implements GameApi {
       incoming: listOf('pending_received'),
       outgoing: listOf('pending_sent'),
       limit: MAX_FRIENDS,
+      cheerLimit: CHEER_DAILY_LIMIT,
       // 試しに申請できるよう、まだ関係の無いサンプルユーザーのコードを 3 人分出す
-      sampleCodes: SAMPLE_USERS.filter((user) => !db.friendships[user.userId])
+      sampleCodes: SAMPLE_USERS.filter((user) => !db.friendships[user.userId] && !db.blocked[user.userId])
         .slice(0, 3)
         .map((user) => ({ username: user.username, friendCode: user.friendCode })),
+      receivedCheers: this.visibleReceivedCheers(db).map((c) => ({
+        cheerId: c.id,
+        fromUserId: c.fromUserId,
+        fromUsername: SAMPLE_USERS.find((u) => u.userId === c.fromUserId)?.username ?? '',
+        reaction: c.reaction,
+        sentAt: c.sentAt,
+        seen: Date.parse(c.sentAt) <= seenAt,
+      })),
+      unseenCheers: this.unseenCheerCount(db),
+      blocked: SAMPLE_USERS.filter((user) => db.blocked[user.userId])
+        .map((user) => ({
+          userId: user.userId,
+          username: user.username,
+          character: user.character,
+          title: user.titleName,
+          blockedAt: db.blocked[user.userId],
+        }))
+        .sort((a, b) => b.blockedAt.localeCompare(a.blockedAt)),
     }
   }
 
   getFriends(): Promise<FriendsData> {
     return this.simulateNetwork(() => {
       const db = this.loadDb()
-      if (this.settleSampleRequests(db)) this.saveDb(db)
+      this.settleSamples(db)
       return this.toFriendsData(db)
     })
   }
@@ -1289,7 +1440,7 @@ export class MockGameApi implements GameApi {
       const code = normalizeFriendCode(isString(friendCode) ? friendCode : '')
       if (!FRIEND_CODE_PATTERN.test(code)) throw invalid('フレンドIDは英数字8文字で入力してください。')
       const db = this.loadDb()
-      if (this.settleSampleRequests(db)) this.saveDb(db)
+      this.settleSamples(db)
       if (code === db.profile.friendCode) {
         return { userId: db.profile.userId, username: db.profile.username, character: db.character, title: db.profile.title, relation: 'self' }
       }
@@ -1308,6 +1459,7 @@ export class MockGameApi implements GameApi {
       if (code === db.profile.friendCode) throw invalid('自分のフレンドIDです。')
       const user = SAMPLE_USERS.find((u) => u.friendCode === code)
       if (!user) throw new ApiError('このフレンドIDのユーザーは見つかりませんでした。', { code: 'not_found' })
+      if (db.blocked[user.userId]) throw invalid('ブロック中のユーザーです。ブロックを解除してから申請してください。')
       const current = db.friendships[user.userId]
       const now = this.now().toISOString()
       if (current?.status === 'accepted') throw invalid('すでにフレンドです。')
@@ -1347,8 +1499,51 @@ export class MockGameApi implements GameApi {
       if (status !== 'accepted' && status !== 'pending_sent') throw new ApiError('フレンドが見つかりません。', { code: 'not_found' })
       delete db.friendships[userId]
       delete db.cheers[userId]
+      delete db.cheersToday[userId]
       this.saveDb(db)
       return this.toFriendsData(db)
+    })
+  }
+
+  blockUser(userId: string): Promise<FriendsData> {
+    return this.simulateNetwork(() => {
+      const db = this.loadDb()
+      if (!isString(userId) || userId === db.profile.userId || !isSampleUserId(userId)) {
+        throw new ApiError('ユーザーが見つかりません。', { code: 'not_found' })
+      }
+      // フレンド・申請中の状態はなくす（相手には知らせない）
+      delete db.friendships[userId]
+      db.blocked[userId] ??= this.now().toISOString()
+      this.saveDb(db)
+      return this.toFriendsData(db)
+    })
+  }
+
+  unblockUser(userId: string): Promise<FriendsData> {
+    return this.simulateNetwork(() => {
+      const db = this.loadDb()
+      delete db.blocked[userId]
+      this.saveDb(db)
+      return this.toFriendsData(db)
+    })
+  }
+
+  markCheersSeen(): Promise<void> {
+    return this.simulateNetwork(() => {
+      const db = this.loadDb()
+      db.cheersSeenAt = this.now().toISOString()
+      this.saveDb(db)
+    })
+  }
+
+  getSocialBadge(): Promise<SocialBadge> {
+    return this.simulateNetwork(() => {
+      const db = this.loadDb()
+      this.settleSamples(db)
+      return {
+        incomingRequests: Object.entries(db.friendships).filter(([userId, f]) => f.status === 'pending_received' && !db.blocked[userId]).length,
+        unseenCheers: this.unseenCheerCount(db),
+      }
     })
   }
 
@@ -1878,6 +2073,22 @@ export class MockGameApi implements GameApi {
           db.profile = { ...db.profile, friendCode: 'ABCD2345' }
           this.commit(db, false)
         }),
+      // お試し版で調べられるのは、この端末の利用者（自分）だけ。サーバーの admin_rename_user と同じ決まりで確かめる
+      renameUser: async (friendCode: string, username: string) => {
+        await this.simulateNetwork(() => {
+          const name = isString(username) ? username.trim() : ''
+          if (name.length === 0) throw invalid('新しいユーザー名を入力してください。')
+          if ([...name].length > 12) throw invalid('ユーザー名は12文字以内で入力してください。')
+          if (name.normalize('NFKC').toLowerCase() === 'admin') throw invalid('このユーザー名は使えません。')
+          const db = this.loadDb()
+          if (friendCode.replace(/[\s-]/g, '').toUpperCase() !== db.profile.friendCode.replace(/-/g, '').toUpperCase()) {
+            throw new ApiError('このフレンドIDの利用者は見つかりませんでした。', { code: 'not_found' })
+          }
+          db.profile = { ...db.profile, username: name }
+          this.saveDb(db)
+        })
+        return this.admin!.findUser(friendCode)
+      },
     }
   }
 

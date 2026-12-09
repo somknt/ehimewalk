@@ -205,7 +205,10 @@ export interface RankingResult {
     weeklySteps: number
     /** 正式ランキングの対象か（デモデータは対象外） */
     eligible: boolean
-    /** 対象外の場合、自分の歩数を入れたら何位に相当するか（参考） */
+    /**
+     * 自分の順位（上位 100 人の外でも本当の順位。020 より前のサーバーでは上位 100 人の中でだけ数えた値）。
+     * 対象外の場合は、自分の歩数を入れたら何位に相当するか（参考）
+     */
     referenceRank: number
     /**
      * demo_data：デモで作った・追加した歩数を含む
@@ -220,8 +223,8 @@ export type CheerReaction = 'nice' | 'fight' | 'thanks'
 
 // ---------- フレンド ----------
 
-/** 相手との関係。pending_sent：自分が申請中、pending_received：相手から申請が届いている */
-export type FriendRelation = 'none' | 'friend' | 'pending_sent' | 'pending_received' | 'self'
+/** 相手との関係。pending_sent：自分が申請中、pending_received：相手から申請が届いている、blocked：自分がブロックしている */
+export type FriendRelation = 'none' | 'friend' | 'pending_sent' | 'pending_received' | 'self' | 'blocked'
 
 export interface FriendEntry {
   userId: string
@@ -233,9 +236,32 @@ export interface FriendEntry {
   relation: FriendRelation
   /** フレンドになった日時・申請した日時 */
   since: string
-  /** 自分がこの相手に送った応援の回数 */
+  /** 自分がこの相手に送った応援の回数（これまでの合計） */
   cheersSent: number
+  /** 自分がこの相手に、今日（日本時間）送った応援の回数。020 より前のサーバーでは届かない */
+  cheersToday?: number
   isSample: boolean
+}
+
+/** 届いた応援（直近 7 日） */
+export interface ReceivedCheer {
+  cheerId: string
+  fromUserId: string
+  fromUsername: string
+  reaction: CheerReaction
+  /** 送られた日時（ISO 8601） */
+  sentAt: string
+  /** もう見た応援か（mark_cheers_seen を呼んだ時刻より前） */
+  seen: boolean
+}
+
+/** ブロックしている相手 */
+export interface BlockedUser {
+  userId: string
+  username: string
+  character: Character
+  title: string
+  blockedAt: string
 }
 
 export interface FriendsData {
@@ -249,6 +275,22 @@ export interface FriendsData {
   limit: number
   /** モックだけ：試しに申請できるサンプルユーザーのフレンドコード */
   sampleCodes: { username: string; friendCode: string }[]
+  /** 同じフレンドに 1 日に送れる応援の回数（020 より前のサーバーでは届かない。届かなければ 3） */
+  cheerLimit?: number
+  /** 届いた応援（新しい順・直近 7 日） */
+  receivedCheers?: ReceivedCheer[]
+  /** まだ見ていない応援の数 */
+  unseenCheers?: number
+  /** ブロックしている相手 */
+  blocked?: BlockedUser[]
+}
+
+/** 下のメニュー（グローバル）のしるし */
+export interface SocialBadge {
+  /** 届いたフレンド申請の数 */
+  incomingRequests: number
+  /** まだ見ていない応援の数 */
+  unseenCheers: number
 }
 
 /** フレンドコードで見つかった相手（位置情報や訪問先は含めない） */
@@ -476,6 +518,8 @@ export interface AdminApi {
   findUser(friendCode: string): Promise<AdminUserLookup>
   /** 発表用のフレンドID（ABCD-2345）を自分のアカウントにする */
   takePresenterCode(): Promise<void>
+  /** 不適切な名前を直す（フレンドIDで指定。直した名前は、本人が次に変えるまで残る）。調べた結果を返す */
+  renameUser(friendCode: string, username: string): Promise<AdminUserLookup>
 }
 
 export interface StepImportToken {
@@ -556,6 +600,13 @@ export interface GameApi {
   respondFriendRequest(userId: string, accept: boolean): Promise<FriendsData>
   /** フレンドの解除、または送った申請の取り消し */
   removeFriend(userId: string): Promise<FriendsData>
+  /** ブロックする（フレンド・申請中の状態はなくなる。相手には知らせない） */
+  blockUser(userId: string): Promise<FriendsData>
+  unblockUser(userId: string): Promise<FriendsData>
+  /** 届いた応援を、いまの時刻まで見たことにする */
+  markCheersSeen(): Promise<void>
+  /** 下のメニューのしるし（届いた申請の数・まだ見ていない応援の数） */
+  getSocialBadge(): Promise<SocialBadge>
 
   // ---- 観光 ----
   getVisits(): Promise<Visit[]>

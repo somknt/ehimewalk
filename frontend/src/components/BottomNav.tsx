@@ -1,5 +1,6 @@
 import { NavLink } from 'react-router'
 import { NAV_ICONS } from './icons'
+import { SocialNavBadge } from './NavBadge'
 import { NAV_ITEMS } from './navItems'
 import { PixelArt } from './PixelArt'
 
@@ -29,13 +30,16 @@ export function BottomNav() {
             >
               {({ isActive }) => (
                 <>
-                  <PixelArt
-                    width={8}
-                    height={8}
-                    layers={[NAV_ICONS[item.icon]]}
-                    className={isActive ? 'text-mikan-600' : 'text-ink-soft'}
-                    style={{ width: 22, height: 22 }}
-                  />
+                  <span className="relative">
+                    <PixelArt
+                      width={8}
+                      height={8}
+                      layers={[NAV_ICONS[item.icon]]}
+                      className={isActive ? 'text-mikan-600' : 'text-ink-soft'}
+                      style={{ width: 22, height: 22 }}
+                    />
+                    {item.to === '/global' && <SocialNavBadge />}
+                  </span>
                   <span>{item.label}</span>
                 </>
               )}
