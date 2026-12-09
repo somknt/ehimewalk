@@ -1,7 +1,8 @@
 import { useCallback, useState, type FormEvent } from 'react'
-import { Link } from 'react-router'
+import { Link, useSearchParams } from 'react-router'
 import { api, type AdminApi, type AdminDashboard, type AdminUserLookup } from '../api'
 import { Toggle } from '../components/forms'
+import { Tabs } from '../components/Tabs'
 import { TierMikans } from '../components/TierMikans'
 import { ActionError, Badge, Card, CardTitle, ErrorMessage, LoadingCards, PageTitle, Stat } from '../components/ui'
 import { formatMonthDay, weekdayLabel } from '../domain/date'
@@ -40,7 +41,7 @@ const formatDateTime = (iso: string) =>
 export function AdminPage() {
   const admin = api.admin
   return (
-    <div className="space-y-4">
+    <div className="max-w-3xl space-y-4">
       <Link to="/mypage" className="inline-block font-bold text-seto-700 underline">
         ← マイページへもどる
       </Link>
@@ -50,11 +51,21 @@ export function AdminPage() {
   )
 }
 
+/** 管理者でないとき。アカウントは端末（ブラウザ）ごとなので、この端末のフレンドIDを出す */
 function NotAdminCard() {
+  const { session } = useSession()
+  const code = formatFriendCode(session.profile.friendCode)
   return (
     <Card>
       <CardTitle>管理者だけのページです</CardTitle>
       <p>このアカウントは管理者ではないため、このページは使えません。</p>
+      <p className="mt-3 text-sm">
+        この端末のフレンドID：<span className="font-pixel tracking-widest">{code}</span>
+      </p>
+      <p className="mt-1 text-xs text-ink-soft">
+        アカウントは端末（ブラウザ）ごとに別です。この端末を管理者にするときは、Supabase の SQL Editor で次を実行してから、画面を読み込み直してください。
+      </p>
+      <pre className="mt-1 whitespace-pre-wrap break-all rounded-lg bg-ink p-2 text-xs text-white">{`select public.admin_grant('${code}');`}</pre>
       <Link to="/" className="rpg-button mt-3 w-full bg-white">
         ホームへ
       </Link>
@@ -62,21 +73,41 @@ function NotAdminCard() {
   )
 }
 
+const ADMIN_TABS = [
+  { id: 'overview', label: '概要' },
+  { id: 'users', label: '利用者' },
+  { id: 'test', label: 'テスト' },
+] as const
+type AdminTab = (typeof ADMIN_TABS)[number]['id']
+const toAdminTab = (value: string | null): AdminTab => (value === 'users' || value === 'test' ? value : 'overview')
+
+/** スマホでも使いやすいよう、タブで 3 つに分ける（いまのタブは ?tab= に残す） */
 function AdminContent({ admin }: { admin: AdminApi }) {
+  const [params, setParams] = useSearchParams()
+  const tab = toAdminTab(params.get('tab'))
   return (
-    <div className="grid gap-4 md:grid-cols-2 md:items-start">
-      <div className="space-y-4">
-        <DashboardSection admin={admin} />
-      </div>
-      <div className="space-y-4">
-        <UserLookupCard admin={admin} />
-        <TestModeCard admin={admin} />
-        <DemoToolsCard />
-        <ShowcaseCard />
-        <TourReplayCard />
-        <AdminRulesCard />
-      </div>
-    </div>
+    <Tabs
+      label="管理者ツールの切り替え"
+      tabs={ADMIN_TABS}
+      active={tab}
+      onChange={(id) => setParams(id === 'overview' ? {} : { tab: id }, { replace: true })}
+    >
+      {tab === 'overview' && (
+        <div className="space-y-4">
+          <DashboardSection admin={admin} />
+        </div>
+      )}
+      {tab === 'users' && <UserLookupCard admin={admin} />}
+      {tab === 'test' && (
+        <div className="space-y-4">
+          <TestModeCard admin={admin} />
+          <DemoToolsCard />
+          <ShowcaseCard />
+          <TourReplayCard />
+          <AdminRulesCard />
+        </div>
+      )}
+    </Tabs>
   )
 }
 
@@ -276,6 +307,10 @@ function UserLookupCard({ admin }: { admin: AdminApi }) {
             onChange={(e) => setCode(e.target.value)}
             placeholder="ABCD-2345"
             autoCapitalize="characters"
+            autoComplete="off"
+            autoCorrect="off"
+            spellCheck={false}
+            enterKeyHint="search"
             maxLength={12}
             className="mt-1 block min-h-12 w-full rounded-xl border-[3px] border-ink bg-white px-3 font-pixel text-lg tracking-widest"
           />
@@ -417,7 +452,7 @@ function AdminRulesCard() {
         <li>・テスト用の操作（歩数・コインの追加、現地にいるものとしてのチェックイン）は、サーバーが管理者かを確かめてから受け付けます。</li>
       </ul>
       <p className="mt-3 text-sm font-bold">管理者にする / やめる（SQL Editor）</p>
-      <pre className="mt-1 overflow-x-auto rounded-lg bg-ink p-2 text-xs text-white">
+      <pre className="mt-1 whitespace-pre-wrap break-all rounded-lg bg-ink p-2 text-xs text-white">
         {`select public.admin_grant('XXXX-XXXX');\nselect public.admin_grant('XXXX-XXXX', false);`}
       </pre>
     </Card>
