@@ -2,7 +2,7 @@
 //   npx jiti scripts/art/build-art-prompts.ts   （frontend で実行）
 // 出力（docs/art/）：
 //   README.md                  … 進め方・枚数・重ね方（最初に読む）
-//   1-character.md など         … 種類ごとのプロンプト。最初に「共通ルール」を 1 回送り、そのあと 1 枚ずつ短いプロンプトを送る
+//   1-character.md など         … 種類ごとのプロンプト。1 つ送れば 1 枚描けるように、画風と決まりを毎回入れる
 //   art-manifest.json          … 作る画像の一覧（ファイル名・重ね方）。あとで画面に組み込むときに使う
 // アイテムを足したり名前を変えたりしたら、もう一度実行する（手で直さない）
 import { mkdirSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
@@ -34,110 +34,66 @@ const SLOT_WORD: Partial<Record<EquipSlot, string>> = {
   shoes: '靴',
   accessory: 'アクセサリー',
 }
+/** 装備の種類ごとの描き方（そのアイテムの種類の 1 行だけを入れる） */
+const SLOT_DRAW: Partial<Record<EquipSlot, string>> = {
+  head: '頭の上にかぶる部分だけ。ショート・ボブ・ロングのどの髪の上にかぶっても合う形。',
+  top: '首もとから腰まで（袖を含む）。腕・手・首は描かない。',
+  bottom: '腰から下。脚・靴は描かない。',
+  shoes: '足首から下を左右とも。',
+  accessory: '首・胸もと・肩・腰などに付ける小物だけ。',
+}
 
 const RARITY_STYLE: Record<Rarity, string> = {
-  N: 'シンプルで日常的。飾りは少なめ',
-  R: 'ワンポイントの飾りや模様。白いふちどり',
-  SR: '豪華。金色のふちどりや細かい模様',
-  SSR: '伝説級。金色と光の粒（キャラより目立ちすぎない）',
+  N: 'シンプルで日常的、飾りは少なめ',
+  R: 'ワンポイントの飾りや模様、白いふちどり',
+  SR: '豪華、金色のふちどりや細かい模様',
+  SSR: '伝説級、金色と光の粒（キャラより目立ちすぎない）',
 }
 
-/** 1 枚ずつのプロンプトの先頭（短く。くわしい決まりは共通ルールに書く） */
-const SHORT_HEAD = '【ドット絵・共通ルールどおり】'
-
-// ---- 共通ルール（会話の最初に 1 回だけ送る） ----
-const PIXEL_RULES = (grid: { w: number; h: number }) => [
-  `必ずドット絵（ピクセルアート）で描く。ふつうのイラスト・アニメ塗り・水彩・3D・写真風は不可。`,
-  `横 ${grid.w} × 縦 ${grid.h} マスの方眼に描き、1 マスを ${PIXEL}×${PIXEL}px の正方形でベタ塗りして拡大する（ニアレストネイバー拡大）。点はすべて同じ大きさの正方形。`,
-  'ベタ塗りだけ。グラデーション・ぼかし・アンチエイリアス・ノイズは入れない。影は 1 段濃い色のマス。',
-  `ふちどりは 1 マスの焦げ茶（${OUTLINE}）。色は全部で 16 色くらいまで。`,
-  '画風：2.5頭身のちびキャラのドット絵（昔のRPGのような、かわいい見た目）。明るく、愛媛・みかんの雰囲気。',
-  '文字・ロゴ・サイン・透かしは入れない。',
+// ---- 画風と決まり（1 つのプロンプトだけで 1 回で描けるよう、毎回入れる） ----
+// 特定のゲームの名前は書かない（断られたり、そのゲームのキャラに似すぎたりしないよう）。見た目の特徴で伝える
+const DOT_HEAD = [
+  '【ドット絵（ピクセルアート）で描く。ふつうのイラスト・アニメ塗り・3D は不可】',
+  'Retro 16-bit console RPG sprite, 2D pixel art. Hard square pixels, flat colors, no anti-aliasing, no gradients, no blur.',
 ]
-const PIXEL_EN = 'Pixel art sprite only (16-bit SNES-era RPG style). Hard square pixels, nearest-neighbor upscale, flat colors, no anti-aliasing, no gradients, no blur.'
+const CHARACTER_STYLE = '画風：90年代の家庭用RPG（16ビット機）で、フィールドを歩くキャラのような 2D ドット絵。2.5頭身のちびキャラ、正面向き。'
+/** 顔の決まり（キャラ・ペット）。目だけで表情を伝える */
+const FACE_RULE = '顔は目だけ：縦長の点の目（2×3 マスくらい。色は指定の目の色、ペットは焦げ茶）に白い光を 1 マス。口・鼻・まゆ・ほっぺの赤みは描かない（目だけで明るい表情に見せる）。'
+const pixelRule = (grid: { w: number; h: number }) =>
+  `描き方：横 ${grid.w} × 縦 ${grid.h} マスの方眼に、1 マス ${PIXEL}px の正方形でベタ塗り。影は 1 段、ふちどりは 1 マスの焦げ茶（${OUTLINE}）、色は 16 色くらいまで。文字・ロゴは入れない。`
+/** 体に重ねる絵（基準の体のあと）の決まり */
+const LAYER_RULE = `大きさ：${CANVAS}、背景は透明の PNG。添付の基準の体とマス目までぴったり重なる位置・大きさにし、頼んだものだけを描く（ほかは透明）。`
+const SPOT_RULE = 'そのスポットらしさが一目でわかるデザインに（実在の建物・人物をそのまま描かず、色・形・模様に取り入れる）。'
 
-const LAYER_RULES = [
-  `大きさは ${CANVAS}（縦長。${GRID.w} × ${GRID.h} マス）、背景は透明の PNG。`,
-  '添付の「基準の体」と同じ位置・大きさ・向き・ポーズに、マス目までぴったり重なるように描く（キャラを動かしたり、大きさを変えたりしない）。',
-  '頼んだものだけを描き、それ以外（体・顔・髪・ほかの服・影・地面）は描かずに透明にする。',
-]
+/** 体に重ねる絵のプロンプト：画風 → 頼むもの → 決まり */
+const layerPrompt = (body: (string | false | undefined)[], withFace = false) =>
+  [...DOT_HEAD, CHARACTER_STYLE, ...body, withFace && FACE_RULE, pixelRule(GRID), LAYER_RULE].filter(Boolean).join('\n')
 
-const EQUIP_RULES = [
-  '装備の種類ごとの描き方：',
-  '  頭にかぶるもの … 頭の上にかぶる部分だけ。ショート・ボブ・ロングのどの髪の上にかぶっても合う形。',
-  '  上半身の服 … 首もとから腰まで（袖を含む）。腕・手・首は描かない。',
-  '  下半身の服 … 腰から下。脚・靴は描かない。',
-  '  靴 … 足首から下を左右とも。',
-  '  アクセサリー … 首・胸もと・肩・腰などに付ける小物だけ。',
-  '  「前」「後ろ」に分ける装備（マント・リュックなど）… 「前」は体の前に見える部分（えり・留め具・肩ひも）だけ。「後ろ」は体の後ろに広がる部分だけ（体に隠れる部分も描いてよい）。',
-  '上・下の服は、男の子用と女の子用を 1 枚ずつ作る（色・柄・モチーフは同じで、それぞれに似合う形）。それ以外は 1 枚を男女で使うので、どちらにも合う形にする。',
-  'レア度の豪華さ：' + (Object.entries(RARITY_STYLE) as [Rarity, string][]).map(([r, s]) => `${r}＝${s}`).join('／'),
-  '色の指定がないときは、モチーフに合う明るい色で、ほかの服と合わせやすくする。',
-]
-
-const SPOT_RULES = [
-  '現地で手に入る限定装備は、そのスポットらしさが一目でわかるデザインにする（実在の建物・人物をそのまま描かず、色・形・模様に取り入れる）。',
-]
-
-const rulesMessage = (lines: string[]) =>
-  [
-    'これから、スマホゲーム「EhimeWalk」（愛媛を歩いて冒険する）のドット絵を 1 枚ずつ頼みます。',
-    'この会話のすべての絵で、次のルールを必ず守ってください。わかったら「OK」とだけ答えてください（まだ絵は描かない）。',
-    '',
-    PIXEL_EN,
-    ...lines.map((l) => (l.startsWith('  ') ? l : `- ${l}`)),
-  ].join('\n')
-
-// ---- 作る画像の一覧 ----
+// ---- 作る画像の一覧（種類ごとのファイルに分ける） ----
 type DocId = 'character' | 'equip' | 'spot-top' | 'spot-head' | 'spot-other' | 'pet-bg'
-interface DocDef {
-  file: string
-  title: string
-  lead: string
-  rules: string[]
-}
-const DOCS: Record<DocId, DocDef> = {
+const DOCS: Record<DocId, { file: string; title: string; lead: string }> = {
   character: {
     file: '1-character.md',
     title: 'キャラクター（基準の体・体・顔・髪）',
     lead: '最初に作るファイルです。いちばん上の「基準の体（男の子）」が、ほかのすべての絵の位置合わせの元になります。',
-    rules: [...PIXEL_RULES(GRID), ...LAYER_RULES],
   },
-  equip: {
-    file: '2-equipment.md',
-    title: '装備（初期装備・ガチャ）',
-    lead: 'キャラクターを作るときに選べる服と、ガチャで出る装備です。',
-    rules: [...PIXEL_RULES(GRID), ...LAYER_RULES, ...EQUIP_RULES],
-  },
+  equip: { file: '2-equipment.md', title: '装備（初期装備・ガチャ）', lead: 'キャラクターを作るときに選べる服と、ガチャで出る装備です。' },
   'spot-top': {
     file: '3-spot-tops.md',
     title: '現地の限定装備：上半身の服',
     lead: '観光スポットを訪れると交換できる、上半身の服です（男の子用・女の子用）。',
-    rules: [...PIXEL_RULES(GRID), ...LAYER_RULES, ...EQUIP_RULES, ...SPOT_RULES],
   },
   'spot-head': {
     file: '4-spot-heads.md',
     title: '現地の限定装備：頭にかぶるもの',
     lead: '観光スポットを訪れると交換できる、帽子・兜・冠などです（男女共通）。',
-    rules: [...PIXEL_RULES(GRID), ...LAYER_RULES, ...EQUIP_RULES, ...SPOT_RULES],
   },
   'spot-other': {
     file: '5-spot-accessories.md',
     title: '現地の限定装備：アクセサリー・マント・靴',
     lead: '観光スポットを訪れると交換できる、アクセサリー・マント・リュック・靴です（男女共通）。',
-    rules: [...PIXEL_RULES(GRID), ...LAYER_RULES, ...EQUIP_RULES, ...SPOT_RULES],
   },
-  'pet-bg': {
-    file: '6-pets-backgrounds.md',
-    title: 'ペットと背景',
-    lead: 'キャラクターの横に並ぶペットと、キャラクターの後ろの背景です。',
-    rules: [
-      ...PIXEL_RULES(GRID),
-      `ペット … ${PET_CANVAS}（正方形。${PET_GRID.w} × ${PET_GRID.h} マス）、背景は透明の PNG。真ん中に全身（横 40 マスくらい）。ななめ前を向いて、ちょこんと立つか座る。大きさは基準の体のひざくらい。`,
-      `背景 … ${CANVAS}（縦長。${GRID.w} × ${GRID.h} マス）、透明にしない（画面いっぱいの風景）。人物・動物・文字は描かない。真ん中の下は、キャラが立てる地面や道にする。空・海・山もグラデーションにせず、2〜3 段の色の帯やドットの模様で表す。`,
-      ...SPOT_RULES,
-    ],
-  },
+  'pet-bg': { file: '6-pets-backgrounds.md', title: 'ペットと背景', lead: 'キャラクターの横に並ぶペットと、キャラクターの後ろの背景です。' },
 }
 
 interface Asset {
@@ -153,7 +109,6 @@ interface Asset {
   prompt: string
 }
 const assets: Asset[] = []
-const lines = (list: (string | false | undefined)[]) => list.filter(Boolean).join('\n')
 
 // 1. 基準の体（最初に作る。ほかのすべての絵の位置合わせに使う）
 for (const gender of GENDER_LIST) {
@@ -164,13 +119,19 @@ for (const gender of GENDER_LIST) {
     layer: 'base_reference',
     gender,
     attach: gender === 'girl' ? ['base/base_boy.png'] : [],
-    prompt: lines([
-      `${SHORT_HEAD}キャラクターの「基準の体」（${GENDER_WORD[gender]}）を描いてください。`,
-      gender === 'girl' ? '添付の男の子の基準の体と、立ち位置・頭と体の大きさ・ポーズをまったく同じにする。顔はまつげのある女の子らしい顔。' : undefined,
-      `正面を向いてまっすぐ立つ。腕は体から少し離して下ろし、足は少し開く。横の真ん中に立ち、頭のてっぺんは上から 16 マス目、足の裏は下から 6 マス目。`,
-      `肌 ${SKIN_TONES.light.S}、髪は茶色（${HAIR_COLORS.brown.H}）のショート、目は茶色（${EYE_COLORS.brown.E}）。白いタンクトップと短パンだけ、はだし。にっこり。`,
-      `大きさは ${CANVAS}、背景は透明の PNG。`,
-    ]),
+    prompt: [
+      ...DOT_HEAD,
+      CHARACTER_STYLE,
+      `スマホゲーム「EhimeWalk」（愛媛を歩いて冒険する）の主人公の「基準の体」（${GENDER_WORD[gender]}）を描いてください。`,
+      gender === 'girl' ? '添付の男の子の基準の体と、立ち位置・頭と体の大きさ・ポーズをまったく同じにする。目に 1 マスのまつげを付けて、女の子らしく。' : '',
+      'まっすぐ立ち、腕は体から少し離して下ろし、足は少し開く。横の真ん中に立ち、頭のてっぺんは上から 16 マス目、足の裏は下から 6 マス目。',
+      `肌 ${SKIN_TONES.light.S}、髪は茶色（${HAIR_COLORS.brown.H}）のショート、目は茶色（${EYE_COLORS.brown.E}）。白いタンクトップと短パンだけ、はだし。`,
+      FACE_RULE,
+      pixelRule(GRID),
+      `大きさ：${CANVAS}、背景は透明の PNG。`,
+    ]
+      .filter(Boolean)
+      .join('\n'),
   })
 }
 
@@ -185,18 +146,21 @@ for (const gender of GENDER_LIST) {
       layer: 'body',
       gender,
       attach: [`base/base_${gender}.png`],
-      prompt: `${SHORT_HEAD}添付の基準の体（${who}）から髪と顔のパーツを消した「体だけ」を描いてください。肌の色は ${skin.S}。白いインナーと耳は残す。`,
+      prompt: layerPrompt([`添付の基準の体（${who}）から、髪と目を消した「体だけ」を描いてください。肌の色は ${skin.S}。白いインナーと耳は残す。`]),
     })
   }
   for (const [eyeId, eye] of Object.entries(EYE_COLORS)) {
     assets.push({
       file: `base/face_${gender}_${eyeId}.png`,
       doc: 'character',
-      title: `顔（${who}・目「${eye.label}」）`,
+      title: `目（${who}・目「${eye.label}」）`,
       layer: 'face',
       gender,
       attach: [`base/base_${gender}.png`],
-      prompt: `${SHORT_HEAD}添付の基準の体（${who}）の顔のパーツ（目・まゆ・口・ほおの赤み${gender === 'girl' ? '・まつげ' : ''}）だけを描いてください。目の色は ${eye.E}。にっこり。`,
+      prompt: layerPrompt(
+        [`添付の基準の体（${who}）の目だけを描いてください。目の色は ${eye.E}${gender === 'girl' ? '。1 マスのまつげを付ける' : ''}。`],
+        true,
+      ),
     })
   }
   for (const [styleId, style] of Object.entries(HAIR_STYLES)) {
@@ -216,7 +180,9 @@ for (const gender of GENDER_LIST) {
         layer: 'hair_front',
         gender,
         attach: [`base/base_${gender}.png`],
-        prompt: `${SHORT_HEAD}添付の基準の体（${who}）にかぶせる髪（顔より手前の部分）だけを描いてください。${shape}。色は ${color.H}、影は ${color.h}。${hasBack ? '後ろ髪は描かない。' : ''}`,
+        prompt: layerPrompt([
+          `添付の基準の体（${who}）にかぶせる髪（顔より手前の部分）だけを描いてください。${shape}。色は ${color.H}、影は ${color.h}。${hasBack ? '後ろ髪は描かない。' : ''}`,
+        ]),
       })
       if (hasBack) {
         assets.push({
@@ -226,7 +192,9 @@ for (const gender of GENDER_LIST) {
           layer: 'hair_back',
           gender,
           attach: [`base/base_${gender}.png`, front],
-          prompt: `${SHORT_HEAD}添付の基準の体（${who}）の後ろに見える後ろ髪だけを描いてください。添付の「髪・前」とつながる形・色（${color.H}、影 ${color.h}）。前髪は描かない。`,
+          prompt: layerPrompt([
+            `添付の基準の体（${who}）の後ろに見える後ろ髪だけを描いてください。添付の「髪・前」とつながる形・色（${color.H}、影 ${color.h}）。前髪は描かない。`,
+          ]),
         })
       }
     }
@@ -249,12 +217,15 @@ function itemLine(item: ItemMaster): string {
   if (item.acquisitionType !== 'spot') return `「${item.name}」：${item.description}`
   const spot = item.spotId ? getSpot(item.spotId) : undefined
   const [, feature] = item.description.split('：')
-  return `「${item.name}」：${spot ? `${spot.municipality}「${spot.name}」の記念の装備。` : ''}${feature ? `モチーフは${feature}。` : item.description}`
+  return `「${item.name}」：${spot ? `${spot.municipality}「${spot.name}」の記念の装備。` : ''}${feature ? `モチーフは${feature}。` : item.description}${SPOT_RULE}`
 }
 
 function detailLines(item: ItemMaster): string[] {
   const colors = itemColors(item)
-  return [itemLine(item), `${colors.length ? `色：${colors.join('、')}。` : ''}レア度 ${item.rarity}。`]
+  return [
+    itemLine(item),
+    `${colors.length ? `色：${colors.join('、')}。` : '色：モチーフに合う明るい色。'}レア度 ${item.rarity}（${RARITY_STYLE[item.rarity]}）。`,
+  ]
 }
 
 function docOf(item: ItemMaster): DocId {
@@ -270,24 +241,51 @@ const sortedItems = [...ITEMS.values()].sort((a, b) => SOURCE_ORDER.indexOf(a.ac
 
 for (const item of sortedItems) {
   const doc = docOf(item)
-  if (item.visual.kind === 'background' || item.visual.kind === 'pet') {
-    const pet = item.visual.kind === 'pet'
+  if (item.visual.kind === 'pet') {
     assets.push({
       file: `items/${item.itemId}.png`,
       doc,
-      title: `${pet ? 'ペット' : '背景'}「${item.name}」`,
-      layer: pet ? 'pet' : 'background',
-      slot: item.category,
+      title: `ペット「${item.name}」`,
+      layer: 'pet',
+      slot: 'pet',
       itemId: item.itemId,
       attach: ['base/base_boy.png'],
-      prompt: lines([
-        `${SHORT_HEAD}${pet ? 'キャラクターの横についてくるペットを 1 匹' : 'キャラクターの後ろに置く背景'}を描いてください（添付は大きさの目安。絵には描かない）。`,
+      prompt: [
+        ...DOT_HEAD,
+        '画風：90年代の家庭用RPG（16ビット機）の、主人公についてくる小さな相棒のような 2D ドット絵。',
+        `主人公の横についてくるペットを 1 匹描いてください（添付の主人公は大きさの目安。絵には描かない。大きさは主人公のひざくらい）。`,
         ...detailLines(item),
-      ]),
+        'ななめ前を向いて、ちょこんと立つか座る。',
+        FACE_RULE,
+        pixelRule(PET_GRID),
+        `大きさ：${PET_CANVAS}、背景は透明の PNG。ペットは真ん中に全身（横 40 マスくらい）。`,
+      ].join('\n'),
+    })
+    continue
+  }
+  if (item.visual.kind === 'background') {
+    assets.push({
+      file: `items/${item.itemId}.png`,
+      doc,
+      title: `背景「${item.name}」`,
+      layer: 'background',
+      slot: 'background',
+      itemId: item.itemId,
+      attach: ['base/base_boy.png'],
+      prompt: [
+        ...DOT_HEAD,
+        '画風：90年代の家庭用RPG（16ビット機）のフィールドの風景のような 2D ドット絵。',
+        '主人公の後ろに置く背景を描いてください（添付の主人公は大きさの目安。絵には描かない）。',
+        ...detailLines(item),
+        '人物・動物・文字は描かない。真ん中の下は、主人公が立てる地面や道にする。空・海・山もグラデーションにせず、2〜3 段の色の帯やドットの模様で表す。',
+        pixelRule(GRID),
+        `大きさ：${CANVAS}、透明にしない（画面いっぱいの風景）。`,
+      ].join('\n'),
     })
     continue
   }
   const word = SLOT_WORD[item.category] ?? 'アクセサリー'
+  const draw = SLOT_DRAW[item.category] ?? SLOT_DRAW.accessory
   const genders: (GenderId | undefined)[] = GENDERED_SLOTS.includes(item.category) ? GENDER_LIST : [undefined]
   const hasBack = item.visual.kind === 'outfit' && Boolean(item.visual.back)
   for (const gender of genders) {
@@ -301,10 +299,14 @@ for (const item of sortedItems) {
       itemId: item.itemId,
       gender,
       attach: [`base/base_${gender ?? 'boy'}.png`],
-      prompt: lines([
-        `${SHORT_HEAD}添付の基準の体${gender ? `（${GENDER_WORD[gender]}）` : ''}に着せる「${word}」${hasBack ? 'の「前」' : ''}だけを描いてください（${who}）。`,
+      prompt: layerPrompt([
+        `添付の基準の体${gender ? `（${GENDER_WORD[gender]}）` : ''}に着せる「${word}」${hasBack ? 'の「前」（体の前に見える、えり・留め具・肩ひもなど）' : ''}だけを描いてください（${who}）。${draw}`,
         ...detailLines(item),
-        gender === 'boy' && /スカート/.test(item.name) ? '男の子用は、同じ色・柄のハーフパンツにする。' : undefined,
+        gender === 'boy' && /スカート/.test(item.name)
+          ? '男の子用は、同じ色・柄のハーフパンツにする。'
+          : gender
+            ? `${GENDER_WORD[gender]}に似合う形に（色・柄は男女で同じ）。`
+            : '男の子にも女の子にも合う形に。',
       ]),
     })
   }
@@ -317,8 +319,8 @@ for (const item of sortedItems) {
       slot: item.category,
       itemId: item.itemId,
       attach: ['base/base_boy.png', `items/${item.itemId}${GENDERED_SLOTS.includes(item.category) ? '_boy' : ''}.png`],
-      prompt: lines([
-        `${SHORT_HEAD}「${item.name}」の「後ろ」（体の後ろに広がる部分）だけを描いてください。添付の「前」とつながる形・色にする。`,
+      prompt: layerPrompt([
+        `「${item.name}」の「後ろ」（体の後ろに広がるマントのすそ・リュック本体など）だけを描いてください。添付の「前」とつながる形・色にする。体に隠れる部分も描いてよい。`,
         ...detailLines(item),
       ]),
     })
@@ -327,12 +329,12 @@ for (const item of sortedItems) {
 
 // ---- 書き出し ----
 mkdirSync(outDir, { recursive: true })
-// 前の形（1 つの長いファイル）と、古い分け方のファイルを消す
+// 前の分け方のファイルを消して作り直す
 for (const name of readdirSync(outDir)) if (name.endsWith('.md')) rmSync(join(outDir, name))
 
 const FIX_MESSAGE = [
-  `ドット絵になっていません。横 ${GRID.w} × 縦 ${GRID.h} マスの方眼に、1 マス ${PIXEL}×${PIXEL}px の正方形の点だけで描き直してください。グラデーション・ぼかし・アンチエイリアスは使わず、ベタ塗りと 1 マスの焦げ茶のふちどりだけにしてください。位置・大きさ・ポーズは変えないでください。`,
-  'Redo it as true pixel art: hard square pixels on a fixed grid, flat colors only, no anti-aliasing, no gradients.',
+  `ドット絵になっていません。横 ${GRID.w} × 縦 ${GRID.h} マスの方眼に、1 マス ${PIXEL}px の正方形の点だけで描き直してください。グラデーション・ぼかし・アンチエイリアスは使わず、ベタ塗りと 1 マスの焦げ茶のふちどりだけ。顔は目だけ（口・鼻は描かない）。位置・大きさ・ポーズは変えないでください。`,
+  'Redo it as true retro 16-bit pixel art: hard square pixels on a fixed grid, flat colors only, no anti-aliasing, no gradients, eyes only (no mouth).',
 ].join('\n')
 
 const docIds = Object.keys(DOCS) as DocId[]
@@ -346,20 +348,12 @@ for (const id of docIds) {
     '',
     def.lead,
     '',
-    '`frontend/scripts/art/build-art-prompts.ts` が作ったファイルです（手で直さない）。進め方は [README](README.md) を見てください。',
+    'プロンプトは 1 つ送れば 1 枚描けるようにしています（画風と決まりを毎回入れています）。書いてある「添付」の画像といっしょに送ってください。進め方は [README](README.md) にあります。',
     '',
-    '## ① 最初に 1 回だけ送る「共通ルール」',
-    '',
-    '新しい会話を始めたら、まずこれを送ります。「OK」と返ってきてから、下の ② を 1 枚ずつ送ってください。10〜15 枚ごとに新しい会話にして、もう一度これを送ると、ルールを忘れにくくなります。',
-    '',
-    '```text',
-    rulesMessage(def.rules),
-    '```',
-    '',
-    '## ② 1 枚ずつ送るプロンプト',
+    '`frontend/scripts/art/build-art-prompts.ts` が作ったファイルです（手で直さない）。',
     '',
     ...list.flatMap((a) => [
-      `### ${a.title}`,
+      `## ${a.title}`,
       '',
       `保存するファイル名：\`${a.file}\`${a.attach.length ? `　／　添付：${a.attach.map((f) => `\`${f}\``).join('、')}` : ''}`,
       '',
@@ -378,6 +372,12 @@ const readme = [
   '',
   '`frontend/scripts/art/build-art-prompts.ts` がアプリのデータから作ったファイルです（手で直さない）。アイテムを足したら、`frontend` で `npx jiti scripts/art/build-art-prompts.ts` を実行して作り直します。',
   '',
+  '## 画風',
+  '',
+  '90年代の家庭用RPG（16ビット機）で、フィールドを歩くキャラのような 2D ドット絵です。2.5頭身のちびキャラで、顔は目だけ（口・鼻・まゆは描かない）。目だけで表情を伝えます。',
+  '',
+  'プロンプトには、特定のゲームの名前は書いていません。名前を書くと、画像生成が断ったり、そのゲームのキャラに似すぎたりすることがあるためです。見た目の特徴（16ビット機の RPG、正面向きのちびキャラ、目だけの顔、四角い点）で伝えています。',
+  '',
   '## ファイル（この順に作る）',
   '',
   '| ファイル | 中身 | 枚数 |',
@@ -389,13 +389,11 @@ const readme = [
   '',
   '## 進め方',
   '',
-  '1. ファイルを開き、**① 共通ルール**を新しい会話に送る（「OK」と返ってくる）。',
-  '2. **② のプロンプトを 1 枚ずつ**、書いてある「添付」の画像といっしょに送る。添付がないと、位置や大きさがずれます。',
-  '3. できた画像を、書いてある「ファイル名」で保存する。',
-  '4. 10〜15 枚ごとに新しい会話にして、① からやり直す（ルールを忘れにくくなる）。',
-  '5. 少しずつ送ってください。画面に組み込むときに、位置のずれは合わせます。',
+  '1. プロンプトを 1 つコピーして、書いてある「添付」の画像といっしょに送る。それだけで 1 枚描けます（最初の合図などは要りません）。',
+  '2. できた画像を、書いてある「ファイル名」で保存する。',
+  '3. 少しずつ送ってください。画面に組み込むときに、位置のずれは合わせます。',
   '',
-  '最初は `1-character.md` の「基準の体（男の子）」です。アプリのいまのドット絵のキャラのスクリーンショットも添付して「この雰囲気のドット絵で」と頼むと、ドット絵になりやすくなります。',
+  '最初は `1-character.md` の「基準の体（男の子）」です。ほかの絵は、これを添付して位置を合わせます。',
   '',
   '## ドット絵にならなかったとき',
   '',
@@ -409,7 +407,7 @@ const readme = [
   '',
   '## 重ね方（画面に組み込むときの順番。下から）',
   '',
-  `背景 → 装備の後ろ（マントなど）→ 後ろ髪 → 体 → 顔 → 下半身 → 靴 → 上半身 → 前髪 → 頭 → アクセサリー。ペットはキャラの横に別に置きます。すべて ${CANVAS}（${GRID.w} × ${GRID.h} マス）で、同じ位置に重ねます。一覧は \`art-manifest.json\` にあります。`,
+  `背景 → 装備の後ろ（マントなど）→ 後ろ髪 → 体 → 目 → 下半身 → 靴 → 上半身 → 前髪 → 頭 → アクセサリー。ペットはキャラの横に別に置きます。すべて ${CANVAS}（${GRID.w} × ${GRID.h} マス）で、同じ位置に重ねます。一覧は \`art-manifest.json\` にあります。`,
   '',
 ].join('\n')
 writeFileSync(join(outDir, 'README.md'), readme)

@@ -77,7 +77,7 @@
   {
    "file": "base/face_boy_brown.png",
    "doc": "character",
-   "title": "顔（男の子・目「ちゃいろ」）",
+   "title": "目（男の子・目「ちゃいろ」）",
    "layer": "face",
    "gender": "boy",
    "attach": [
@@ -87,7 +87,7 @@
   {
    "file": "base/face_boy_black.png",
    "doc": "character",
-   "title": "顔（男の子・目「くろ」）",
+   "title": "目（男の子・目「くろ」）",
    "layer": "face",
    "gender": "boy",
    "attach": [
@@ -97,7 +97,7 @@
   {
    "file": "base/face_boy_blue.png",
    "doc": "character",
-   "title": "顔（男の子・目「あお」）",
+   "title": "目（男の子・目「あお」）",
    "layer": "face",
    "gender": "boy",
    "attach": [
@@ -107,7 +107,7 @@
   {
    "file": "base/face_boy_green.png",
    "doc": "character",
-   "title": "顔（男の子・目「みどり」）",
+   "title": "目（男の子・目「みどり」）",
    "layer": "face",
    "gender": "boy",
    "attach": [
@@ -469,7 +469,7 @@
   {
    "file": "base/face_girl_brown.png",
    "doc": "character",
-   "title": "顔（女の子・目「ちゃいろ」）",
+   "title": "目（女の子・目「ちゃいろ」）",
    "layer": "face",
    "gender": "girl",
    "attach": [
@@ -479,7 +479,7 @@
   {
    "file": "base/face_girl_black.png",
    "doc": "character",
-   "title": "顔（女の子・目「くろ」）",
+   "title": "目（女の子・目「くろ」）",
    "layer": "face",
    "gender": "girl",
    "attach": [
@@ -489,7 +489,7 @@
   {
    "file": "base/face_girl_blue.png",
    "doc": "character",
-   "title": "顔（女の子・目「あお」）",
+   "title": "目（女の子・目「あお」）",
    "layer": "face",
    "gender": "girl",
    "attach": [
@@ -499,7 +499,7 @@
   {
    "file": "base/face_girl_green.png",
    "doc": "character",
-   "title": "顔（女の子・目「みどり」）",
+   "title": "目（女の子・目「みどり」）",
    "layer": "face",
    "gender": "girl",
    "attach": [
