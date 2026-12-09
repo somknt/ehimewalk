@@ -63,12 +63,15 @@ export type EquipSlot =
   | 'background'
   | 'pet'
 
+/** 性別（キャラクターの見た目。髪型・顔・服の形が変わる） */
+export type GenderId = 'boy' | 'girl'
 export type HairStyleId = 'short' | 'bob' | 'long'
 export type HairColorId = 'black' | 'brown' | 'mikan' | 'blonde' | 'seto' | 'pink'
 export type SkinToneId = 'light' | 'medium' | 'tan' | 'deep'
 export type EyeColorId = 'brown' | 'black' | 'blue' | 'green'
 
 export interface Appearance {
+  gender: GenderId
   hairStyle: HairStyleId
   hairColor: HairColorId
   skinTone: SkinToneId

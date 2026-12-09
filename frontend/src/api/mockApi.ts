@@ -37,7 +37,7 @@ import {
   STARTER_TOP_IDS,
 } from '../data/items'
 import { EHIME_PREFECTURE_CODE, getSpot, QUEST_INTERESTS, SPOTS } from '../data/spots'
-import { EYE_COLORS, HAIR_COLORS, HAIR_STYLES, SKIN_TONES } from '../features/character/sprites'
+import { EYE_COLORS, GENDERS, HAIR_COLORS, HAIR_STYLES, SKIN_TONES } from '../features/character/sprites'
 import {
   FRIEND_CODE_CHARS,
   SAMPLE_ACCEPT_DELAY_MS,
@@ -264,7 +264,7 @@ function generateFriendCode(): string {
   return Array.from(bytes, (b) => FRIEND_CODE_CHARS[b % FRIEND_CODE_CHARS.length]).join('')
 }
 
-const DEFAULT_APPEARANCE: Appearance = { hairStyle: 'short', hairColor: 'brown', skinTone: 'light', eyeColor: 'brown' }
+const DEFAULT_APPEARANCE: Appearance = { gender: 'boy', hairStyle: 'short', hairColor: 'brown', skinTone: 'light', eyeColor: 'brown' }
 
 function createInitialDb(now: Date): MockDb {
   const createdAt = now.toISOString()
@@ -369,6 +369,8 @@ function normalizeCharacter(raw: unknown, fallback: Character, inventory: MockDb
   const a = isObject(c.appearance) ? c.appearance : {}
   const name = isString(c.name) && c.name.trim().length > 0 && [...c.name].length <= MAX_CHARACTER_NAME_LENGTH ? c.name : fallback.name
   const appearance: Appearance = {
+    // 性別がない前のデータは男の子
+    gender: pick(a.gender, oneOf(Object.keys(GENDERS) as Appearance['gender'][]), DEFAULT_APPEARANCE.gender),
     hairStyle: pick(a.hairStyle, oneOf(Object.keys(HAIR_STYLES) as Appearance['hairStyle'][]), DEFAULT_APPEARANCE.hairStyle),
     hairColor: pick(a.hairColor, oneOf(Object.keys(HAIR_COLORS) as Appearance['hairColor'][]), DEFAULT_APPEARANCE.hairColor),
     skinTone: pick(a.skinTone, oneOf(Object.keys(SKIN_TONES) as Appearance['skinTone'][]), DEFAULT_APPEARANCE.skinTone),
@@ -653,6 +655,7 @@ function validateName(value: unknown, label: string): string {
 
 function validateAppearance(value: Partial<Appearance>): Partial<Appearance> {
   const options: [keyof Appearance, Record<string, unknown>][] = [
+    ['gender', GENDERS],
     ['hairStyle', HAIR_STYLES],
     ['hairColor', HAIR_COLORS],
     ['skinTone', SKIN_TONES],
@@ -1073,7 +1076,7 @@ export class MockGameApi implements GameApi {
       const characterName = validateName(input.characterName, 'キャラクターの名前')
       const username = validateName(input.username, 'ユーザー名')
       const appearance = validateAppearance(input.appearance)
-      if (Object.keys(appearance).length !== 4) throw invalid('見た目をすべて選んでください。')
+      if (Object.keys(appearance).length !== Object.keys(DEFAULT_APPEARANCE).length) throw invalid('見た目をすべて選んでください。')
       if (!(STARTER_TOP_IDS as readonly string[]).includes(input.topItemId)) throw invalid('選べない服が指定されました。')
       if (!(STARTER_BOTTOM_IDS as readonly string[]).includes(input.bottomItemId)) throw invalid('選べない服が指定されました。')
 
@@ -1973,7 +1976,7 @@ export class MockGameApi implements GameApi {
 const SHOWCASE = {
   username: 'デモユーザー',
   characterName: 'ミカン',
-  appearance: { hairStyle: 'bob', hairColor: 'mikan', skinTone: 'light', eyeColor: 'brown' } satisfies Appearance,
+  appearance: { gender: 'girl', hairStyle: 'bob', hairColor: 'mikan', skinTone: 'light', eyeColor: 'brown' } satisfies Appearance,
   equipped: { head: 'head_mikan_hat', pet: 'pet_koromikan', bottom: 'bottom_seto_skirt' } satisfies Partial<Record<EquipSlot, string>>,
   items: ['head_mikan_hat', 'pet_koromikan', 'bottom_seto_skirt', 'top_traveler', 'accessory_mikan_pendant', 'bg_mikan_field'],
   steps: [5200, 7400, 6100, 9300, 4800, 8200, 3500],

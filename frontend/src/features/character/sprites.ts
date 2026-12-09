@@ -1,7 +1,7 @@
 // キャラクターの体・顔・髪と、衣装の共通の形。
 // キャンバスは 16 × 22 ピクセル。体は上に 2 ピクセルの余白（帽子用）を空けて描く。
 import type { PixelLayer } from '../../components/PixelArt'
-import type { EyeColorId, HairColorId, HairStyleId, SkinToneId } from '../../domain/types'
+import type { EyeColorId, GenderId, HairColorId, HairStyleId, SkinToneId } from '../../domain/types'
 
 export const CHARACTER_WIDTH = 16
 export const CHARACTER_HEIGHT = 22
@@ -57,6 +57,15 @@ export const BODY_ROWS = [
 
 export const FACE_LAYER_ROWS = ['.....E....E.....', '.....E....E.....', '....M..RR..M....'] as const
 export const FACE_OFFSET_Y = BODY_OFFSET_Y + 6
+
+/** 性別。体の形は同じ（装備がどちらにも合うように）。ドット絵では女の子にまつげを足す */
+export const GENDERS: Record<GenderId, { label: string }> = {
+  boy: { label: '男の子' },
+  girl: { label: '女の子' },
+}
+/** 女の子のまつげ（目の外側。髪の上に描く） */
+export const GIRL_LASH_ROWS = ['....O......O....'] as const
+export const GIRL_LASH_OFFSET_Y = FACE_OFFSET_Y
 export const FACE_PALETTE = { M: '#f6a5a5', R: '#c0504d' } as const
 
 export const HAIR_STYLES: Record<HairStyleId, { label: string; rows: readonly string[] }> = {

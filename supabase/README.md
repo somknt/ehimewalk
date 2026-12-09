@@ -200,6 +200,8 @@ select public.admin_grant('XXXX-XXXX', false);  -- やめる
 | `tests/017_admin_tools_test.sql` | 017 の動作確認（最後に ROLLBACK）。003〜005 のテストは 017 のあとは通らない | |
 | `migrations/018_name_roles.sql` | 名前とユーザー名で、管理者（名前 admin ＋ 合言葉）・テスト用のアカウント（名前とユーザー名が demo / デモ）になる。`is_tester`、`admin_new_passphrase`。説明は上の「名前とユーザー名で決まるアカウント（018）」 | 手で書いたもの |
 | `tests/018_name_roles_test.sql` | 018 の動作確認（最後に ROLLBACK。合言葉の作り直しも元に戻る） | |
+| `migrations/019_character_gender.sql` | キャラクターの性別（`characters.gender`：`boy` / `girl`）。いまのキャラクターは男の子。キャラクター作成と見た目の変更で受け取る（性別を送らない古い画面からは男の子）。018 を実行し直したら、019 も実行し直す | 手で書いたもの |
+| `tests/019_character_gender_test.sql` | 019 の動作確認（最後に ROLLBACK） | |
 
 - 012（2026-12-04 に本番で実行済み）：実行するまでの歩数はコインでもらい済みなので、みかんポイントはさかのぼって付けない。いままでのコインと、持っている限定アイテムはそのまま。012 のあとに 011 を実行し直すと止まる（チェックインが限定アイテムを無料で配る形に戻るため）
 
