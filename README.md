@@ -45,7 +45,7 @@ Web アプリとして動きます（Vercel で公開）。データはブラウ
 
 ### キャラクターのイラスト（作成中）
 
-いまのキャラクターと装備はドット絵です。イラストに差し替えるため、GPT の画像生成に送るプロンプトを `docs/art/illustration-prompts.md` に、作る画像の一覧（ファイル名・重ね方）を `docs/art/art-manifest.json` にまとめています。どちらもアプリのデータから `frontend` で `npx jiti scripts/art/build-art-prompts.ts` を実行して作ります（アイテムを足したら作り直す）。
+いまのキャラクターと装備は小さなドット絵です。もっと細かいドット絵（横 64 × 縦 96 マス）に描き直すため、GPT の画像生成に送るプロンプトを `docs/art/illustration-prompts.md` に、作る画像の一覧（ファイル名・重ね方）を `docs/art/art-manifest.json` にまとめています。どちらもアプリのデータから `frontend` で `npx jiti scripts/art/build-art-prompts.ts` を実行して作ります（アイテムを足したら作り直す）。
 
 ### 管理者ツール（`/admin`）
 

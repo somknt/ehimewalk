@@ -2,6 +2,15 @@
  "note": "build-art-prompts.ts が作った一覧（手で直さない）。file は frontend/public/art/ からの場所",
  "canvas": "1024×1536",
  "petCanvas": "1024×1024",
+ "pixel": 16,
+ "grid": {
+  "w": 64,
+  "h": 96
+ },
+ "petGrid": {
+  "w": 64,
+  "h": 64
+ },
  "genderedSlots": [
   "top",
   "bottom"
