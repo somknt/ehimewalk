@@ -1,12 +1,11 @@
 import { useCallback, useState, type FormEvent } from 'react'
 import { Link, useSearchParams } from 'react-router'
 import { api, type AdminApi, type AdminDashboard, type AdminUserLookup } from '../api'
-import { Toggle } from '../components/forms'
 import { Tabs } from '../components/Tabs'
 import { TierMikans } from '../components/TierMikans'
 import { ActionError, Badge, Card, CardTitle, ErrorMessage, LoadingCards, PageTitle, Stat } from '../components/ui'
 import { formatMonthDay, weekdayLabel } from '../domain/date'
-import { isTestModeOn, setTestMode } from '../features/admin/testMode'
+import { DemoModeToggle } from '../features/admin/DemoModeToggle'
 import { DemoToolsCard } from '../features/demo/DemoToolsCard'
 import { ShowcaseCard } from '../features/demo/ShowcaseCard'
 import { TourReplayCard } from '../features/tour/TourReplayCard'
@@ -51,7 +50,7 @@ export function AdminPage() {
       </Link>
       {tester ? (
         <>
-          <PageTitle lead="発表や動作確認のための操作です。効くのは自分のアカウントだけです。">テスト用ツール</PageTitle>
+          <PageTitle lead="デモモードの操作です。効くのは自分のアカウントだけです。">デモモード</PageTitle>
           <TestToolsContent />
         </>
       ) : (
@@ -102,7 +101,7 @@ function NotAdminCard() {
 const ADMIN_TABS = [
   { id: 'overview', label: '概要' },
   { id: 'users', label: '利用者' },
-  { id: 'test', label: 'テスト' },
+  { id: 'test', label: 'デモ' },
 ] as const
 type AdminTab = (typeof ADMIN_TABS)[number]['id']
 const toAdminTab = (value: string | null): AdminTab => (value === 'users' || value === 'test' ? value : 'overview')
@@ -414,20 +413,10 @@ function UserLookupResult({ result }: { result: AdminUserLookup }) {
 
 /** テスト用の操作を画面に出す切り替え。管理者には ABCD-2345 の受け取りも出す（admin がないテスト用のアカウントには出さない） */
 function TestModeCard({ admin }: { admin?: AdminApi }) {
-  const [on] = useState(isTestModeOn)
   return (
     <Card className="border-dashed bg-seto-50">
-      <CardTitle aside={<Badge tone="seto">{admin ? '管理者' : 'テスト用'}</Badge>}>テスト用の操作を画面に出す</CardTitle>
-      <Toggle
-        label="ふつうの画面にテスト用の操作を出す"
-        description="ホームの歩数の追加、スポットの「テスト：着いた」、操作ガイドが出ます。この端末だけの設定です。"
-        checked={on}
-        onChange={(checked) => {
-          setTestMode(checked)
-          // 各画面は読み込むときに一度だけ見るため、読み直す
-          window.location.reload()
-        }}
-      />
+      <CardTitle aside={<Badge tone="seto">{admin ? '管理者' : 'テスト用'}</Badge>}>デモモード</CardTitle>
+      <DemoModeToggle />
       {admin && <PresenterCodeSection admin={admin} />}
     </Card>
   )

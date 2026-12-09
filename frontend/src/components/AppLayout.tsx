@@ -1,5 +1,5 @@
 import { useEffect } from 'react'
-import { testTools } from '../features/admin/testMode'
+import { demoPanelPath, testTools } from '../features/admin/testMode'
 import { Link, Navigate, Outlet, useLocation } from 'react-router'
 import { api } from '../api'
 import { PedometerController } from '../features/pedometer/PedometerController'
@@ -35,7 +35,8 @@ export function AppLayout() {
   // ホームは、ヘッダーと下のメニューの間に収める（ページはスクロールしない。収まらない小さな画面だけ中でスクロール）
   const fitScreen = pathname === '/'
   // 操作ガイドを出している間は、ページの最後までガイドに隠れずに見えるよう下を空ける
-  const guiding = tour.active && testTools() !== null
+  const demoMode = testTools() !== null
+  const guiding = tour.active && demoMode
 
   // 初回はキャラクター作成から始める
   if (!session.profile.onboarded) return <Navigate to="/welcome" replace />
@@ -64,7 +65,16 @@ export function AppLayout() {
             モック動作中：データはこの端末だけに保存されます
           </p>
         )}
-        {!api.persistent && (
+        {/* デモモード中は、どの画面からもデモの操作（コイン・歩数の追加など）へ行ける */}
+      {demoMode && (
+        <Link
+          to={demoPanelPath()}
+          className="block bg-seto-100 px-4 py-1 text-center text-xs font-bold text-seto-700 underline"
+        >
+          デモモード中：コイン・歩数の追加、オン・オフはここ
+        </Link>
+      )}
+      {!api.persistent && (
           <p role="alert" className="bg-red-50 px-4 py-1.5 text-center text-sm font-bold text-red-800">
             このブラウザではデータを保存できません。ページを再読み込みすると進行状況が消えます
           </p>

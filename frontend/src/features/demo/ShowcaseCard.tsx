@@ -41,7 +41,7 @@ export function ShowcaseCard() {
       <CardTitle aside={<Badge tone="seto">発表用</Badge>}>発表用のデータ</CardTitle>
       <p className="text-sm">
         キャラクター作成済みで、過去7日分の歩数・コイン・アイテム・訪問済みスポット1か所がある状態から始められます。
-        このデータは正式ランキングには入りません。テスト用の操作を画面に出してから使ってください。
+        このデータは正式ランキングには入りません。デモモードをオンにしてから使ってください。
       </p>
       <button
         type="button"

@@ -50,7 +50,7 @@ function DemoToolsPanel({ demo, onStepsChanged }: { demo: DemoTools; onStepsChan
 
   return (
     <Card className="border-dashed bg-seto-50">
-      <CardTitle aside={<Badge tone="seto">{api.admin ? '管理者' : 'テスト用'}</Badge>}>テスト用の操作</CardTitle>
+      <CardTitle aside={<Badge tone="seto">{api.admin ? '管理者' : 'テスト用'}</Badge>}>コイン・歩数を足す</CardTitle>
       <p className="text-sm text-ink-soft">
         発表や動作確認のための操作です（自分のアカウントだけに効きます）。ここで追加した歩数は「テストで追加」として区別して記録し、正式ランキングには入りません。
       </p>

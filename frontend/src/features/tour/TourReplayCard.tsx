@@ -13,7 +13,7 @@ export function TourReplayCard() {
     <Card className="border-dashed bg-mikan-50">
       <CardTitle aside={<Badge tone="mikan">発表用</Badge>}>操作ガイド</CardTitle>
       <p className="text-sm">
-        光る場所と「ここをタップ」で、アプリの使い方を順番に案内します。ガイドはテスト用の操作（歩数の追加・現地にいるものとしてのチェックイン）を使うので、始めると「テスト用の操作を画面に出す」もオンになります。
+        光る場所と「ここをタップ」で、アプリの使い方を順番に案内します。ガイドはデモの操作（歩数の追加・現地にいるものとしてのチェックイン）を使うので、始めるとデモモードもオンになります。
       </p>
       <button
         type="button"

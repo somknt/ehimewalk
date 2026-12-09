@@ -9,7 +9,8 @@ import { getSpot, SPOTS } from '../data/spots'
 import { addDays, formatMonthDay, toJstDateKey, weekdayLabel } from '../domain/date'
 import { BODY_LIMITS, STRIDE_PER_HEIGHT, strideFor, weightFor } from '../domain/health'
 import { MAX_DAILY_GOAL, MIN_DAILY_GOAL, summarizeSteps } from '../domain/steps'
-import { isTesterOnly, setTestMode } from '../features/admin/testMode'
+import { DemoModeToggle } from '../features/admin/DemoModeToggle'
+import { demoPanelPath, isTesterOnly, setTestMode } from '../features/admin/testMode'
 import { bodySettings, useBodySettings } from '../features/health/bodySettings'
 import { titleName } from '../domain/titles'
 import type { StepRecord, Visit } from '../domain/types'
@@ -514,12 +515,15 @@ export function MyPage() {
           <MenuItem to="/mypage/settings" icon="settings" label="設定" detail="音・ランキング・データ" tone="bg-seto-50" />
           {/* 管理者のアカウントだけ。テスト用のアカウントには、テスト用の操作だけ */}
           {api.admin ? (
-            <MenuItem to="/admin" icon="globe" label="管理者ツール" detail="集計・利用者・テスト" tone="bg-red-50" />
+            <MenuItem to="/admin" icon="globe" label="管理者ツール" detail="集計・利用者・デモ" tone="bg-red-50" />
           ) : api.demo ? (
-            <MenuItem to="/admin" icon="globe" label="テスト用ツール" detail="歩数・コインの追加・ガイド" tone="bg-red-50" />
+            <MenuItem to="/admin" icon="globe" label="デモモード" detail="歩数・コインの追加・ガイド" tone="bg-red-50" />
           ) : null}
         </ul>
       </nav>
+
+      {/* 管理者とテスト用のアカウントだけ：デモモードの切り替え */}
+      {api.demo && <DemoModeCard />}
 
       <div className="grid gap-4 md:grid-cols-2 md:items-start">
         <div className="space-y-4">
@@ -550,6 +554,19 @@ export function MyPage() {
         </div>
       </div>
     </div>
+  )
+}
+
+/** デモモード（管理者とテスト用のアカウントだけ）。オンにすると、各画面にテスト用の操作が出る */
+function DemoModeCard() {
+  return (
+    <Card className="border-dashed bg-seto-50">
+      <CardTitle aside={<Badge tone="seto">{api.admin ? '管理者' : 'テスト用'}</Badge>}>デモモード</CardTitle>
+      <DemoModeToggle />
+      <Link to={demoPanelPath()} className="rpg-button mt-2 w-full bg-white">
+        コイン・歩数を足す・発表用のデータ
+      </Link>
+    </Card>
   )
 }
 
