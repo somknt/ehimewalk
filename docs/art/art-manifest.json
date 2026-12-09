@@ -19,6 +19,203 @@
  ],
  "assets": [
   {
+   "file": "base/base_boy.png",
+   "doc": "character",
+   "title": "基準のキャラ（男の子）",
+   "layer": "base_reference",
+   "gender": "boy",
+   "attach": [
+    "reference/ref_boy.png"
+   ]
+  },
+  {
+   "file": "base/body_boy_light.png",
+   "doc": "character",
+   "title": "体（男の子・肌「あかるい」）",
+   "layer": "body",
+   "gender": "boy",
+   "attach": [
+    "reference/ref_boy_body.png",
+    "base/base_boy.png"
+   ]
+  },
+  {
+   "file": "base/body_boy_medium.png",
+   "doc": "character",
+   "title": "体（男の子・肌「ふつう」）",
+   "layer": "body",
+   "gender": "boy",
+   "attach": [
+    "reference/ref_boy_body.png",
+    "base/base_boy.png"
+   ]
+  },
+  {
+   "file": "base/body_boy_tan.png",
+   "doc": "character",
+   "title": "体（男の子・肌「こんがり」）",
+   "layer": "body",
+   "gender": "boy",
+   "attach": [
+    "reference/ref_boy_body.png",
+    "base/base_boy.png"
+   ]
+  },
+  {
+   "file": "base/body_boy_deep.png",
+   "doc": "character",
+   "title": "体（男の子・肌「こい」）",
+   "layer": "body",
+   "gender": "boy",
+   "attach": [
+    "reference/ref_boy_body.png",
+    "base/base_boy.png"
+   ]
+  },
+  {
+   "file": "base/face_boy_brown.png",
+   "doc": "character",
+   "title": "顔（男の子・目「ちゃいろ」）",
+   "layer": "face",
+   "gender": "boy",
+   "attach": [
+    "reference/ref_boy_body.png",
+    "base/base_boy.png"
+   ]
+  },
+  {
+   "file": "base/face_boy_black.png",
+   "doc": "character",
+   "title": "顔（男の子・目「くろ」）",
+   "layer": "face",
+   "gender": "boy",
+   "attach": [
+    "reference/ref_boy_body.png",
+    "base/base_boy.png"
+   ]
+  },
+  {
+   "file": "base/face_boy_blue.png",
+   "doc": "character",
+   "title": "顔（男の子・目「あお」）",
+   "layer": "face",
+   "gender": "boy",
+   "attach": [
+    "reference/ref_boy_body.png",
+    "base/base_boy.png"
+   ]
+  },
+  {
+   "file": "base/face_boy_green.png",
+   "doc": "character",
+   "title": "顔（男の子・目「みどり」）",
+   "layer": "face",
+   "gender": "boy",
+   "attach": [
+    "reference/ref_boy_body.png",
+    "base/base_boy.png"
+   ]
+  },
+  {
+   "file": "base/base_girl.png",
+   "doc": "character",
+   "title": "基準のキャラ（女の子）",
+   "layer": "base_reference",
+   "gender": "girl",
+   "attach": [
+    "reference/ref_girl.png",
+    "base/base_boy.png"
+   ]
+  },
+  {
+   "file": "base/body_girl_light.png",
+   "doc": "character",
+   "title": "体（女の子・肌「あかるい」）",
+   "layer": "body",
+   "gender": "girl",
+   "attach": [
+    "reference/ref_girl_body.png",
+    "base/base_girl.png"
+   ]
+  },
+  {
+   "file": "base/body_girl_medium.png",
+   "doc": "character",
+   "title": "体（女の子・肌「ふつう」）",
+   "layer": "body",
+   "gender": "girl",
+   "attach": [
+    "reference/ref_girl_body.png",
+    "base/base_girl.png"
+   ]
+  },
+  {
+   "file": "base/body_girl_tan.png",
+   "doc": "character",
+   "title": "体（女の子・肌「こんがり」）",
+   "layer": "body",
+   "gender": "girl",
+   "attach": [
+    "reference/ref_girl_body.png",
+    "base/base_girl.png"
+   ]
+  },
+  {
+   "file": "base/body_girl_deep.png",
+   "doc": "character",
+   "title": "体（女の子・肌「こい」）",
+   "layer": "body",
+   "gender": "girl",
+   "attach": [
+    "reference/ref_girl_body.png",
+    "base/base_girl.png"
+   ]
+  },
+  {
+   "file": "base/face_girl_brown.png",
+   "doc": "character",
+   "title": "顔（女の子・目「ちゃいろ」）",
+   "layer": "face",
+   "gender": "girl",
+   "attach": [
+    "reference/ref_girl_body.png",
+    "base/base_girl.png"
+   ]
+  },
+  {
+   "file": "base/face_girl_black.png",
+   "doc": "character",
+   "title": "顔（女の子・目「くろ」）",
+   "layer": "face",
+   "gender": "girl",
+   "attach": [
+    "reference/ref_girl_body.png",
+    "base/base_girl.png"
+   ]
+  },
+  {
+   "file": "base/face_girl_blue.png",
+   "doc": "character",
+   "title": "顔（女の子・目「あお」）",
+   "layer": "face",
+   "gender": "girl",
+   "attach": [
+    "reference/ref_girl_body.png",
+    "base/base_girl.png"
+   ]
+  },
+  {
+   "file": "base/face_girl_green.png",
+   "doc": "character",
+   "title": "顔（女の子・目「みどり」）",
+   "layer": "face",
+   "gender": "girl",
+   "attach": [
+    "reference/ref_girl_body.png",
+    "base/base_girl.png"
+   ]
+  },
+  {
    "file": "hair/hair_boy_short_black_front.png",
    "doc": "hair",
    "title": "髪・前（男の子・ショート・くろ）",

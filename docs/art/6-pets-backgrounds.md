@@ -1,23 +1,18 @@
 # ペットと背景（5 枚）
 
-キャラクターの横に並ぶペットと、キャラクターの後ろの背景です。
-
-プロンプトは 1 つ送れば 1 枚描けるようにしています。書いてある「添付」の画像（`docs/art/` からの場所）といっしょに送ってください。進め方は [README](README.md) にあります。
-
-`frontend/scripts/art/build-art-prompts.ts` が作ったファイルです（手で直さない）。
+キャラクターの横に並ぶペットと、キャラクターの後ろの背景です。1 つ送れば 1 枚。「添付」の画像（`docs/art/` から）もいっしょに送る。
 
 ## 背景「瀬戸内の海」
 
 保存するファイル名：`items/bg_seto_sea.png`　／　添付：`reference/ref_boy.png`
 
 ```text
-【ドット絵（ピクセルアート）で描く。ふつうのイラスト・アニメ塗り・3D は不可】
-Pixel art sprite layer for a retro RPG. Hard square pixels on a fixed grid, flat colors, no anti-aliasing, no gradients, no blur.
+【ドット絵で描く（イラスト・アニメ塗り・3D は不可）】Pixel art, hard square pixels, flat colors, no anti-aliasing, no gradients.
 スマホゲーム「EhimeWalk」のキャラクター（添付）の後ろに置く背景を描いてください。キャラと合う、昔のRPGのフィールドのようなドット絵の風景にする（添付のキャラは大きさの目安。絵には描かない）。
 「瀬戸内の海」：おだやかな瀬戸内海と青い空。
 色：モチーフに合う明るい色。レア度 N（シンプルで日常的、飾りは少なめ）。
 人物・動物・文字は描かない。真ん中の下は、キャラが立てる地面や道にする。空・海・山もグラデーションにせず、2〜3 段の色の帯やドットの模様で表す。
-描き方：横 32 × 縦 48 マスの方眼に、1 マス 32px の正方形でベタ塗り。ふちどりは 1 マスの焦げ茶（#3d2b1f）。文字・ロゴは入れない。
+32×48 マス（1 マス 32px）のベタ塗り、ふちどり 1 マスの焦げ茶（#3d2b1f）、文字なし。
 大きさ：1024×1536、透明にしない（画面いっぱいの風景）。
 ```
 
@@ -26,13 +21,12 @@ Pixel art sprite layer for a retro RPG. Hard square pixels on a fixed grid, flat
 保存するファイル名：`items/bg_mikan_field.png`　／　添付：`reference/ref_boy.png`
 
 ```text
-【ドット絵（ピクセルアート）で描く。ふつうのイラスト・アニメ塗り・3D は不可】
-Pixel art sprite layer for a retro RPG. Hard square pixels on a fixed grid, flat colors, no anti-aliasing, no gradients, no blur.
+【ドット絵で描く（イラスト・アニメ塗り・3D は不可）】Pixel art, hard square pixels, flat colors, no anti-aliasing, no gradients.
 スマホゲーム「EhimeWalk」のキャラクター（添付）の後ろに置く背景を描いてください。キャラと合う、昔のRPGのフィールドのようなドット絵の風景にする（添付のキャラは大きさの目安。絵には描かない）。
 「みかん畑」：段々畑にみかんが実る、愛媛の秋の景色。
 色：モチーフに合う明るい色。レア度 R（ワンポイントの飾りや模様、白いふちどり）。
 人物・動物・文字は描かない。真ん中の下は、キャラが立てる地面や道にする。空・海・山もグラデーションにせず、2〜3 段の色の帯やドットの模様で表す。
-描き方：横 32 × 縦 48 マスの方眼に、1 マス 32px の正方形でベタ塗り。ふちどりは 1 マスの焦げ茶（#3d2b1f）。文字・ロゴは入れない。
+32×48 マス（1 マス 32px）のベタ塗り、ふちどり 1 マスの焦げ茶（#3d2b1f）、文字なし。
 大きさ：1024×1536、透明にしない（画面いっぱいの風景）。
 ```
 
@@ -41,13 +35,12 @@ Pixel art sprite layer for a retro RPG. Hard square pixels on a fixed grid, flat
 保存するファイル名：`items/bg_seto_sunset.png`　／　添付：`reference/ref_boy.png`
 
 ```text
-【ドット絵（ピクセルアート）で描く。ふつうのイラスト・アニメ塗り・3D は不可】
-Pixel art sprite layer for a retro RPG. Hard square pixels on a fixed grid, flat colors, no anti-aliasing, no gradients, no blur.
+【ドット絵で描く（イラスト・アニメ塗り・3D は不可）】Pixel art, hard square pixels, flat colors, no anti-aliasing, no gradients.
 スマホゲーム「EhimeWalk」のキャラクター（添付）の後ろに置く背景を描いてください。キャラと合う、昔のRPGのフィールドのようなドット絵の風景にする（添付のキャラは大きさの目安。絵には描かない）。
 「瀬戸内の夕焼け」：島々の向こうに沈む夕日。
 色：モチーフに合う明るい色。レア度 R（ワンポイントの飾りや模様、白いふちどり）。
 人物・動物・文字は描かない。真ん中の下は、キャラが立てる地面や道にする。空・海・山もグラデーションにせず、2〜3 段の色の帯やドットの模様で表す。
-描き方：横 32 × 縦 48 マスの方眼に、1 マス 32px の正方形でベタ塗り。ふちどりは 1 マスの焦げ茶（#3d2b1f）。文字・ロゴは入れない。
+32×48 マス（1 マス 32px）のベタ塗り、ふちどり 1 マスの焦げ茶（#3d2b1f）、文字なし。
 大きさ：1024×1536、透明にしない（画面いっぱいの風景）。
 ```
 
@@ -56,15 +49,14 @@ Pixel art sprite layer for a retro RPG. Hard square pixels on a fixed grid, flat
 保存するファイル名：`items/pet_koromikan.png`　／　添付：`reference/ref_boy.png`、`reference/pet_koromikan.png`
 
 ```text
-【ドット絵（ピクセルアート）で描く。ふつうのイラスト・アニメ塗り・3D は不可】
-Pixel art sprite layer for a retro RPG. Hard square pixels on a fixed grid, flat colors, no anti-aliasing, no gradients, no blur.
+【ドット絵で描く（イラスト・アニメ塗り・3D は不可）】Pixel art, hard square pixels, flat colors, no anti-aliasing, no gradients.
 スマホゲーム「EhimeWalk」のキャラクター（添付 1 枚目）の横についてくるペットを 1 匹描いてください。キャラと同じ、シンプルでかわいいドット絵にする（添付のキャラは大きさの目安。絵には描かない）。
 「ころみかん」：ころころ転がってついてくる、みかんの妖精。
 色：#f39800、#ffd27a、#4caf50、#6b4220（いまの色）。レア度 SR（豪華、金色のふちどりや細かい模様）。
 添付 2 枚目は、いまのこのペットのドット絵。デザインはこのままで、少しクオリティを上げる。
 目は点で、ななめ前を向いて、ちょこんと立つか座る。
 クオリティ：いまより細かいマスで、毛やからだのつや・ふちのハイライトを入れる。影は 2 段まで。
-描き方：横 32 × 縦 32 マスの方眼に、1 マス 32px の正方形でベタ塗り。ふちどりは 1 マスの焦げ茶（#3d2b1f）。文字・ロゴは入れない。
+32×32 マス（1 マス 32px）のベタ塗り、ふちどり 1 マスの焦げ茶（#3d2b1f）、文字なし。
 大きさ：1024×1024、背景は透明の PNG。ペットは真ん中に、横 16 マスくらい。
 ```
 
@@ -73,13 +65,12 @@ Pixel art sprite layer for a retro RPG. Hard square pixels on a fixed grid, flat
 保存するファイル名：`items/pet_ehime_38484_03.png`　／　添付：`reference/ref_boy.png`
 
 ```text
-【ドット絵（ピクセルアート）で描く。ふつうのイラスト・アニメ塗り・3D は不可】
-Pixel art sprite layer for a retro RPG. Hard square pixels on a fixed grid, flat colors, no anti-aliasing, no gradients, no blur.
+【ドット絵で描く（イラスト・アニメ塗り・3D は不可）】Pixel art, hard square pixels, flat colors, no anti-aliasing, no gradients.
 スマホゲーム「EhimeWalk」のキャラクター（添付 1 枚目）の横についてくるペットを 1 匹描いてください。キャラと同じ、シンプルでかわいいドット絵にする（添付のキャラは大きさの目安。絵には描かない）。
 「カワウソのペット」：松野町「四万十川学習センター おさかな館」の記念の装備。モチーフは四万十川の上流から河口までの生き物と、館のカワウソ舎。そのスポットらしさが一目でわかるデザインに（実在の建物・人物をそのまま描かず、色・形・模様に取り入れる）。
 色：モチーフに合う明るい色。レア度 R（ワンポイントの飾りや模様、白いふちどり）。
 目は点で、ななめ前を向いて、ちょこんと立つか座る。
 クオリティ：いまより細かいマスで、毛やからだのつや・ふちのハイライトを入れる。影は 2 段まで。
-描き方：横 32 × 縦 32 マスの方眼に、1 マス 32px の正方形でベタ塗り。ふちどりは 1 マスの焦げ茶（#3d2b1f）。文字・ロゴは入れない。
+32×32 マス（1 マス 32px）のベタ塗り、ふちどり 1 マスの焦げ茶（#3d2b1f）、文字なし。
 大きさ：1024×1024、背景は透明の PNG。ペットは真ん中に、横 16 マスくらい。
 ```
