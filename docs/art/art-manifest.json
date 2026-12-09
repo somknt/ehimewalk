@@ -1,18 +1,16 @@
 {
- "note": "build-art-prompts.ts が作った一覧（手で直さない）。file は frontend/public/art/ からの場所。体・顔はいまのドット絵（16×22）を 2 倍にして、上に topMarginCells の余白を空けて置く",
+ "note": "build-art-prompts.ts が作った一覧（手で直さない）。file は frontend/public/art/ からの場所",
  "canvas": "1024×1536",
  "petCanvas": "1024×1024",
- "cellPx": 32,
+ "pixel": 16,
  "grid": {
-  "w": 32,
-  "h": 48
+  "w": 64,
+  "h": 96
  },
  "petGrid": {
-  "w": 32,
-  "h": 32
+  "w": 64,
+  "h": 64
  },
- "characterScale": 2,
- "topMarginCells": 4,
  "genderedSlots": [
   "top",
   "bottom"
@@ -21,11 +19,22 @@
   {
    "file": "base/base_boy.png",
    "doc": "character",
-   "title": "基準のキャラ（男の子）",
+   "title": "基準の体（男の子）",
    "layer": "base_reference",
    "gender": "boy",
    "attach": [
     "reference/ref_boy.png"
+   ]
+  },
+  {
+   "file": "base/base_girl.png",
+   "doc": "character",
+   "title": "基準の体（女の子）",
+   "layer": "base_reference",
+   "gender": "girl",
+   "attach": [
+    "reference/ref_girl.png",
+    "base/base_boy.png"
    ]
   },
   {
@@ -35,7 +44,6 @@
    "layer": "body",
    "gender": "boy",
    "attach": [
-    "reference/ref_boy_body.png",
     "base/base_boy.png"
    ]
   },
@@ -46,7 +54,6 @@
    "layer": "body",
    "gender": "boy",
    "attach": [
-    "reference/ref_boy_body.png",
     "base/base_boy.png"
    ]
   },
@@ -57,7 +64,6 @@
    "layer": "body",
    "gender": "boy",
    "attach": [
-    "reference/ref_boy_body.png",
     "base/base_boy.png"
    ]
   },
@@ -68,63 +74,359 @@
    "layer": "body",
    "gender": "boy",
    "attach": [
-    "reference/ref_boy_body.png",
     "base/base_boy.png"
    ]
   },
   {
    "file": "base/face_boy_brown.png",
    "doc": "character",
-   "title": "顔（男の子・目「ちゃいろ」）",
+   "title": "目（男の子・目「ちゃいろ」）",
    "layer": "face",
    "gender": "boy",
    "attach": [
-    "reference/ref_boy_body.png",
     "base/base_boy.png"
    ]
   },
   {
    "file": "base/face_boy_black.png",
    "doc": "character",
-   "title": "顔（男の子・目「くろ」）",
+   "title": "目（男の子・目「くろ」）",
    "layer": "face",
    "gender": "boy",
    "attach": [
-    "reference/ref_boy_body.png",
     "base/base_boy.png"
    ]
   },
   {
    "file": "base/face_boy_blue.png",
    "doc": "character",
-   "title": "顔（男の子・目「あお」）",
+   "title": "目（男の子・目「あお」）",
    "layer": "face",
    "gender": "boy",
    "attach": [
-    "reference/ref_boy_body.png",
     "base/base_boy.png"
    ]
   },
   {
    "file": "base/face_boy_green.png",
    "doc": "character",
-   "title": "顔（男の子・目「みどり」）",
+   "title": "目（男の子・目「みどり」）",
    "layer": "face",
    "gender": "boy",
    "attach": [
-    "reference/ref_boy_body.png",
     "base/base_boy.png"
    ]
   },
   {
-   "file": "base/base_girl.png",
+   "file": "base/hair_boy_short_black_front.png",
    "doc": "character",
-   "title": "基準のキャラ（女の子）",
-   "layer": "base_reference",
-   "gender": "girl",
+   "title": "髪・前（男の子・ショート・くろ）",
+   "layer": "hair_front",
+   "gender": "boy",
    "attach": [
-    "reference/ref_girl.png",
     "base/base_boy.png"
+   ]
+  },
+  {
+   "file": "base/hair_boy_short_brown_front.png",
+   "doc": "character",
+   "title": "髪・前（男の子・ショート・ちゃいろ）",
+   "layer": "hair_front",
+   "gender": "boy",
+   "attach": [
+    "base/base_boy.png"
+   ]
+  },
+  {
+   "file": "base/hair_boy_short_mikan_front.png",
+   "doc": "character",
+   "title": "髪・前（男の子・ショート・みかん）",
+   "layer": "hair_front",
+   "gender": "boy",
+   "attach": [
+    "base/base_boy.png"
+   ]
+  },
+  {
+   "file": "base/hair_boy_short_blonde_front.png",
+   "doc": "character",
+   "title": "髪・前（男の子・ショート・きんいろ）",
+   "layer": "hair_front",
+   "gender": "boy",
+   "attach": [
+    "base/base_boy.png"
+   ]
+  },
+  {
+   "file": "base/hair_boy_short_seto_front.png",
+   "doc": "character",
+   "title": "髪・前（男の子・ショート・うみいろ）",
+   "layer": "hair_front",
+   "gender": "boy",
+   "attach": [
+    "base/base_boy.png"
+   ]
+  },
+  {
+   "file": "base/hair_boy_short_pink_front.png",
+   "doc": "character",
+   "title": "髪・前（男の子・ショート・さくら）",
+   "layer": "hair_front",
+   "gender": "boy",
+   "attach": [
+    "base/base_boy.png"
+   ]
+  },
+  {
+   "file": "base/hair_boy_bob_black_front.png",
+   "doc": "character",
+   "title": "髪・前（男の子・ボブ・くろ）",
+   "layer": "hair_front",
+   "gender": "boy",
+   "attach": [
+    "base/base_boy.png"
+   ]
+  },
+  {
+   "file": "base/hair_boy_bob_black_back.png",
+   "doc": "character",
+   "title": "髪・後ろ（男の子・ボブ・くろ）",
+   "layer": "hair_back",
+   "gender": "boy",
+   "attach": [
+    "base/base_boy.png",
+    "base/hair_boy_bob_black_front.png"
+   ]
+  },
+  {
+   "file": "base/hair_boy_bob_brown_front.png",
+   "doc": "character",
+   "title": "髪・前（男の子・ボブ・ちゃいろ）",
+   "layer": "hair_front",
+   "gender": "boy",
+   "attach": [
+    "base/base_boy.png"
+   ]
+  },
+  {
+   "file": "base/hair_boy_bob_brown_back.png",
+   "doc": "character",
+   "title": "髪・後ろ（男の子・ボブ・ちゃいろ）",
+   "layer": "hair_back",
+   "gender": "boy",
+   "attach": [
+    "base/base_boy.png",
+    "base/hair_boy_bob_brown_front.png"
+   ]
+  },
+  {
+   "file": "base/hair_boy_bob_mikan_front.png",
+   "doc": "character",
+   "title": "髪・前（男の子・ボブ・みかん）",
+   "layer": "hair_front",
+   "gender": "boy",
+   "attach": [
+    "base/base_boy.png"
+   ]
+  },
+  {
+   "file": "base/hair_boy_bob_mikan_back.png",
+   "doc": "character",
+   "title": "髪・後ろ（男の子・ボブ・みかん）",
+   "layer": "hair_back",
+   "gender": "boy",
+   "attach": [
+    "base/base_boy.png",
+    "base/hair_boy_bob_mikan_front.png"
+   ]
+  },
+  {
+   "file": "base/hair_boy_bob_blonde_front.png",
+   "doc": "character",
+   "title": "髪・前（男の子・ボブ・きんいろ）",
+   "layer": "hair_front",
+   "gender": "boy",
+   "attach": [
+    "base/base_boy.png"
+   ]
+  },
+  {
+   "file": "base/hair_boy_bob_blonde_back.png",
+   "doc": "character",
+   "title": "髪・後ろ（男の子・ボブ・きんいろ）",
+   "layer": "hair_back",
+   "gender": "boy",
+   "attach": [
+    "base/base_boy.png",
+    "base/hair_boy_bob_blonde_front.png"
+   ]
+  },
+  {
+   "file": "base/hair_boy_bob_seto_front.png",
+   "doc": "character",
+   "title": "髪・前（男の子・ボブ・うみいろ）",
+   "layer": "hair_front",
+   "gender": "boy",
+   "attach": [
+    "base/base_boy.png"
+   ]
+  },
+  {
+   "file": "base/hair_boy_bob_seto_back.png",
+   "doc": "character",
+   "title": "髪・後ろ（男の子・ボブ・うみいろ）",
+   "layer": "hair_back",
+   "gender": "boy",
+   "attach": [
+    "base/base_boy.png",
+    "base/hair_boy_bob_seto_front.png"
+   ]
+  },
+  {
+   "file": "base/hair_boy_bob_pink_front.png",
+   "doc": "character",
+   "title": "髪・前（男の子・ボブ・さくら）",
+   "layer": "hair_front",
+   "gender": "boy",
+   "attach": [
+    "base/base_boy.png"
+   ]
+  },
+  {
+   "file": "base/hair_boy_bob_pink_back.png",
+   "doc": "character",
+   "title": "髪・後ろ（男の子・ボブ・さくら）",
+   "layer": "hair_back",
+   "gender": "boy",
+   "attach": [
+    "base/base_boy.png",
+    "base/hair_boy_bob_pink_front.png"
+   ]
+  },
+  {
+   "file": "base/hair_boy_long_black_front.png",
+   "doc": "character",
+   "title": "髪・前（男の子・ロング・くろ）",
+   "layer": "hair_front",
+   "gender": "boy",
+   "attach": [
+    "base/base_boy.png"
+   ]
+  },
+  {
+   "file": "base/hair_boy_long_black_back.png",
+   "doc": "character",
+   "title": "髪・後ろ（男の子・ロング・くろ）",
+   "layer": "hair_back",
+   "gender": "boy",
+   "attach": [
+    "base/base_boy.png",
+    "base/hair_boy_long_black_front.png"
+   ]
+  },
+  {
+   "file": "base/hair_boy_long_brown_front.png",
+   "doc": "character",
+   "title": "髪・前（男の子・ロング・ちゃいろ）",
+   "layer": "hair_front",
+   "gender": "boy",
+   "attach": [
+    "base/base_boy.png"
+   ]
+  },
+  {
+   "file": "base/hair_boy_long_brown_back.png",
+   "doc": "character",
+   "title": "髪・後ろ（男の子・ロング・ちゃいろ）",
+   "layer": "hair_back",
+   "gender": "boy",
+   "attach": [
+    "base/base_boy.png",
+    "base/hair_boy_long_brown_front.png"
+   ]
+  },
+  {
+   "file": "base/hair_boy_long_mikan_front.png",
+   "doc": "character",
+   "title": "髪・前（男の子・ロング・みかん）",
+   "layer": "hair_front",
+   "gender": "boy",
+   "attach": [
+    "base/base_boy.png"
+   ]
+  },
+  {
+   "file": "base/hair_boy_long_mikan_back.png",
+   "doc": "character",
+   "title": "髪・後ろ（男の子・ロング・みかん）",
+   "layer": "hair_back",
+   "gender": "boy",
+   "attach": [
+    "base/base_boy.png",
+    "base/hair_boy_long_mikan_front.png"
+   ]
+  },
+  {
+   "file": "base/hair_boy_long_blonde_front.png",
+   "doc": "character",
+   "title": "髪・前（男の子・ロング・きんいろ）",
+   "layer": "hair_front",
+   "gender": "boy",
+   "attach": [
+    "base/base_boy.png"
+   ]
+  },
+  {
+   "file": "base/hair_boy_long_blonde_back.png",
+   "doc": "character",
+   "title": "髪・後ろ（男の子・ロング・きんいろ）",
+   "layer": "hair_back",
+   "gender": "boy",
+   "attach": [
+    "base/base_boy.png",
+    "base/hair_boy_long_blonde_front.png"
+   ]
+  },
+  {
+   "file": "base/hair_boy_long_seto_front.png",
+   "doc": "character",
+   "title": "髪・前（男の子・ロング・うみいろ）",
+   "layer": "hair_front",
+   "gender": "boy",
+   "attach": [
+    "base/base_boy.png"
+   ]
+  },
+  {
+   "file": "base/hair_boy_long_seto_back.png",
+   "doc": "character",
+   "title": "髪・後ろ（男の子・ロング・うみいろ）",
+   "layer": "hair_back",
+   "gender": "boy",
+   "attach": [
+    "base/base_boy.png",
+    "base/hair_boy_long_seto_front.png"
+   ]
+  },
+  {
+   "file": "base/hair_boy_long_pink_front.png",
+   "doc": "character",
+   "title": "髪・前（男の子・ロング・さくら）",
+   "layer": "hair_front",
+   "gender": "boy",
+   "attach": [
+    "base/base_boy.png"
+   ]
+  },
+  {
+   "file": "base/hair_boy_long_pink_back.png",
+   "doc": "character",
+   "title": "髪・後ろ（男の子・ロング・さくら）",
+   "layer": "hair_back",
+   "gender": "boy",
+   "attach": [
+    "base/base_boy.png",
+    "base/hair_boy_long_pink_front.png"
    ]
   },
   {
@@ -134,7 +436,6 @@
    "layer": "body",
    "gender": "girl",
    "attach": [
-    "reference/ref_girl_body.png",
     "base/base_girl.png"
    ]
   },
@@ -145,7 +446,6 @@
    "layer": "body",
    "gender": "girl",
    "attach": [
-    "reference/ref_girl_body.png",
     "base/base_girl.png"
    ]
   },
@@ -156,7 +456,6 @@
    "layer": "body",
    "gender": "girl",
    "attach": [
-    "reference/ref_girl_body.png",
     "base/base_girl.png"
    ]
   },
@@ -167,712 +466,359 @@
    "layer": "body",
    "gender": "girl",
    "attach": [
-    "reference/ref_girl_body.png",
     "base/base_girl.png"
    ]
   },
   {
    "file": "base/face_girl_brown.png",
    "doc": "character",
-   "title": "顔（女の子・目「ちゃいろ」）",
+   "title": "目（女の子・目「ちゃいろ」）",
    "layer": "face",
    "gender": "girl",
    "attach": [
-    "reference/ref_girl_body.png",
     "base/base_girl.png"
    ]
   },
   {
    "file": "base/face_girl_black.png",
    "doc": "character",
-   "title": "顔（女の子・目「くろ」）",
+   "title": "目（女の子・目「くろ」）",
    "layer": "face",
    "gender": "girl",
    "attach": [
-    "reference/ref_girl_body.png",
     "base/base_girl.png"
    ]
   },
   {
    "file": "base/face_girl_blue.png",
    "doc": "character",
-   "title": "顔（女の子・目「あお」）",
+   "title": "目（女の子・目「あお」）",
    "layer": "face",
    "gender": "girl",
    "attach": [
-    "reference/ref_girl_body.png",
     "base/base_girl.png"
    ]
   },
   {
    "file": "base/face_girl_green.png",
    "doc": "character",
-   "title": "顔（女の子・目「みどり」）",
+   "title": "目（女の子・目「みどり」）",
    "layer": "face",
    "gender": "girl",
    "attach": [
-    "reference/ref_girl_body.png",
     "base/base_girl.png"
    ]
   },
   {
-   "file": "hair/hair_boy_short_black_front.png",
-   "doc": "hair",
-   "title": "髪・前（男の子・ショート・くろ）",
-   "layer": "hair_front",
-   "gender": "boy",
-   "attach": [
-    "reference/ref_boy_hair_short.png",
-    "reference/ref_boy_nohair.png"
-   ]
-  },
-  {
-   "file": "hair/hair_boy_short_brown_front.png",
-   "doc": "hair",
-   "title": "髪・前（男の子・ショート・ちゃいろ）",
-   "layer": "hair_front",
-   "gender": "boy",
-   "attach": [
-    "reference/ref_boy_hair_short.png",
-    "reference/ref_boy_nohair.png"
-   ]
-  },
-  {
-   "file": "hair/hair_boy_short_mikan_front.png",
-   "doc": "hair",
-   "title": "髪・前（男の子・ショート・みかん）",
-   "layer": "hair_front",
-   "gender": "boy",
-   "attach": [
-    "reference/ref_boy_hair_short.png",
-    "reference/ref_boy_nohair.png"
-   ]
-  },
-  {
-   "file": "hair/hair_boy_short_blonde_front.png",
-   "doc": "hair",
-   "title": "髪・前（男の子・ショート・きんいろ）",
-   "layer": "hair_front",
-   "gender": "boy",
-   "attach": [
-    "reference/ref_boy_hair_short.png",
-    "reference/ref_boy_nohair.png"
-   ]
-  },
-  {
-   "file": "hair/hair_boy_short_seto_front.png",
-   "doc": "hair",
-   "title": "髪・前（男の子・ショート・うみいろ）",
-   "layer": "hair_front",
-   "gender": "boy",
-   "attach": [
-    "reference/ref_boy_hair_short.png",
-    "reference/ref_boy_nohair.png"
-   ]
-  },
-  {
-   "file": "hair/hair_boy_short_pink_front.png",
-   "doc": "hair",
-   "title": "髪・前（男の子・ショート・さくら）",
-   "layer": "hair_front",
-   "gender": "boy",
-   "attach": [
-    "reference/ref_boy_hair_short.png",
-    "reference/ref_boy_nohair.png"
-   ]
-  },
-  {
-   "file": "hair/hair_boy_bob_black_front.png",
-   "doc": "hair",
-   "title": "髪・前（男の子・ボブ・くろ）",
-   "layer": "hair_front",
-   "gender": "boy",
-   "attach": [
-    "reference/ref_boy_hair_bob.png",
-    "reference/ref_boy_nohair.png"
-   ]
-  },
-  {
-   "file": "hair/hair_boy_bob_black_back.png",
-   "doc": "hair",
-   "title": "髪・後ろ（男の子・ボブ・くろ）",
-   "layer": "hair_back",
-   "gender": "boy",
-   "attach": [
-    "reference/ref_boy_hair_bob.png",
-    "hair/hair_boy_bob_black_front.png"
-   ]
-  },
-  {
-   "file": "hair/hair_boy_bob_brown_front.png",
-   "doc": "hair",
-   "title": "髪・前（男の子・ボブ・ちゃいろ）",
-   "layer": "hair_front",
-   "gender": "boy",
-   "attach": [
-    "reference/ref_boy_hair_bob.png",
-    "reference/ref_boy_nohair.png"
-   ]
-  },
-  {
-   "file": "hair/hair_boy_bob_brown_back.png",
-   "doc": "hair",
-   "title": "髪・後ろ（男の子・ボブ・ちゃいろ）",
-   "layer": "hair_back",
-   "gender": "boy",
-   "attach": [
-    "reference/ref_boy_hair_bob.png",
-    "hair/hair_boy_bob_brown_front.png"
-   ]
-  },
-  {
-   "file": "hair/hair_boy_bob_mikan_front.png",
-   "doc": "hair",
-   "title": "髪・前（男の子・ボブ・みかん）",
-   "layer": "hair_front",
-   "gender": "boy",
-   "attach": [
-    "reference/ref_boy_hair_bob.png",
-    "reference/ref_boy_nohair.png"
-   ]
-  },
-  {
-   "file": "hair/hair_boy_bob_mikan_back.png",
-   "doc": "hair",
-   "title": "髪・後ろ（男の子・ボブ・みかん）",
-   "layer": "hair_back",
-   "gender": "boy",
-   "attach": [
-    "reference/ref_boy_hair_bob.png",
-    "hair/hair_boy_bob_mikan_front.png"
-   ]
-  },
-  {
-   "file": "hair/hair_boy_bob_blonde_front.png",
-   "doc": "hair",
-   "title": "髪・前（男の子・ボブ・きんいろ）",
-   "layer": "hair_front",
-   "gender": "boy",
-   "attach": [
-    "reference/ref_boy_hair_bob.png",
-    "reference/ref_boy_nohair.png"
-   ]
-  },
-  {
-   "file": "hair/hair_boy_bob_blonde_back.png",
-   "doc": "hair",
-   "title": "髪・後ろ（男の子・ボブ・きんいろ）",
-   "layer": "hair_back",
-   "gender": "boy",
-   "attach": [
-    "reference/ref_boy_hair_bob.png",
-    "hair/hair_boy_bob_blonde_front.png"
-   ]
-  },
-  {
-   "file": "hair/hair_boy_bob_seto_front.png",
-   "doc": "hair",
-   "title": "髪・前（男の子・ボブ・うみいろ）",
-   "layer": "hair_front",
-   "gender": "boy",
-   "attach": [
-    "reference/ref_boy_hair_bob.png",
-    "reference/ref_boy_nohair.png"
-   ]
-  },
-  {
-   "file": "hair/hair_boy_bob_seto_back.png",
-   "doc": "hair",
-   "title": "髪・後ろ（男の子・ボブ・うみいろ）",
-   "layer": "hair_back",
-   "gender": "boy",
-   "attach": [
-    "reference/ref_boy_hair_bob.png",
-    "hair/hair_boy_bob_seto_front.png"
-   ]
-  },
-  {
-   "file": "hair/hair_boy_bob_pink_front.png",
-   "doc": "hair",
-   "title": "髪・前（男の子・ボブ・さくら）",
-   "layer": "hair_front",
-   "gender": "boy",
-   "attach": [
-    "reference/ref_boy_hair_bob.png",
-    "reference/ref_boy_nohair.png"
-   ]
-  },
-  {
-   "file": "hair/hair_boy_bob_pink_back.png",
-   "doc": "hair",
-   "title": "髪・後ろ（男の子・ボブ・さくら）",
-   "layer": "hair_back",
-   "gender": "boy",
-   "attach": [
-    "reference/ref_boy_hair_bob.png",
-    "hair/hair_boy_bob_pink_front.png"
-   ]
-  },
-  {
-   "file": "hair/hair_boy_long_black_front.png",
-   "doc": "hair",
-   "title": "髪・前（男の子・ロング・くろ）",
-   "layer": "hair_front",
-   "gender": "boy",
-   "attach": [
-    "reference/ref_boy_hair_long.png",
-    "reference/ref_boy_nohair.png"
-   ]
-  },
-  {
-   "file": "hair/hair_boy_long_black_back.png",
-   "doc": "hair",
-   "title": "髪・後ろ（男の子・ロング・くろ）",
-   "layer": "hair_back",
-   "gender": "boy",
-   "attach": [
-    "reference/ref_boy_hair_long.png",
-    "hair/hair_boy_long_black_front.png"
-   ]
-  },
-  {
-   "file": "hair/hair_boy_long_brown_front.png",
-   "doc": "hair",
-   "title": "髪・前（男の子・ロング・ちゃいろ）",
-   "layer": "hair_front",
-   "gender": "boy",
-   "attach": [
-    "reference/ref_boy_hair_long.png",
-    "reference/ref_boy_nohair.png"
-   ]
-  },
-  {
-   "file": "hair/hair_boy_long_brown_back.png",
-   "doc": "hair",
-   "title": "髪・後ろ（男の子・ロング・ちゃいろ）",
-   "layer": "hair_back",
-   "gender": "boy",
-   "attach": [
-    "reference/ref_boy_hair_long.png",
-    "hair/hair_boy_long_brown_front.png"
-   ]
-  },
-  {
-   "file": "hair/hair_boy_long_mikan_front.png",
-   "doc": "hair",
-   "title": "髪・前（男の子・ロング・みかん）",
-   "layer": "hair_front",
-   "gender": "boy",
-   "attach": [
-    "reference/ref_boy_hair_long.png",
-    "reference/ref_boy_nohair.png"
-   ]
-  },
-  {
-   "file": "hair/hair_boy_long_mikan_back.png",
-   "doc": "hair",
-   "title": "髪・後ろ（男の子・ロング・みかん）",
-   "layer": "hair_back",
-   "gender": "boy",
-   "attach": [
-    "reference/ref_boy_hair_long.png",
-    "hair/hair_boy_long_mikan_front.png"
-   ]
-  },
-  {
-   "file": "hair/hair_boy_long_blonde_front.png",
-   "doc": "hair",
-   "title": "髪・前（男の子・ロング・きんいろ）",
-   "layer": "hair_front",
-   "gender": "boy",
-   "attach": [
-    "reference/ref_boy_hair_long.png",
-    "reference/ref_boy_nohair.png"
-   ]
-  },
-  {
-   "file": "hair/hair_boy_long_blonde_back.png",
-   "doc": "hair",
-   "title": "髪・後ろ（男の子・ロング・きんいろ）",
-   "layer": "hair_back",
-   "gender": "boy",
-   "attach": [
-    "reference/ref_boy_hair_long.png",
-    "hair/hair_boy_long_blonde_front.png"
-   ]
-  },
-  {
-   "file": "hair/hair_boy_long_seto_front.png",
-   "doc": "hair",
-   "title": "髪・前（男の子・ロング・うみいろ）",
-   "layer": "hair_front",
-   "gender": "boy",
-   "attach": [
-    "reference/ref_boy_hair_long.png",
-    "reference/ref_boy_nohair.png"
-   ]
-  },
-  {
-   "file": "hair/hair_boy_long_seto_back.png",
-   "doc": "hair",
-   "title": "髪・後ろ（男の子・ロング・うみいろ）",
-   "layer": "hair_back",
-   "gender": "boy",
-   "attach": [
-    "reference/ref_boy_hair_long.png",
-    "hair/hair_boy_long_seto_front.png"
-   ]
-  },
-  {
-   "file": "hair/hair_boy_long_pink_front.png",
-   "doc": "hair",
-   "title": "髪・前（男の子・ロング・さくら）",
-   "layer": "hair_front",
-   "gender": "boy",
-   "attach": [
-    "reference/ref_boy_hair_long.png",
-    "reference/ref_boy_nohair.png"
-   ]
-  },
-  {
-   "file": "hair/hair_boy_long_pink_back.png",
-   "doc": "hair",
-   "title": "髪・後ろ（男の子・ロング・さくら）",
-   "layer": "hair_back",
-   "gender": "boy",
-   "attach": [
-    "reference/ref_boy_hair_long.png",
-    "hair/hair_boy_long_pink_front.png"
-   ]
-  },
-  {
-   "file": "hair/hair_girl_short_black_front.png",
-   "doc": "hair",
+   "file": "base/hair_girl_short_black_front.png",
+   "doc": "character",
    "title": "髪・前（女の子・ショート・くろ）",
    "layer": "hair_front",
    "gender": "girl",
    "attach": [
-    "reference/ref_girl_hair_short.png",
-    "reference/ref_girl_nohair.png"
+    "base/base_girl.png"
    ]
   },
   {
-   "file": "hair/hair_girl_short_brown_front.png",
-   "doc": "hair",
+   "file": "base/hair_girl_short_brown_front.png",
+   "doc": "character",
    "title": "髪・前（女の子・ショート・ちゃいろ）",
    "layer": "hair_front",
    "gender": "girl",
    "attach": [
-    "reference/ref_girl_hair_short.png",
-    "reference/ref_girl_nohair.png"
+    "base/base_girl.png"
    ]
   },
   {
-   "file": "hair/hair_girl_short_mikan_front.png",
-   "doc": "hair",
+   "file": "base/hair_girl_short_mikan_front.png",
+   "doc": "character",
    "title": "髪・前（女の子・ショート・みかん）",
    "layer": "hair_front",
    "gender": "girl",
    "attach": [
-    "reference/ref_girl_hair_short.png",
-    "reference/ref_girl_nohair.png"
+    "base/base_girl.png"
    ]
   },
   {
-   "file": "hair/hair_girl_short_blonde_front.png",
-   "doc": "hair",
+   "file": "base/hair_girl_short_blonde_front.png",
+   "doc": "character",
    "title": "髪・前（女の子・ショート・きんいろ）",
    "layer": "hair_front",
    "gender": "girl",
    "attach": [
-    "reference/ref_girl_hair_short.png",
-    "reference/ref_girl_nohair.png"
+    "base/base_girl.png"
    ]
   },
   {
-   "file": "hair/hair_girl_short_seto_front.png",
-   "doc": "hair",
+   "file": "base/hair_girl_short_seto_front.png",
+   "doc": "character",
    "title": "髪・前（女の子・ショート・うみいろ）",
    "layer": "hair_front",
    "gender": "girl",
    "attach": [
-    "reference/ref_girl_hair_short.png",
-    "reference/ref_girl_nohair.png"
+    "base/base_girl.png"
    ]
   },
   {
-   "file": "hair/hair_girl_short_pink_front.png",
-   "doc": "hair",
+   "file": "base/hair_girl_short_pink_front.png",
+   "doc": "character",
    "title": "髪・前（女の子・ショート・さくら）",
    "layer": "hair_front",
    "gender": "girl",
    "attach": [
-    "reference/ref_girl_hair_short.png",
-    "reference/ref_girl_nohair.png"
+    "base/base_girl.png"
    ]
   },
   {
-   "file": "hair/hair_girl_bob_black_front.png",
-   "doc": "hair",
+   "file": "base/hair_girl_bob_black_front.png",
+   "doc": "character",
    "title": "髪・前（女の子・ボブ・くろ）",
    "layer": "hair_front",
    "gender": "girl",
    "attach": [
-    "reference/ref_girl_hair_bob.png",
-    "reference/ref_girl_nohair.png"
+    "base/base_girl.png"
    ]
   },
   {
-   "file": "hair/hair_girl_bob_black_back.png",
-   "doc": "hair",
+   "file": "base/hair_girl_bob_black_back.png",
+   "doc": "character",
    "title": "髪・後ろ（女の子・ボブ・くろ）",
    "layer": "hair_back",
    "gender": "girl",
    "attach": [
-    "reference/ref_girl_hair_bob.png",
-    "hair/hair_girl_bob_black_front.png"
+    "base/base_girl.png",
+    "base/hair_girl_bob_black_front.png"
    ]
   },
   {
-   "file": "hair/hair_girl_bob_brown_front.png",
-   "doc": "hair",
+   "file": "base/hair_girl_bob_brown_front.png",
+   "doc": "character",
    "title": "髪・前（女の子・ボブ・ちゃいろ）",
    "layer": "hair_front",
    "gender": "girl",
    "attach": [
-    "reference/ref_girl_hair_bob.png",
-    "reference/ref_girl_nohair.png"
+    "base/base_girl.png"
    ]
   },
   {
-   "file": "hair/hair_girl_bob_brown_back.png",
-   "doc": "hair",
+   "file": "base/hair_girl_bob_brown_back.png",
+   "doc": "character",
    "title": "髪・後ろ（女の子・ボブ・ちゃいろ）",
    "layer": "hair_back",
    "gender": "girl",
    "attach": [
-    "reference/ref_girl_hair_bob.png",
-    "hair/hair_girl_bob_brown_front.png"
+    "base/base_girl.png",
+    "base/hair_girl_bob_brown_front.png"
    ]
   },
   {
-   "file": "hair/hair_girl_bob_mikan_front.png",
-   "doc": "hair",
+   "file": "base/hair_girl_bob_mikan_front.png",
+   "doc": "character",
    "title": "髪・前（女の子・ボブ・みかん）",
    "layer": "hair_front",
    "gender": "girl",
    "attach": [
-    "reference/ref_girl_hair_bob.png",
-    "reference/ref_girl_nohair.png"
+    "base/base_girl.png"
    ]
   },
   {
-   "file": "hair/hair_girl_bob_mikan_back.png",
-   "doc": "hair",
+   "file": "base/hair_girl_bob_mikan_back.png",
+   "doc": "character",
    "title": "髪・後ろ（女の子・ボブ・みかん）",
    "layer": "hair_back",
    "gender": "girl",
    "attach": [
-    "reference/ref_girl_hair_bob.png",
-    "hair/hair_girl_bob_mikan_front.png"
+    "base/base_girl.png",
+    "base/hair_girl_bob_mikan_front.png"
    ]
   },
   {
-   "file": "hair/hair_girl_bob_blonde_front.png",
-   "doc": "hair",
+   "file": "base/hair_girl_bob_blonde_front.png",
+   "doc": "character",
    "title": "髪・前（女の子・ボブ・きんいろ）",
    "layer": "hair_front",
    "gender": "girl",
    "attach": [
-    "reference/ref_girl_hair_bob.png",
-    "reference/ref_girl_nohair.png"
+    "base/base_girl.png"
    ]
   },
   {
-   "file": "hair/hair_girl_bob_blonde_back.png",
-   "doc": "hair",
+   "file": "base/hair_girl_bob_blonde_back.png",
+   "doc": "character",
    "title": "髪・後ろ（女の子・ボブ・きんいろ）",
    "layer": "hair_back",
    "gender": "girl",
    "attach": [
-    "reference/ref_girl_hair_bob.png",
-    "hair/hair_girl_bob_blonde_front.png"
+    "base/base_girl.png",
+    "base/hair_girl_bob_blonde_front.png"
    ]
   },
   {
-   "file": "hair/hair_girl_bob_seto_front.png",
-   "doc": "hair",
+   "file": "base/hair_girl_bob_seto_front.png",
+   "doc": "character",
    "title": "髪・前（女の子・ボブ・うみいろ）",
    "layer": "hair_front",
    "gender": "girl",
    "attach": [
-    "reference/ref_girl_hair_bob.png",
-    "reference/ref_girl_nohair.png"
+    "base/base_girl.png"
    ]
   },
   {
-   "file": "hair/hair_girl_bob_seto_back.png",
-   "doc": "hair",
+   "file": "base/hair_girl_bob_seto_back.png",
+   "doc": "character",
    "title": "髪・後ろ（女の子・ボブ・うみいろ）",
    "layer": "hair_back",
    "gender": "girl",
    "attach": [
-    "reference/ref_girl_hair_bob.png",
-    "hair/hair_girl_bob_seto_front.png"
+    "base/base_girl.png",
+    "base/hair_girl_bob_seto_front.png"
    ]
   },
   {
-   "file": "hair/hair_girl_bob_pink_front.png",
-   "doc": "hair",
+   "file": "base/hair_girl_bob_pink_front.png",
+   "doc": "character",
    "title": "髪・前（女の子・ボブ・さくら）",
    "layer": "hair_front",
    "gender": "girl",
    "attach": [
-    "reference/ref_girl_hair_bob.png",
-    "reference/ref_girl_nohair.png"
+    "base/base_girl.png"
    ]
   },
   {
-   "file": "hair/hair_girl_bob_pink_back.png",
-   "doc": "hair",
+   "file": "base/hair_girl_bob_pink_back.png",
+   "doc": "character",
    "title": "髪・後ろ（女の子・ボブ・さくら）",
    "layer": "hair_back",
    "gender": "girl",
    "attach": [
-    "reference/ref_girl_hair_bob.png",
-    "hair/hair_girl_bob_pink_front.png"
+    "base/base_girl.png",
+    "base/hair_girl_bob_pink_front.png"
    ]
   },
   {
-   "file": "hair/hair_girl_long_black_front.png",
-   "doc": "hair",
+   "file": "base/hair_girl_long_black_front.png",
+   "doc": "character",
    "title": "髪・前（女の子・ロング・くろ）",
    "layer": "hair_front",
    "gender": "girl",
    "attach": [
-    "reference/ref_girl_hair_long.png",
-    "reference/ref_girl_nohair.png"
+    "base/base_girl.png"
    ]
   },
   {
-   "file": "hair/hair_girl_long_black_back.png",
-   "doc": "hair",
+   "file": "base/hair_girl_long_black_back.png",
+   "doc": "character",
    "title": "髪・後ろ（女の子・ロング・くろ）",
    "layer": "hair_back",
    "gender": "girl",
    "attach": [
-    "reference/ref_girl_hair_long.png",
-    "hair/hair_girl_long_black_front.png"
+    "base/base_girl.png",
+    "base/hair_girl_long_black_front.png"
    ]
   },
   {
-   "file": "hair/hair_girl_long_brown_front.png",
-   "doc": "hair",
+   "file": "base/hair_girl_long_brown_front.png",
+   "doc": "character",
    "title": "髪・前（女の子・ロング・ちゃいろ）",
    "layer": "hair_front",
    "gender": "girl",
    "attach": [
-    "reference/ref_girl_hair_long.png",
-    "reference/ref_girl_nohair.png"
+    "base/base_girl.png"
    ]
   },
   {
-   "file": "hair/hair_girl_long_brown_back.png",
-   "doc": "hair",
+   "file": "base/hair_girl_long_brown_back.png",
+   "doc": "character",
    "title": "髪・後ろ（女の子・ロング・ちゃいろ）",
    "layer": "hair_back",
    "gender": "girl",
    "attach": [
-    "reference/ref_girl_hair_long.png",
-    "hair/hair_girl_long_brown_front.png"
+    "base/base_girl.png",
+    "base/hair_girl_long_brown_front.png"
    ]
   },
   {
-   "file": "hair/hair_girl_long_mikan_front.png",
-   "doc": "hair",
+   "file": "base/hair_girl_long_mikan_front.png",
+   "doc": "character",
    "title": "髪・前（女の子・ロング・みかん）",
    "layer": "hair_front",
    "gender": "girl",
    "attach": [
-    "reference/ref_girl_hair_long.png",
-    "reference/ref_girl_nohair.png"
+    "base/base_girl.png"
    ]
   },
   {
-   "file": "hair/hair_girl_long_mikan_back.png",
-   "doc": "hair",
+   "file": "base/hair_girl_long_mikan_back.png",
+   "doc": "character",
    "title": "髪・後ろ（女の子・ロング・みかん）",
    "layer": "hair_back",
    "gender": "girl",
    "attach": [
-    "reference/ref_girl_hair_long.png",
-    "hair/hair_girl_long_mikan_front.png"
+    "base/base_girl.png",
+    "base/hair_girl_long_mikan_front.png"
    ]
   },
   {
-   "file": "hair/hair_girl_long_blonde_front.png",
-   "doc": "hair",
+   "file": "base/hair_girl_long_blonde_front.png",
+   "doc": "character",
    "title": "髪・前（女の子・ロング・きんいろ）",
    "layer": "hair_front",
    "gender": "girl",
    "attach": [
-    "reference/ref_girl_hair_long.png",
-    "reference/ref_girl_nohair.png"
+    "base/base_girl.png"
    ]
   },
   {
-   "file": "hair/hair_girl_long_blonde_back.png",
-   "doc": "hair",
+   "file": "base/hair_girl_long_blonde_back.png",
+   "doc": "character",
    "title": "髪・後ろ（女の子・ロング・きんいろ）",
    "layer": "hair_back",
    "gender": "girl",
    "attach": [
-    "reference/ref_girl_hair_long.png",
-    "hair/hair_girl_long_blonde_front.png"
+    "base/base_girl.png",
+    "base/hair_girl_long_blonde_front.png"
    ]
   },
   {
-   "file": "hair/hair_girl_long_seto_front.png",
-   "doc": "hair",
+   "file": "base/hair_girl_long_seto_front.png",
+   "doc": "character",
    "title": "髪・前（女の子・ロング・うみいろ）",
    "layer": "hair_front",
    "gender": "girl",
    "attach": [
-    "reference/ref_girl_hair_long.png",
-    "reference/ref_girl_nohair.png"
+    "base/base_girl.png"
    ]
   },
   {
-   "file": "hair/hair_girl_long_seto_back.png",
-   "doc": "hair",
+   "file": "base/hair_girl_long_seto_back.png",
+   "doc": "character",
    "title": "髪・後ろ（女の子・ロング・うみいろ）",
    "layer": "hair_back",
    "gender": "girl",
    "attach": [
-    "reference/ref_girl_hair_long.png",
-    "hair/hair_girl_long_seto_front.png"
+    "base/base_girl.png",
+    "base/hair_girl_long_seto_front.png"
    ]
   },
   {
-   "file": "hair/hair_girl_long_pink_front.png",
-   "doc": "hair",
+   "file": "base/hair_girl_long_pink_front.png",
+   "doc": "character",
    "title": "髪・前（女の子・ロング・さくら）",
    "layer": "hair_front",
    "gender": "girl",
    "attach": [
-    "reference/ref_girl_hair_long.png",
-    "reference/ref_girl_nohair.png"
+    "base/base_girl.png"
    ]
   },
   {
-   "file": "hair/hair_girl_long_pink_back.png",
-   "doc": "hair",
+   "file": "base/hair_girl_long_pink_back.png",
+   "doc": "character",
    "title": "髪・後ろ（女の子・ロング・さくら）",
    "layer": "hair_back",
    "gender": "girl",
    "attach": [
-    "reference/ref_girl_hair_long.png",
-    "hair/hair_girl_long_pink_front.png"
+    "base/base_girl.png",
+    "base/hair_girl_long_pink_front.png"
    ]
   },
   {
@@ -884,8 +830,7 @@
    "itemId": "top_adventure_tee",
    "gender": "boy",
    "attach": [
-    "reference/ref_boy.png",
-    "reference/top_adventure_tee_boy.png"
+    "base/base_boy.png"
    ]
   },
   {
@@ -897,8 +842,7 @@
    "itemId": "top_adventure_tee",
    "gender": "girl",
    "attach": [
-    "reference/ref_girl.png",
-    "reference/top_adventure_tee_girl.png"
+    "base/base_girl.png"
    ]
   },
   {
@@ -910,8 +854,7 @@
    "itemId": "top_leaf_tee",
    "gender": "boy",
    "attach": [
-    "reference/ref_boy.png",
-    "reference/top_leaf_tee_boy.png"
+    "base/base_boy.png"
    ]
   },
   {
@@ -923,8 +866,7 @@
    "itemId": "top_leaf_tee",
    "gender": "girl",
    "attach": [
-    "reference/ref_girl.png",
-    "reference/top_leaf_tee_girl.png"
+    "base/base_girl.png"
    ]
   },
   {
@@ -936,8 +878,7 @@
    "itemId": "top_sunrise_tee",
    "gender": "boy",
    "attach": [
-    "reference/ref_boy.png",
-    "reference/top_sunrise_tee_boy.png"
+    "base/base_boy.png"
    ]
   },
   {
@@ -949,8 +890,7 @@
    "itemId": "top_sunrise_tee",
    "gender": "girl",
    "attach": [
-    "reference/ref_girl.png",
-    "reference/top_sunrise_tee_girl.png"
+    "base/base_girl.png"
    ]
   },
   {
@@ -962,8 +902,7 @@
    "itemId": "bottom_denim",
    "gender": "boy",
    "attach": [
-    "reference/ref_boy.png",
-    "reference/bottom_denim_boy.png"
+    "base/base_boy.png"
    ]
   },
   {
@@ -975,8 +914,7 @@
    "itemId": "bottom_denim",
    "gender": "girl",
    "attach": [
-    "reference/ref_girl.png",
-    "reference/bottom_denim_girl.png"
+    "base/base_girl.png"
    ]
   },
   {
@@ -988,8 +926,7 @@
    "itemId": "bottom_navy_skirt",
    "gender": "boy",
    "attach": [
-    "reference/ref_boy.png",
-    "reference/bottom_navy_skirt_boy.png"
+    "base/base_boy.png"
    ]
   },
   {
@@ -1001,8 +938,7 @@
    "itemId": "bottom_navy_skirt",
    "gender": "girl",
    "attach": [
-    "reference/ref_girl.png",
-    "reference/bottom_navy_skirt_girl.png"
+    "base/base_girl.png"
    ]
   },
   {
@@ -1013,8 +949,7 @@
    "slot": "shoes",
    "itemId": "shoes_travel_boots",
    "attach": [
-    "reference/ref_boy.png",
-    "reference/shoes_travel_boots_boy.png"
+    "base/base_boy.png"
    ]
   },
   {
@@ -1025,7 +960,7 @@
    "slot": "background",
    "itemId": "bg_seto_sea",
    "attach": [
-    "reference/ref_boy.png"
+    "base/base_boy.png"
    ]
   },
   {
@@ -1037,8 +972,7 @@
    "itemId": "top_traveler",
    "gender": "boy",
    "attach": [
-    "reference/ref_boy.png",
-    "reference/top_traveler_boy.png"
+    "base/base_boy.png"
    ]
   },
   {
@@ -1050,8 +984,7 @@
    "itemId": "top_traveler",
    "gender": "girl",
    "attach": [
-    "reference/ref_girl.png",
-    "reference/top_traveler_girl.png"
+    "base/base_girl.png"
    ]
   },
   {
@@ -1063,8 +996,7 @@
    "itemId": "top_mikan_tee",
    "gender": "boy",
    "attach": [
-    "reference/ref_boy.png",
-    "reference/top_mikan_tee_boy.png"
+    "base/base_boy.png"
    ]
   },
   {
@@ -1076,8 +1008,7 @@
    "itemId": "top_mikan_tee",
    "gender": "girl",
    "attach": [
-    "reference/ref_girl.png",
-    "reference/top_mikan_tee_girl.png"
+    "base/base_girl.png"
    ]
   },
   {
@@ -1089,8 +1020,7 @@
    "itemId": "bottom_seto_skirt",
    "gender": "boy",
    "attach": [
-    "reference/ref_boy.png",
-    "reference/bottom_seto_skirt_boy.png"
+    "base/base_boy.png"
    ]
   },
   {
@@ -1102,8 +1032,7 @@
    "itemId": "bottom_seto_skirt",
    "gender": "girl",
    "attach": [
-    "reference/ref_girl.png",
-    "reference/bottom_seto_skirt_girl.png"
+    "base/base_girl.png"
    ]
   },
   {
@@ -1115,8 +1044,7 @@
    "itemId": "bottom_khaki_pants",
    "gender": "boy",
    "attach": [
-    "reference/ref_boy.png",
-    "reference/bottom_khaki_pants_boy.png"
+    "base/base_boy.png"
    ]
   },
   {
@@ -1128,8 +1056,7 @@
    "itemId": "bottom_khaki_pants",
    "gender": "girl",
    "attach": [
-    "reference/ref_girl.png",
-    "reference/bottom_khaki_pants_girl.png"
+    "base/base_girl.png"
    ]
   },
   {
@@ -1140,8 +1067,7 @@
    "slot": "shoes",
    "itemId": "shoes_white_sneakers",
    "attach": [
-    "reference/ref_boy.png",
-    "reference/shoes_white_sneakers_boy.png"
+    "base/base_boy.png"
    ]
   },
   {
@@ -1152,8 +1078,7 @@
    "slot": "head",
    "itemId": "head_straw_hat",
    "attach": [
-    "reference/ref_boy.png",
-    "reference/head_straw_hat_boy.png"
+    "base/base_boy.png"
    ]
   },
   {
@@ -1164,8 +1089,7 @@
    "slot": "shoes",
    "itemId": "shoes_mikan_sneakers",
    "attach": [
-    "reference/ref_boy.png",
-    "reference/shoes_mikan_sneakers_boy.png"
+    "base/base_boy.png"
    ]
   },
   {
@@ -1176,8 +1100,7 @@
    "slot": "head",
    "itemId": "head_mikan_hat",
    "attach": [
-    "reference/ref_boy.png",
-    "reference/head_mikan_hat_boy.png"
+    "base/base_boy.png"
    ]
   },
   {
@@ -1188,8 +1111,7 @@
    "slot": "accessory",
    "itemId": "accessory_mikan_pendant",
    "attach": [
-    "reference/ref_boy.png",
-    "reference/accessory_mikan_pendant_boy.png"
+    "base/base_boy.png"
    ]
   },
   {
@@ -1200,7 +1122,7 @@
    "slot": "background",
    "itemId": "bg_mikan_field",
    "attach": [
-    "reference/ref_boy.png"
+    "base/base_boy.png"
    ]
   },
   {
@@ -1211,7 +1133,7 @@
    "slot": "background",
    "itemId": "bg_seto_sunset",
    "attach": [
-    "reference/ref_boy.png"
+    "base/base_boy.png"
    ]
   },
   {
@@ -1223,8 +1145,7 @@
    "itemId": "top_starry_cape",
    "gender": "boy",
    "attach": [
-    "reference/ref_boy.png",
-    "reference/top_starry_cape_boy.png"
+    "base/base_boy.png"
    ]
   },
   {
@@ -1236,8 +1157,7 @@
    "itemId": "top_starry_cape",
    "gender": "girl",
    "attach": [
-    "reference/ref_girl.png",
-    "reference/top_starry_cape_girl.png"
+    "base/base_girl.png"
    ]
   },
   {
@@ -1248,9 +1168,8 @@
    "slot": "top",
    "itemId": "top_starry_cape",
    "attach": [
-    "reference/ref_boy.png",
-    "items/top_starry_cape_boy.png",
-    "reference/top_starry_cape_boy.png"
+    "base/base_boy.png",
+    "items/top_starry_cape_boy.png"
    ]
   },
   {
@@ -1261,8 +1180,7 @@
    "slot": "pet",
    "itemId": "pet_koromikan",
    "attach": [
-    "reference/ref_boy.png",
-    "reference/pet_koromikan.png"
+    "base/base_boy.png"
    ]
   },
   {
@@ -1274,8 +1192,7 @@
    "itemId": "top_golden_haori",
    "gender": "boy",
    "attach": [
-    "reference/ref_boy.png",
-    "reference/top_golden_haori_boy.png"
+    "base/base_boy.png"
    ]
   },
   {
@@ -1287,8 +1204,7 @@
    "itemId": "top_golden_haori",
    "gender": "girl",
    "attach": [
-    "reference/ref_girl.png",
-    "reference/top_golden_haori_girl.png"
+    "base/base_girl.png"
    ]
   },
   {
@@ -1299,9 +1215,8 @@
    "slot": "top",
    "itemId": "top_golden_haori",
    "attach": [
-    "reference/ref_boy.png",
-    "items/top_golden_haori_boy.png",
-    "reference/top_golden_haori_boy.png"
+    "base/base_boy.png",
+    "items/top_golden_haori_boy.png"
    ]
   },
   {
@@ -1312,8 +1227,7 @@
    "slot": "head",
    "itemId": "head_golden_crown",
    "attach": [
-    "reference/ref_boy.png",
-    "reference/head_golden_crown_boy.png"
+    "base/base_boy.png"
    ]
   },
   {
@@ -1324,8 +1238,7 @@
    "slot": "head",
    "itemId": "head_castle_kabuto",
    "attach": [
-    "reference/ref_boy.png",
-    "reference/head_castle_kabuto_boy.png"
+    "base/base_boy.png"
    ]
   },
   {
@@ -1337,8 +1250,7 @@
    "itemId": "top_onsen_yukata",
    "gender": "boy",
    "attach": [
-    "reference/ref_boy.png",
-    "reference/top_onsen_yukata_boy.png"
+    "base/base_boy.png"
    ]
   },
   {
@@ -1350,8 +1262,7 @@
    "itemId": "top_onsen_yukata",
    "gender": "girl",
    "attach": [
-    "reference/ref_girl.png",
-    "reference/top_onsen_yukata_girl.png"
+    "base/base_girl.png"
    ]
   },
   {
@@ -1362,8 +1273,7 @@
    "slot": "head",
    "itemId": "head_pirate_hat",
    "attach": [
-    "reference/ref_boy.png",
-    "reference/head_pirate_hat_boy.png"
+    "base/base_boy.png"
    ]
   },
   {
@@ -1374,8 +1284,7 @@
    "slot": "accessory",
    "itemId": "accessory_sunset_mantle",
    "attach": [
-    "reference/ref_boy.png",
-    "reference/accessory_sunset_mantle_boy.png"
+    "base/base_boy.png"
    ]
   },
   {
@@ -1386,9 +1295,8 @@
    "slot": "accessory",
    "itemId": "accessory_sunset_mantle",
    "attach": [
-    "reference/ref_boy.png",
-    "items/accessory_sunset_mantle.png",
-    "reference/accessory_sunset_mantle_boy.png"
+    "base/base_boy.png",
+    "items/accessory_sunset_mantle.png"
    ]
   },
   {
@@ -1400,8 +1308,7 @@
    "itemId": "top_samurai_armor",
    "gender": "boy",
    "attach": [
-    "reference/ref_boy.png",
-    "reference/top_samurai_armor_boy.png"
+    "base/base_boy.png"
    ]
   },
   {
@@ -1413,8 +1320,7 @@
    "itemId": "top_samurai_armor",
    "gender": "girl",
    "attach": [
-    "reference/ref_girl.png",
-    "reference/top_samurai_armor_girl.png"
+    "base/base_girl.png"
    ]
   },
   {
@@ -1426,7 +1332,7 @@
    "itemId": "top_ehime_38201_01",
    "gender": "boy",
    "attach": [
-    "reference/ref_boy.png"
+    "base/base_boy.png"
    ]
   },
   {
@@ -1438,7 +1344,7 @@
    "itemId": "top_ehime_38201_01",
    "gender": "girl",
    "attach": [
-    "reference/ref_girl.png"
+    "base/base_girl.png"
    ]
   },
   {
@@ -1450,7 +1356,7 @@
    "itemId": "top_ehime_38201_02",
    "gender": "boy",
    "attach": [
-    "reference/ref_boy.png"
+    "base/base_boy.png"
    ]
   },
   {
@@ -1462,7 +1368,7 @@
    "itemId": "top_ehime_38201_02",
    "gender": "girl",
    "attach": [
-    "reference/ref_girl.png"
+    "base/base_girl.png"
    ]
   },
   {
@@ -1474,7 +1380,7 @@
    "itemId": "top_ishiteji",
    "gender": "boy",
    "attach": [
-    "reference/ref_boy.png"
+    "base/base_boy.png"
    ]
   },
   {
@@ -1486,7 +1392,7 @@
    "itemId": "top_ishiteji",
    "gender": "girl",
    "attach": [
-    "reference/ref_girl.png"
+    "base/base_girl.png"
    ]
   },
   {
@@ -1497,7 +1403,7 @@
    "slot": "head",
    "itemId": "head_ehime_38201_03",
    "attach": [
-    "reference/ref_boy.png"
+    "base/base_boy.png"
    ]
   },
   {
@@ -1509,7 +1415,7 @@
    "itemId": "top_bansuisou",
    "gender": "boy",
    "attach": [
-    "reference/ref_boy.png"
+    "base/base_boy.png"
    ]
   },
   {
@@ -1521,7 +1427,7 @@
    "itemId": "top_bansuisou",
    "gender": "girl",
    "attach": [
-    "reference/ref_girl.png"
+    "base/base_girl.png"
    ]
   },
   {
@@ -1533,7 +1439,7 @@
    "itemId": "top_shiki_museum",
    "gender": "boy",
    "attach": [
-    "reference/ref_boy.png"
+    "base/base_boy.png"
    ]
   },
   {
@@ -1545,7 +1451,7 @@
    "itemId": "top_shiki_museum",
    "gender": "girl",
    "attach": [
-    "reference/ref_girl.png"
+    "base/base_girl.png"
    ]
   },
   {
@@ -1556,7 +1462,7 @@
    "slot": "head",
    "itemId": "head_ehime_38201_04",
    "attach": [
-    "reference/ref_boy.png"
+    "base/base_boy.png"
    ]
   },
   {
@@ -1567,7 +1473,7 @@
    "slot": "head",
    "itemId": "head_ehime_38201_07",
    "attach": [
-    "reference/ref_boy.png"
+    "base/base_boy.png"
    ]
   },
   {
@@ -1579,7 +1485,7 @@
    "itemId": "top_ehime_38201_08",
    "gender": "boy",
    "attach": [
-    "reference/ref_boy.png"
+    "base/base_boy.png"
    ]
   },
   {
@@ -1591,7 +1497,7 @@
    "itemId": "top_ehime_38201_08",
    "gender": "girl",
    "attach": [
-    "reference/ref_girl.png"
+    "base/base_girl.png"
    ]
   },
   {
@@ -1602,7 +1508,7 @@
    "slot": "head",
    "itemId": "head_ehime_38201_09",
    "attach": [
-    "reference/ref_boy.png"
+    "base/base_boy.png"
    ]
   },
   {
@@ -1614,7 +1520,7 @@
    "itemId": "top_ehime_38201_10",
    "gender": "boy",
    "attach": [
-    "reference/ref_boy.png"
+    "base/base_boy.png"
    ]
   },
   {
@@ -1626,7 +1532,7 @@
    "itemId": "top_ehime_38201_10",
    "gender": "girl",
    "attach": [
-    "reference/ref_girl.png"
+    "base/base_girl.png"
    ]
   },
   {
@@ -1637,7 +1543,7 @@
    "slot": "accessory",
    "itemId": "accessory_ehime_38201_11",
    "attach": [
-    "reference/ref_boy.png"
+    "base/base_boy.png"
    ]
   },
   {
@@ -1648,7 +1554,7 @@
    "slot": "accessory",
    "itemId": "accessory_ehime_38201_13",
    "attach": [
-    "reference/ref_boy.png"
+    "base/base_boy.png"
    ]
   },
   {
@@ -1659,7 +1565,7 @@
    "slot": "accessory",
    "itemId": "accessory_ehime_38201_13",
    "attach": [
-    "reference/ref_boy.png",
+    "base/base_boy.png",
     "items/accessory_ehime_38201_13.png"
    ]
   },
@@ -1671,7 +1577,7 @@
    "slot": "head",
    "itemId": "head_ehime_38201_15",
    "attach": [
-    "reference/ref_boy.png"
+    "base/base_boy.png"
    ]
   },
   {
@@ -1682,7 +1588,7 @@
    "slot": "head",
    "itemId": "head_ehime_38201_16",
    "attach": [
-    "reference/ref_boy.png"
+    "base/base_boy.png"
    ]
   },
   {
@@ -1694,7 +1600,7 @@
    "itemId": "top_ehime_38210_01",
    "gender": "boy",
    "attach": [
-    "reference/ref_boy.png"
+    "base/base_boy.png"
    ]
   },
   {
@@ -1706,7 +1612,7 @@
    "itemId": "top_ehime_38210_01",
    "gender": "girl",
    "attach": [
-    "reference/ref_girl.png"
+    "base/base_girl.png"
    ]
   },
   {
@@ -1717,7 +1623,7 @@
    "slot": "shoes",
    "itemId": "shoes_ehime_38210_03",
    "attach": [
-    "reference/ref_boy.png"
+    "base/base_boy.png"
    ]
   },
   {
@@ -1728,7 +1634,7 @@
    "slot": "accessory",
    "itemId": "accessory_ehime_38210_04",
    "attach": [
-    "reference/ref_boy.png"
+    "base/base_boy.png"
    ]
   },
   {
@@ -1740,7 +1646,7 @@
    "itemId": "top_ehime_38210_06",
    "gender": "boy",
    "attach": [
-    "reference/ref_boy.png"
+    "base/base_boy.png"
    ]
   },
   {
@@ -1752,7 +1658,7 @@
    "itemId": "top_ehime_38210_06",
    "gender": "girl",
    "attach": [
-    "reference/ref_girl.png"
+    "base/base_girl.png"
    ]
   },
   {
@@ -1763,7 +1669,7 @@
    "slot": "accessory",
    "itemId": "accessory_ehime_38201_17",
    "attach": [
-    "reference/ref_boy.png"
+    "base/base_boy.png"
    ]
   },
   {
@@ -1774,7 +1680,7 @@
    "slot": "accessory",
    "itemId": "accessory_ehime_38201_18",
    "attach": [
-    "reference/ref_boy.png"
+    "base/base_boy.png"
    ]
   },
   {
@@ -1785,7 +1691,7 @@
    "slot": "accessory",
    "itemId": "accessory_ehime_38201_19",
    "attach": [
-    "reference/ref_boy.png"
+    "base/base_boy.png"
    ]
   },
   {
@@ -1797,7 +1703,7 @@
    "itemId": "top_ehime_38215_03",
    "gender": "boy",
    "attach": [
-    "reference/ref_boy.png"
+    "base/base_boy.png"
    ]
   },
   {
@@ -1809,7 +1715,7 @@
    "itemId": "top_ehime_38215_03",
    "gender": "girl",
    "attach": [
-    "reference/ref_girl.png"
+    "base/base_girl.png"
    ]
   },
   {
@@ -1821,7 +1727,7 @@
    "itemId": "top_ehime_38215_06",
    "gender": "boy",
    "attach": [
-    "reference/ref_boy.png"
+    "base/base_boy.png"
    ]
   },
   {
@@ -1833,7 +1739,7 @@
    "itemId": "top_ehime_38215_06",
    "gender": "girl",
    "attach": [
-    "reference/ref_girl.png"
+    "base/base_girl.png"
    ]
   },
   {
@@ -1845,7 +1751,7 @@
    "itemId": "top_ehime_38401_02",
    "gender": "boy",
    "attach": [
-    "reference/ref_boy.png"
+    "base/base_boy.png"
    ]
   },
   {
@@ -1857,7 +1763,7 @@
    "itemId": "top_ehime_38401_02",
    "gender": "girl",
    "attach": [
-    "reference/ref_girl.png"
+    "base/base_girl.png"
    ]
   },
   {
@@ -1869,7 +1775,7 @@
    "itemId": "top_tobeyaki_kaikan",
    "gender": "boy",
    "attach": [
-    "reference/ref_boy.png"
+    "base/base_boy.png"
    ]
   },
   {
@@ -1881,7 +1787,7 @@
    "itemId": "top_tobeyaki_kaikan",
    "gender": "girl",
    "attach": [
-    "reference/ref_girl.png"
+    "base/base_girl.png"
    ]
   },
   {
@@ -1892,7 +1798,7 @@
    "slot": "head",
    "itemId": "head_ehime_38402_02",
    "attach": [
-    "reference/ref_boy.png"
+    "base/base_boy.png"
    ]
   },
   {
@@ -1903,7 +1809,7 @@
    "slot": "accessory",
    "itemId": "accessory_ehime_38402_06",
    "attach": [
-    "reference/ref_boy.png"
+    "base/base_boy.png"
    ]
   },
   {
@@ -1914,7 +1820,7 @@
    "slot": "head",
    "itemId": "head_ehime_38402_07",
    "attach": [
-    "reference/ref_boy.png"
+    "base/base_boy.png"
    ]
   },
   {
@@ -1925,7 +1831,7 @@
    "slot": "accessory",
    "itemId": "accessory_ehime_38402_08",
    "attach": [
-    "reference/ref_boy.png"
+    "base/base_boy.png"
    ]
   },
   {
@@ -1936,7 +1842,7 @@
    "slot": "accessory",
    "itemId": "accessory_ehime_38386_01",
    "attach": [
-    "reference/ref_boy.png"
+    "base/base_boy.png"
    ]
   },
   {
@@ -1947,7 +1853,7 @@
    "slot": "accessory",
    "itemId": "accessory_ehime_38386_01",
    "attach": [
-    "reference/ref_boy.png",
+    "base/base_boy.png",
     "items/accessory_ehime_38386_01.png"
    ]
   },
@@ -1960,7 +1866,7 @@
    "itemId": "top_ehime_38386_05",
    "gender": "boy",
    "attach": [
-    "reference/ref_boy.png"
+    "base/base_boy.png"
    ]
   },
   {
@@ -1972,7 +1878,7 @@
    "itemId": "top_ehime_38386_05",
    "gender": "girl",
    "attach": [
-    "reference/ref_girl.png"
+    "base/base_girl.png"
    ]
   },
   {
@@ -1983,7 +1889,7 @@
    "slot": "accessory",
    "itemId": "accessory_ehime_38386_06",
    "attach": [
-    "reference/ref_boy.png"
+    "base/base_boy.png"
    ]
   },
   {
@@ -1994,7 +1900,7 @@
    "slot": "accessory",
    "itemId": "accessory_ehime_38386_06",
    "attach": [
-    "reference/ref_boy.png",
+    "base/base_boy.png",
     "items/accessory_ehime_38386_06.png"
    ]
   },
@@ -2006,7 +1912,7 @@
    "slot": "head",
    "itemId": "head_ehime_38386_11",
    "attach": [
-    "reference/ref_boy.png"
+    "base/base_boy.png"
    ]
   },
   {
@@ -2017,7 +1923,7 @@
    "slot": "accessory",
    "itemId": "accessory_ehime_38386_12",
    "attach": [
-    "reference/ref_boy.png"
+    "base/base_boy.png"
    ]
   },
   {
@@ -2029,7 +1935,7 @@
    "itemId": "top_ehime_38422_01",
    "gender": "boy",
    "attach": [
-    "reference/ref_boy.png"
+    "base/base_boy.png"
    ]
   },
   {
@@ -2041,7 +1947,7 @@
    "itemId": "top_ehime_38422_01",
    "gender": "girl",
    "attach": [
-    "reference/ref_girl.png"
+    "base/base_girl.png"
    ]
   },
   {
@@ -2052,7 +1958,7 @@
    "slot": "accessory",
    "itemId": "accessory_ehime_38422_02",
    "attach": [
-    "reference/ref_boy.png"
+    "base/base_boy.png"
    ]
   },
   {
@@ -2064,7 +1970,7 @@
    "itemId": "top_ehime_38422_03",
    "gender": "boy",
    "attach": [
-    "reference/ref_boy.png"
+    "base/base_boy.png"
    ]
   },
   {
@@ -2076,7 +1982,7 @@
    "itemId": "top_ehime_38422_03",
    "gender": "girl",
    "attach": [
-    "reference/ref_girl.png"
+    "base/base_girl.png"
    ]
   },
   {
@@ -2087,7 +1993,7 @@
    "slot": "accessory",
    "itemId": "accessory_ehime_38422_04",
    "attach": [
-    "reference/ref_boy.png"
+    "base/base_boy.png"
    ]
   },
   {
@@ -2098,7 +2004,7 @@
    "slot": "accessory",
    "itemId": "accessory_ehime_38422_08",
    "attach": [
-    "reference/ref_boy.png"
+    "base/base_boy.png"
    ]
   },
   {
@@ -2109,7 +2015,7 @@
    "slot": "accessory",
    "itemId": "accessory_ehime_38422_09",
    "attach": [
-    "reference/ref_boy.png"
+    "base/base_boy.png"
    ]
   },
   {
@@ -2120,7 +2026,7 @@
    "slot": "accessory",
    "itemId": "accessory_ehime_38422_10",
    "attach": [
-    "reference/ref_boy.png"
+    "base/base_boy.png"
    ]
   },
   {
@@ -2131,7 +2037,7 @@
    "slot": "accessory",
    "itemId": "accessory_ehime_38422_10",
    "attach": [
-    "reference/ref_boy.png",
+    "base/base_boy.png",
     "items/accessory_ehime_38422_10.png"
    ]
   },
@@ -2143,7 +2049,7 @@
    "slot": "accessory",
    "itemId": "accessory_ehime_38442_02",
    "attach": [
-    "reference/ref_boy.png"
+    "base/base_boy.png"
    ]
   },
   {
@@ -2154,7 +2060,7 @@
    "slot": "accessory",
    "itemId": "accessory_ehime_38442_04",
    "attach": [
-    "reference/ref_boy.png"
+    "base/base_boy.png"
    ]
   },
   {
@@ -2165,7 +2071,7 @@
    "slot": "accessory",
    "itemId": "accessory_ehime_38442_04",
    "attach": [
-    "reference/ref_boy.png",
+    "base/base_boy.png",
     "items/accessory_ehime_38442_04.png"
    ]
   },
@@ -2177,7 +2083,7 @@
    "slot": "head",
    "itemId": "head_ehime_38442_07",
    "attach": [
-    "reference/ref_boy.png"
+    "base/base_boy.png"
    ]
   },
   {
@@ -2188,7 +2094,7 @@
    "slot": "head",
    "itemId": "head_ehime_38488_01",
    "attach": [
-    "reference/ref_boy.png"
+    "base/base_boy.png"
    ]
   },
   {
@@ -2200,7 +2106,7 @@
    "itemId": "top_ehime_38488_06",
    "gender": "boy",
    "attach": [
-    "reference/ref_boy.png"
+    "base/base_boy.png"
    ]
   },
   {
@@ -2212,7 +2118,7 @@
    "itemId": "top_ehime_38488_06",
    "gender": "girl",
    "attach": [
-    "reference/ref_girl.png"
+    "base/base_girl.png"
    ]
   },
   {
@@ -2223,7 +2129,7 @@
    "slot": "pet",
    "itemId": "pet_ehime_38484_03",
    "attach": [
-    "reference/ref_boy.png"
+    "base/base_boy.png"
    ]
   },
   {
@@ -2235,7 +2141,7 @@
    "itemId": "top_ehime_38484_04",
    "gender": "boy",
    "attach": [
-    "reference/ref_boy.png"
+    "base/base_boy.png"
    ]
   },
   {
@@ -2247,7 +2153,7 @@
    "itemId": "top_ehime_38484_04",
    "gender": "girl",
    "attach": [
-    "reference/ref_girl.png"
+    "base/base_girl.png"
    ]
   },
   {
@@ -2258,7 +2164,7 @@
    "slot": "accessory",
    "itemId": "accessory_ehime_38484_06",
    "attach": [
-    "reference/ref_boy.png"
+    "base/base_boy.png"
    ]
   },
   {
@@ -2269,7 +2175,7 @@
    "slot": "head",
    "itemId": "head_ehime_38506_05",
    "attach": [
-    "reference/ref_boy.png"
+    "base/base_boy.png"
    ]
   },
   {
@@ -2281,7 +2187,7 @@
    "itemId": "top_ehime_38506_07",
    "gender": "boy",
    "attach": [
-    "reference/ref_boy.png"
+    "base/base_boy.png"
    ]
   },
   {
@@ -2293,7 +2199,7 @@
    "itemId": "top_ehime_38506_07",
    "gender": "girl",
    "attach": [
-    "reference/ref_girl.png"
+    "base/base_girl.png"
    ]
   },
   {
@@ -2304,7 +2210,7 @@
    "slot": "accessory",
    "itemId": "accessory_ehime_38506_10",
    "attach": [
-    "reference/ref_boy.png"
+    "base/base_boy.png"
    ]
   },
   {
@@ -2315,7 +2221,7 @@
    "slot": "head",
    "itemId": "head_ehime_38506_12",
    "attach": [
-    "reference/ref_boy.png"
+    "base/base_boy.png"
    ]
   },
   {
@@ -2327,7 +2233,7 @@
    "itemId": "top_ehime_38203_01",
    "gender": "boy",
    "attach": [
-    "reference/ref_boy.png"
+    "base/base_boy.png"
    ]
   },
   {
@@ -2339,7 +2245,7 @@
    "itemId": "top_ehime_38203_01",
    "gender": "girl",
    "attach": [
-    "reference/ref_girl.png"
+    "base/base_girl.png"
    ]
   },
   {
@@ -2350,7 +2256,7 @@
    "slot": "head",
    "itemId": "head_ehime_38203_02",
    "attach": [
-    "reference/ref_boy.png"
+    "base/base_boy.png"
    ]
   },
   {
@@ -2362,7 +2268,7 @@
    "itemId": "top_ehime_38203_04",
    "gender": "boy",
    "attach": [
-    "reference/ref_boy.png"
+    "base/base_boy.png"
    ]
   },
   {
@@ -2374,7 +2280,7 @@
    "itemId": "top_ehime_38203_04",
    "gender": "girl",
    "attach": [
-    "reference/ref_girl.png"
+    "base/base_girl.png"
    ]
   },
   {
@@ -2385,7 +2291,7 @@
    "slot": "accessory",
    "itemId": "accessory_ehime_38203_05",
    "attach": [
-    "reference/ref_boy.png"
+    "base/base_boy.png"
    ]
   },
   {
@@ -2397,7 +2303,7 @@
    "itemId": "top_ehime_38203_07",
    "gender": "boy",
    "attach": [
-    "reference/ref_boy.png"
+    "base/base_boy.png"
    ]
   },
   {
@@ -2409,7 +2315,7 @@
    "itemId": "top_ehime_38203_07",
    "gender": "girl",
    "attach": [
-    "reference/ref_girl.png"
+    "base/base_girl.png"
    ]
   },
   {
@@ -2421,7 +2327,7 @@
    "itemId": "top_ozu_castle",
    "gender": "boy",
    "attach": [
-    "reference/ref_boy.png"
+    "base/base_boy.png"
    ]
   },
   {
@@ -2433,7 +2339,7 @@
    "itemId": "top_ozu_castle",
    "gender": "girl",
    "attach": [
-    "reference/ref_girl.png"
+    "base/base_girl.png"
    ]
   },
   {
@@ -2445,7 +2351,7 @@
    "itemId": "top_ehime_38207_01",
    "gender": "boy",
    "attach": [
-    "reference/ref_boy.png"
+    "base/base_boy.png"
    ]
   },
   {
@@ -2457,7 +2363,7 @@
    "itemId": "top_ehime_38207_01",
    "gender": "girl",
    "attach": [
-    "reference/ref_girl.png"
+    "base/base_girl.png"
    ]
   },
   {
@@ -2468,7 +2374,7 @@
    "slot": "shoes",
    "itemId": "shoes_ehime_38207_06",
    "attach": [
-    "reference/ref_boy.png"
+    "base/base_boy.png"
    ]
   },
   {
@@ -2480,7 +2386,7 @@
    "itemId": "top_ehime_38207_08",
    "gender": "boy",
    "attach": [
-    "reference/ref_boy.png"
+    "base/base_boy.png"
    ]
   },
   {
@@ -2492,7 +2398,7 @@
    "itemId": "top_ehime_38207_08",
    "gender": "girl",
    "attach": [
-    "reference/ref_girl.png"
+    "base/base_girl.png"
    ]
   },
   {
@@ -2504,7 +2410,7 @@
    "itemId": "top_ehime_38204_01",
    "gender": "boy",
    "attach": [
-    "reference/ref_boy.png"
+    "base/base_boy.png"
    ]
   },
   {
@@ -2516,7 +2422,7 @@
    "itemId": "top_ehime_38204_01",
    "gender": "girl",
    "attach": [
-    "reference/ref_girl.png"
+    "base/base_girl.png"
    ]
   },
   {
@@ -2527,7 +2433,7 @@
    "slot": "shoes",
    "itemId": "shoes_ehime_38204_06",
    "attach": [
-    "reference/ref_boy.png"
+    "base/base_boy.png"
    ]
   },
   {
@@ -2539,7 +2445,7 @@
    "itemId": "top_ehime_38214_02",
    "gender": "boy",
    "attach": [
-    "reference/ref_boy.png"
+    "base/base_boy.png"
    ]
   },
   {
@@ -2551,7 +2457,7 @@
    "itemId": "top_ehime_38214_02",
    "gender": "girl",
    "attach": [
-    "reference/ref_girl.png"
+    "base/base_girl.png"
    ]
   },
   {
@@ -2563,7 +2469,7 @@
    "itemId": "top_ehime_38214_03",
    "gender": "boy",
    "attach": [
-    "reference/ref_boy.png"
+    "base/base_boy.png"
    ]
   },
   {
@@ -2575,7 +2481,7 @@
    "itemId": "top_ehime_38214_03",
    "gender": "girl",
    "attach": [
-    "reference/ref_girl.png"
+    "base/base_girl.png"
    ]
   },
   {
@@ -2586,7 +2492,7 @@
    "slot": "head",
    "itemId": "head_ehime_38214_04",
    "attach": [
-    "reference/ref_boy.png"
+    "base/base_boy.png"
    ]
   },
   {
@@ -2597,7 +2503,7 @@
    "slot": "accessory",
    "itemId": "accessory_ehime_38214_06",
    "attach": [
-    "reference/ref_boy.png"
+    "base/base_boy.png"
    ]
   },
   {
@@ -2609,7 +2515,7 @@
    "itemId": "top_ehime_38203_10",
    "gender": "boy",
    "attach": [
-    "reference/ref_boy.png"
+    "base/base_boy.png"
    ]
   },
   {
@@ -2621,7 +2527,7 @@
    "itemId": "top_ehime_38203_10",
    "gender": "girl",
    "attach": [
-    "reference/ref_girl.png"
+    "base/base_girl.png"
    ]
   },
   {
@@ -2632,7 +2538,7 @@
    "slot": "head",
    "itemId": "head_ehime_38203_11",
    "attach": [
-    "reference/ref_boy.png"
+    "base/base_boy.png"
    ]
   },
   {
@@ -2644,7 +2550,7 @@
    "itemId": "top_ehime_38203_12",
    "gender": "boy",
    "attach": [
-    "reference/ref_boy.png"
+    "base/base_boy.png"
    ]
   },
   {
@@ -2656,7 +2562,7 @@
    "itemId": "top_ehime_38203_12",
    "gender": "girl",
    "attach": [
-    "reference/ref_girl.png"
+    "base/base_girl.png"
    ]
   },
   {
@@ -2667,7 +2573,7 @@
    "slot": "head",
    "itemId": "head_ehime_38207_09",
    "attach": [
-    "reference/ref_boy.png"
+    "base/base_boy.png"
    ]
   },
   {
@@ -2678,7 +2584,7 @@
    "slot": "accessory",
    "itemId": "accessory_ehime_38207_10",
    "attach": [
-    "reference/ref_boy.png"
+    "base/base_boy.png"
    ]
   },
   {
@@ -2689,7 +2595,7 @@
    "slot": "accessory",
    "itemId": "accessory_ehime_38207_10",
    "attach": [
-    "reference/ref_boy.png",
+    "base/base_boy.png",
     "items/accessory_ehime_38207_10.png"
    ]
   },
@@ -2701,7 +2607,7 @@
    "slot": "head",
    "itemId": "head_ehime_38207_12",
    "attach": [
-    "reference/ref_boy.png"
+    "base/base_boy.png"
    ]
   },
   {
@@ -2712,7 +2618,7 @@
    "slot": "head",
    "itemId": "head_ehime_38214_10",
    "attach": [
-    "reference/ref_boy.png"
+    "base/base_boy.png"
    ]
   },
   {
@@ -2723,7 +2629,7 @@
    "slot": "accessory",
    "itemId": "accessory_ehime_38214_11",
    "attach": [
-    "reference/ref_boy.png"
+    "base/base_boy.png"
    ]
   },
   {
@@ -2734,7 +2640,7 @@
    "slot": "head",
    "itemId": "head_ehime_38214_12",
    "attach": [
-    "reference/ref_boy.png"
+    "base/base_boy.png"
    ]
   },
   {
@@ -2745,7 +2651,7 @@
    "slot": "accessory",
    "itemId": "accessory_ehime_38202_02",
    "attach": [
-    "reference/ref_boy.png"
+    "base/base_boy.png"
    ]
   },
   {
@@ -2756,7 +2662,7 @@
    "slot": "accessory",
    "itemId": "accessory_ehime_38202_02",
    "attach": [
-    "reference/ref_boy.png",
+    "base/base_boy.png",
     "items/accessory_ehime_38202_02.png"
    ]
   },
@@ -2769,7 +2675,7 @@
    "itemId": "top_ehime_38202_03",
    "gender": "boy",
    "attach": [
-    "reference/ref_boy.png"
+    "base/base_boy.png"
    ]
   },
   {
@@ -2781,7 +2687,7 @@
    "itemId": "top_ehime_38202_03",
    "gender": "girl",
    "attach": [
-    "reference/ref_girl.png"
+    "base/base_girl.png"
    ]
   },
   {
@@ -2792,7 +2698,7 @@
    "slot": "accessory",
    "itemId": "accessory_ehime_38202_04",
    "attach": [
-    "reference/ref_boy.png"
+    "base/base_boy.png"
    ]
   },
   {
@@ -2803,7 +2709,7 @@
    "slot": "head",
    "itemId": "head_ehime_38202_06",
    "attach": [
-    "reference/ref_boy.png"
+    "base/base_boy.png"
    ]
   },
   {
@@ -2814,7 +2720,7 @@
    "slot": "head",
    "itemId": "head_ehime_38202_07",
    "attach": [
-    "reference/ref_boy.png"
+    "base/base_boy.png"
    ]
   },
   {
@@ -2825,7 +2731,7 @@
    "slot": "head",
    "itemId": "head_itoyama_park",
    "attach": [
-    "reference/ref_boy.png"
+    "base/base_boy.png"
    ]
   },
   {
@@ -2836,7 +2742,7 @@
    "slot": "shoes",
    "itemId": "shoes_ehime_38202_08",
    "attach": [
-    "reference/ref_boy.png"
+    "base/base_boy.png"
    ]
   },
   {
@@ -2847,7 +2753,7 @@
    "slot": "head",
    "itemId": "head_ehime_38202_10",
    "attach": [
-    "reference/ref_boy.png"
+    "base/base_boy.png"
    ]
   },
   {
@@ -2858,7 +2764,7 @@
    "slot": "head",
    "itemId": "head_ehime_38202_11",
    "attach": [
-    "reference/ref_boy.png"
+    "base/base_boy.png"
    ]
   },
   {
@@ -2870,7 +2776,7 @@
    "itemId": "top_ehime_38202_12",
    "gender": "boy",
    "attach": [
-    "reference/ref_boy.png"
+    "base/base_boy.png"
    ]
   },
   {
@@ -2882,7 +2788,7 @@
    "itemId": "top_ehime_38202_12",
    "gender": "girl",
    "attach": [
-    "reference/ref_girl.png"
+    "base/base_girl.png"
    ]
   },
   {
@@ -2893,7 +2799,7 @@
    "slot": "head",
    "itemId": "head_ehime_38202_13",
    "attach": [
-    "reference/ref_boy.png"
+    "base/base_boy.png"
    ]
   },
   {
@@ -2904,7 +2810,7 @@
    "slot": "accessory",
    "itemId": "accessory_ehime_38202_14",
    "attach": [
-    "reference/ref_boy.png"
+    "base/base_boy.png"
    ]
   },
   {
@@ -2915,7 +2821,7 @@
    "slot": "accessory",
    "itemId": "accessory_ehime_38202_15",
    "attach": [
-    "reference/ref_boy.png"
+    "base/base_boy.png"
    ]
   },
   {
@@ -2926,7 +2832,7 @@
    "slot": "accessory",
    "itemId": "accessory_ehime_38202_16",
    "attach": [
-    "reference/ref_boy.png"
+    "base/base_boy.png"
    ]
   },
   {
@@ -2937,7 +2843,7 @@
    "slot": "accessory",
    "itemId": "accessory_ehime_38202_17",
    "attach": [
-    "reference/ref_boy.png"
+    "base/base_boy.png"
    ]
   },
   {
@@ -2949,7 +2855,7 @@
    "itemId": "top_ehime_38356_08",
    "gender": "boy",
    "attach": [
-    "reference/ref_boy.png"
+    "base/base_boy.png"
    ]
   },
   {
@@ -2961,7 +2867,7 @@
    "itemId": "top_ehime_38356_08",
    "gender": "girl",
    "attach": [
-    "reference/ref_girl.png"
+    "base/base_girl.png"
    ]
   },
   {
@@ -2973,7 +2879,7 @@
    "itemId": "top_maintopia_besshi",
    "gender": "boy",
    "attach": [
-    "reference/ref_boy.png"
+    "base/base_boy.png"
    ]
   },
   {
@@ -2985,7 +2891,7 @@
    "itemId": "top_maintopia_besshi",
    "gender": "girl",
    "attach": [
-    "reference/ref_girl.png"
+    "base/base_girl.png"
    ]
   },
   {
@@ -2996,7 +2902,7 @@
    "slot": "accessory",
    "itemId": "accessory_ehime_38205_01",
    "attach": [
-    "reference/ref_boy.png"
+    "base/base_boy.png"
    ]
   },
   {
@@ -3007,7 +2913,7 @@
    "slot": "accessory",
    "itemId": "accessory_ehime_38205_01",
    "attach": [
-    "reference/ref_boy.png",
+    "base/base_boy.png",
     "items/accessory_ehime_38205_01.png"
    ]
   },
@@ -3019,7 +2925,7 @@
    "slot": "accessory",
    "itemId": "accessory_ehime_38205_02",
    "attach": [
-    "reference/ref_boy.png"
+    "base/base_boy.png"
    ]
   },
   {
@@ -3031,7 +2937,7 @@
    "itemId": "top_ehime_38205_03",
    "gender": "boy",
    "attach": [
-    "reference/ref_boy.png"
+    "base/base_boy.png"
    ]
   },
   {
@@ -3043,7 +2949,7 @@
    "itemId": "top_ehime_38205_03",
    "gender": "girl",
    "attach": [
-    "reference/ref_girl.png"
+    "base/base_girl.png"
    ]
   },
   {
@@ -3055,7 +2961,7 @@
    "itemId": "top_ehime_38205_04",
    "gender": "boy",
    "attach": [
-    "reference/ref_boy.png"
+    "base/base_boy.png"
    ]
   },
   {
@@ -3067,7 +2973,7 @@
    "itemId": "top_ehime_38205_04",
    "gender": "girl",
    "attach": [
-    "reference/ref_girl.png"
+    "base/base_girl.png"
    ]
   },
   {
@@ -3078,7 +2984,7 @@
    "slot": "head",
    "itemId": "head_ehime_38205_05",
    "attach": [
-    "reference/ref_boy.png"
+    "base/base_boy.png"
    ]
   },
   {
@@ -3089,7 +2995,7 @@
    "slot": "accessory",
    "itemId": "accessory_ehime_38205_06",
    "attach": [
-    "reference/ref_boy.png"
+    "base/base_boy.png"
    ]
   },
   {
@@ -3100,7 +3006,7 @@
    "slot": "head",
    "itemId": "head_ehime_38205_07",
    "attach": [
-    "reference/ref_boy.png"
+    "base/base_boy.png"
    ]
   },
   {
@@ -3111,7 +3017,7 @@
    "slot": "accessory",
    "itemId": "accessory_ehime_38205_08",
    "attach": [
-    "reference/ref_boy.png"
+    "base/base_boy.png"
    ]
   },
   {
@@ -3122,7 +3028,7 @@
    "slot": "head",
    "itemId": "head_ehime_38205_09",
    "attach": [
-    "reference/ref_boy.png"
+    "base/base_boy.png"
    ]
   },
   {
@@ -3134,7 +3040,7 @@
    "itemId": "top_ehime_38206_01",
    "gender": "boy",
    "attach": [
-    "reference/ref_boy.png"
+    "base/base_boy.png"
    ]
   },
   {
@@ -3146,7 +3052,7 @@
    "itemId": "top_ehime_38206_01",
    "gender": "girl",
    "attach": [
-    "reference/ref_girl.png"
+    "base/base_girl.png"
    ]
   },
   {
@@ -3157,7 +3063,7 @@
    "slot": "accessory",
    "itemId": "accessory_ehime_38206_02",
    "attach": [
-    "reference/ref_boy.png"
+    "base/base_boy.png"
    ]
   },
   {
@@ -3169,7 +3075,7 @@
    "itemId": "top_ehime_38206_03",
    "gender": "boy",
    "attach": [
-    "reference/ref_boy.png"
+    "base/base_boy.png"
    ]
   },
   {
@@ -3181,7 +3087,7 @@
    "itemId": "top_ehime_38206_03",
    "gender": "girl",
    "attach": [
-    "reference/ref_girl.png"
+    "base/base_girl.png"
    ]
   },
   {
@@ -3192,7 +3098,7 @@
    "slot": "accessory",
    "itemId": "accessory_ehime_38206_05",
    "attach": [
-    "reference/ref_boy.png"
+    "base/base_boy.png"
    ]
   },
   {
@@ -3204,7 +3110,7 @@
    "itemId": "top_ehime_38213_01",
    "gender": "boy",
    "attach": [
-    "reference/ref_boy.png"
+    "base/base_boy.png"
    ]
   },
   {
@@ -3216,7 +3122,7 @@
    "itemId": "top_ehime_38213_01",
    "gender": "girl",
    "attach": [
-    "reference/ref_girl.png"
+    "base/base_girl.png"
    ]
   },
   {
@@ -3227,7 +3133,7 @@
    "slot": "accessory",
    "itemId": "accessory_ehime_38213_02",
    "attach": [
-    "reference/ref_boy.png"
+    "base/base_boy.png"
    ]
   },
   {
@@ -3238,7 +3144,7 @@
    "slot": "accessory",
    "itemId": "accessory_ehime_38213_02",
    "attach": [
-    "reference/ref_boy.png",
+    "base/base_boy.png",
     "items/accessory_ehime_38213_02.png"
    ]
   },
@@ -3250,7 +3156,7 @@
    "slot": "accessory",
    "itemId": "accessory_ehime_38213_03",
    "attach": [
-    "reference/ref_boy.png"
+    "base/base_boy.png"
    ]
   },
   {
@@ -3261,7 +3167,7 @@
    "slot": "head",
    "itemId": "head_ehime_38213_05",
    "attach": [
-    "reference/ref_boy.png"
+    "base/base_boy.png"
    ]
   },
   {
@@ -3272,7 +3178,7 @@
    "slot": "accessory",
    "itemId": "accessory_ehime_38213_06",
    "attach": [
-    "reference/ref_boy.png"
+    "base/base_boy.png"
    ]
   },
   {
@@ -3283,7 +3189,7 @@
    "slot": "accessory",
    "itemId": "accessory_ehime_38213_06",
    "attach": [
-    "reference/ref_boy.png",
+    "base/base_boy.png",
     "items/accessory_ehime_38213_06.png"
    ]
   },
@@ -3295,7 +3201,7 @@
    "slot": "head",
    "itemId": "head_ehime_38213_07",
    "attach": [
-    "reference/ref_boy.png"
+    "base/base_boy.png"
    ]
   },
   {
@@ -3306,7 +3212,7 @@
    "slot": "accessory",
    "itemId": "accessory_ehime_38213_08",
    "attach": [
-    "reference/ref_boy.png"
+    "base/base_boy.png"
    ]
   },
   {
@@ -3317,7 +3223,7 @@
    "slot": "head",
    "itemId": "head_ehime_38213_09",
    "attach": [
-    "reference/ref_boy.png"
+    "base/base_boy.png"
    ]
   }
  ]
