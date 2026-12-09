@@ -1,12 +1,14 @@
-import { useCallback } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { useSearchParams } from 'react-router'
-import { api } from '../api'
+import { api, type FriendsData, type RankingResult } from '../api'
 import { NAV_ICONS } from '../components/icons'
 import { PixelArt } from '../components/PixelArt'
+import { PullToRefresh } from '../components/PullToRefresh'
 import { Tabs } from '../components/Tabs'
-import { PageTitle } from '../components/ui'
+import { ErrorMessage, LoadingCards, PageTitle } from '../components/ui'
+import { badgeFromFriends, setSocialBadge } from '../features/friends/socialBadge'
 import { useAsyncData } from '../hooks/useAsyncData'
-import { FriendsPage } from './FriendsPage'
+import { FriendsPage, type GlobalSummaryData } from './FriendsPage'
 import { RankingPage } from './RankingPage'
 
 /** タブの名前の左に、前の下のメニューと同じアイコン */
@@ -26,57 +28,117 @@ const TABS = [
 type TabId = (typeof TABS)[number]['id']
 const toTab = (value: string | null): TabId => (value === 'ranking' ? 'ranking' : 'friends')
 
-/** 上のまとめ：今週の自分の歩数・全ユーザーでの順位・フレンドの数（読めなければ出さない） */
-function GlobalSummary() {
-  const loader = useCallback(async () => {
-    const [ranking, friends] = await Promise.all([api.getRanking('all'), api.getFriends()])
-    return { ranking, friendCount: friends.friends.length, requestCount: friends.incoming.length }
-  }, [])
-  const { state } = useAsyncData(loader)
-  if (state.status !== 'ready') return null
-  const { ranking, friendCount, requestCount } = state.data
+interface GlobalData {
+  friends: FriendsData
+  /** 全ユーザーのランキング（上のまとめ用。読めなければ null） */
+  ranking: RankingResult | null
+}
+
+/** フレンドとまとめ用のランキングを一緒に読む（まとめとフレンドの一覧が、いつも同じデータになるように） */
+const loadGlobal = async (): Promise<GlobalData> => {
+  const [friends, ranking] = await Promise.all([api.getFriends(), api.getRanking('all').catch(() => null)])
+  return { friends, ranking }
+}
+
+function toSummary(ranking: RankingResult | null): GlobalSummaryData | null {
+  if (!ranking) return null
   const me = ranking.entries.find((e) => e.isMe)
-  const rank = me ? `${me.rank}位` : ranking.me.referenceRank > 0 ? `${ranking.me.referenceRank}位相当` : '—'
-  const items = [
-    { label: '今週の歩数', value: `${ranking.me.weeklySteps.toLocaleString('ja-JP')}歩` },
-    { label: '全ユーザーで', value: rank },
-    { label: 'フレンド', value: `${friendCount}人`, note: requestCount > 0 ? `申請 ${requestCount}件` : undefined },
-  ]
-  return (
-    <dl className="grid grid-cols-3 gap-2" aria-label="今週のまとめ">
-      {items.map((item) => (
-        <div key={item.label} className="rounded-xl border-[3px] border-ink bg-white px-2 py-2 text-center shadow-[0_3px_0_0_var(--color-ink)]">
-          <dt className="text-xs text-ink-soft">{item.label}</dt>
-          <dd className="font-pixel text-base leading-tight break-all min-[400px]:text-lg">{item.value}</dd>
-          {item.note && <dd className="text-[0.65rem] font-bold text-mikan-800">{item.note}</dd>}
-        </div>
-      ))}
-    </dl>
-  )
+  const rank = me?.rank ?? ranking.me.referenceRank
+  const rankLabel = rank > 0 ? `${rank.toLocaleString('ja-JP')}位${me || ranking.me.eligible ? '' : '相当'}` : '—'
+  return { weeklySteps: ranking.me.weeklySteps, rankLabel }
+}
+
+/** 応援を送ったら、今日の回数とこれまでの回数を 1 増やす（読み込み直さない） */
+function addCheer(data: FriendsData, userId: string): FriendsData {
+  return {
+    ...data,
+    friends: data.friends.map((f) =>
+      f.userId === userId ? { ...f, cheersToday: (f.cheersToday ?? 0) + 1, cheersSent: f.cheersSent + 1 } : f,
+    ),
+  }
 }
 
 /** グローバル：フレンドとランキングをまとめた画面（下のメニューの地球） */
 export function GlobalPage() {
   const [params, setParams] = useSearchParams()
   const tab = toTab(params.get('tab'))
+  const { state, reload, refresh, update } = useAsyncData(loadGlobal)
+  const [rankingKey, setRankingKey] = useState(0)
+  const [refreshing, setRefreshing] = useState(false)
+
+  // 読み込んだフレンドの情報で、下のメニューのしるしを合わせる
+  const friendsData = state.status === 'ready' ? state.data.friends : null
+  useEffect(() => {
+    if (friendsData) setSocialBadge(badgeFromFriends(friendsData))
+  }, [friendsData])
+
+  // フレンドの情報が変わったら（承認・ブロックなど）、まとめの順位も裏で読み直す（ブロックで順位が変わるため）
+  const setFriends = useCallback(
+    (friends: FriendsData) => {
+      update((data) => ({ ...data, friends }))
+      void api
+        .getRanking('all')
+        .then((ranking) => update((data) => ({ ...data, ranking })))
+        .catch(() => undefined)
+    },
+    [update],
+  )
+  const onCheered = useCallback((userId: string) => update((data) => ({ ...data, friends: addCheer(data.friends, userId) })), [update])
+  // 届いた応援を見たら、データの「まだ見ていない数」も 0 にする（しるしが上の effect で戻らないように）
+  const onCheersSeen = useCallback(() => update((data) => ({ ...data, friends: { ...data.friends, unseenCheers: 0 } })), [update])
+  const onRefresh = useCallback(async () => {
+    setRefreshing(true)
+    setRankingKey((key) => key + 1)
+    try {
+      await refresh()
+    } finally {
+      setRefreshing(false)
+    }
+  }, [refresh])
+
   return (
     <div className="max-w-3xl space-y-4">
-      <PageTitle lead="フレンドとつながって応援し合ったり、週間歩数のランキングで競ったりできます。">
-        <span className="inline-flex items-center gap-2">
-          <PixelArt width={8} height={8} layers={[NAV_ICONS.globe]} className="text-seto-600" style={{ width: 28, height: 28 }} />
-          グローバル
-        </span>
-      </PageTitle>
-      <GlobalSummary />
-      <Tabs
-        label="グローバルの切り替え"
-        tabs={TABS}
-        active={tab}
-        onChange={(id) => setParams(id === 'friends' ? {} : { tab: id }, { replace: true })}
-        tour="global-tab"
-      >
-        {tab === 'friends' ? <FriendsPage embedded /> : <RankingPage embedded />}
-      </Tabs>
+      <div className="flex items-start justify-between gap-2">
+        <PageTitle lead="フレンドとつながって応援し合ったり、週間歩数のランキングで競ったりできます。画面の一番上で下に引っぱると、最新の情報に更新できます。">
+          <span className="inline-flex items-center gap-2">
+            <PixelArt width={8} height={8} layers={[NAV_ICONS.globe]} className="text-seto-600" style={{ width: 28, height: 28 }} />
+            グローバル
+          </span>
+        </PageTitle>
+        <button
+          type="button"
+          onClick={() => void onRefresh()}
+          disabled={refreshing}
+          aria-label="最新の情報に更新する"
+          className="rpg-button min-h-10 shrink-0 bg-white px-3 text-sm disabled:opacity-60"
+        >
+          <span aria-hidden="true" className={`mr-1 inline-block ${refreshing ? 'animate-spin' : ''}`}>
+            ↻
+          </span>
+          更新
+        </button>
+      </div>
+      <PullToRefresh onRefresh={onRefresh}>
+        <Tabs
+          label="グローバルの切り替え"
+          tabs={TABS}
+          active={tab}
+          onChange={(id) => setParams(id === 'friends' ? {} : { tab: id }, { replace: true })}
+          tour="global-tab"
+        >
+          {tab === 'friends' ? (
+            <>
+              {state.status === 'loading' && <LoadingCards count={3} />}
+              {state.status === 'error' && <ErrorMessage message={state.message} onRetry={reload} />}
+              {state.status === 'ready' && (
+                <FriendsPage data={state.data.friends} summary={toSummary(state.data.ranking)} onChange={setFriends} onCheered={onCheered} onCheersSeen={onCheersSeen} />
+              )}
+            </>
+          ) : (
+            <RankingPage embedded refreshKey={rankingKey} friends={friendsData} onFriendsChange={setFriends} onCheered={onCheered} />
+          )}
+        </Tabs>
+      </PullToRefresh>
     </div>
   )
 }

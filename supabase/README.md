@@ -200,6 +200,8 @@ select public.admin_grant('XXXX-XXXX', false);  -- やめる
 | `tests/017_admin_tools_test.sql` | 017 の動作確認（最後に ROLLBACK）。003〜005 のテストは 017 のあとは通らない | |
 | `migrations/018_name_roles.sql` | 名前とユーザー名で、管理者（名前 admin ＋ 合言葉）・テスト用のアカウント（名前とユーザー名が demo / デモ）になる。`is_tester`、`admin_new_passphrase`。説明は上の「名前とユーザー名で決まるアカウント（018）」 | 手で書いたもの |
 | `tests/018_name_roles_test.sql` | 018 の動作確認（最後に ROLLBACK。合言葉の作り直しも元に戻る） | |
+| `migrations/019_friends_safety.sql` | フレンド機能：届いた応援（`receivedCheers`・`unseenCheers`・`mark_cheers_seen`）、応援の今日の回数（`cheersToday`・`cheerLimit`）、ブロック（`user_blocks`・`block_user`・`unblock_user`）、管理者が名前を直す（`admin_rename_user`）、101 位以下も本当の順位（`get_ranking` の `referenceRank`）、下のメニューのしるし（`get_social_badge`）。**画面（2026-12-09 の feature/global-friends）を公開する前に実行する**。015 を実行し直したら、019 も実行し直す（データ削除の関数を 019 が置き換えているため） | 手で書いたもの |
+| `tests/019_friends_safety_test.sql` | 019 の動作確認（最後に ROLLBACK）。27 項目 | |
 
 - 012（2026-12-04 に本番で実行済み）：実行するまでの歩数はコインでもらい済みなので、みかんポイントはさかのぼって付けない。いままでのコインと、持っている限定アイテムはそのまま。012 のあとに 011 を実行し直すと止まる（チェックインが限定アイテムを無料で配る形に戻るため）
 

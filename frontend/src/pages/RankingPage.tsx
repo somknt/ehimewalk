@@ -1,12 +1,15 @@
-import { useCallback, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router'
-import { api, type RankingEntry, type RankingResult, type RankingScope } from '../api'
+import { api, type CheerReaction, type FriendsData, type RankingEntry, type RankingResult, type RankingScope } from '../api'
 import { Tabs } from '../components/Tabs'
 import { Badge, Card, ErrorMessage, LoadingCards, PageTitle } from '../components/ui'
 import { formatMonthDay } from '../domain/date'
 import { CharacterAvatar } from '../features/character/CharacterAvatar'
 import { CheerButtons } from '../features/friends/CheerButtons'
+import { confirmBlock, DEFAULT_CHEER_LIMIT } from '../features/friends/friendRules'
+import { useAction } from '../hooks/useAction'
 import { useAsyncData } from '../hooks/useAsyncData'
+import { usePopover } from '../hooks/usePopover'
 
 /** オンライン（Supabase）で、実際の利用者のランキングを表示しているか */
 const ONLINE = api.mode !== 'mock'
@@ -29,7 +32,54 @@ const RANK_STYLES: Record<number, string> = {
   3: 'bg-[#d39a6a] text-white',
 }
 
-function RankingRow({ entry, showCheer }: { entry: RankingEntry; showCheer: boolean }) {
+/** 行の「…」：ブロック */
+function RowMenu({ entry, onBlock, disabled }: { entry: RankingEntry; onBlock: () => void; disabled: boolean }) {
+  const { open: popoverOpen, close: closePopover, rootRef: popoverRoot, triggerRef: popoverTrigger, triggerProps: popoverTriggerProps, panelProps: popoverPanelProps } = usePopover()
+  return (
+    <div ref={popoverRoot} className="relative shrink-0">
+      <button
+        ref={popoverTrigger} {...popoverTriggerProps}
+        aria-label={`${entry.username}さんのメニュー`}
+        className="flex size-9 items-center justify-center rounded-full border-2 border-ink/20 bg-white font-bold text-ink-soft"
+      >
+        …
+      </button>
+      {popoverOpen && (
+        <div
+          {...popoverPanelProps}
+          role="menu"
+          className="absolute top-full right-0 z-40 mt-1 w-36 overflow-hidden rounded-xl border-[3px] border-ink bg-white shadow-[0_4px_0_0_var(--color-ink)]"
+        >
+          <button
+            type="button"
+            role="menuitem"
+            disabled={disabled}
+            onClick={() => {
+              closePopover(false)
+              onBlock()
+            }}
+            className="block min-h-11 w-full px-3 text-left text-sm font-bold text-red-700 hover:bg-red-50"
+          >
+            ブロック
+          </button>
+        </div>
+      )}
+    </div>
+  )
+}
+
+function RankingRow({
+  entry,
+  cheer,
+  onBlock,
+  blocking,
+}: {
+  entry: RankingEntry
+  /** フレンドランキングだけ：応援のボタン */
+  cheer?: { sentToday: number; limit: number; onSent?: (userId: string, reaction: CheerReaction) => void }
+  onBlock: (entry: RankingEntry) => void
+  blocking: boolean
+}) {
   return (
     <li className={`rounded-xl border-[3px] p-2.5 ${entry.isMe ? 'border-mikan-600 bg-mikan-50' : 'border-ink/15 bg-white'}`}>
       <div className="flex items-center gap-3">
@@ -48,15 +98,21 @@ function RankingRow({ entry, showCheer }: { entry: RankingEntry; showCheer: bool
           </p>
           <p className="text-sm text-ink-soft">{entry.title}</p>
           {entry.isSample && <span className="text-xs text-ink-soft">サンプル</span>}
+          {/* せまい画面では「…」のぶん名前が細くなるので、歩数は名前の下に出す */}
+          <p className="font-pixel text-lg sm:hidden">
+            {entry.weeklySteps.toLocaleString('ja-JP')}
+            <span className="ml-0.5 text-sm">歩</span>
+          </p>
         </div>
-        <p className="shrink-0 text-right font-pixel text-lg">
+        <p className="hidden shrink-0 text-right font-pixel text-lg sm:block">
           {entry.weeklySteps.toLocaleString('ja-JP')}
           <span className="ml-0.5 text-sm">歩</span>
         </p>
+        {!entry.isMe && <RowMenu entry={entry} onBlock={() => onBlock(entry)} disabled={blocking} />}
       </div>
-      {showCheer && !entry.isMe && (
+      {cheer && !entry.isMe && (
         <div className="mt-2 border-t border-ink/10 pt-2">
-          <CheerButtons userId={entry.userId} />
+          <CheerButtons userId={entry.userId} sentToday={cheer.sentToday} limit={cheer.limit} onSent={cheer.onSent} />
         </div>
       )}
     </li>
@@ -65,13 +121,26 @@ function RankingRow({ entry, showCheer }: { entry: RankingEntry; showCheer: bool
 
 function MyStatus({ result }: { result: RankingResult }) {
   const { me } = result
+  const myEntry = result.entries.find((e) => e.isMe)
+  const rank = myEntry?.rank ?? me.referenceRank
   return (
     <Card className="bg-mikan-50">
-      <p className="text-sm text-ink-soft">あなたの今週の歩数</p>
-      <p className="font-pixel text-3xl">
-        {me.weeklySteps.toLocaleString('ja-JP')}
-        <span className="ml-1 text-lg">歩</span>
-      </p>
+      <div className="flex items-end justify-between gap-3">
+        <div>
+          <p className="text-sm text-ink-soft">あなたの今週の歩数</p>
+          <p className="font-pixel text-3xl">
+            {me.weeklySteps.toLocaleString('ja-JP')}
+            <span className="ml-1 text-lg">歩</span>
+          </p>
+        </div>
+        {me.eligible && rank > 0 && (
+          <p className="text-right">
+            <span className="block text-sm text-ink-soft">いまの順位</span>
+            <span className="font-pixel text-3xl">{rank.toLocaleString('ja-JP')}</span>
+            <span className="ml-0.5 text-lg">位</span>
+          </p>
+        )}
+      </div>
       {me.eligible ? (
         <p className="mt-1 font-bold">{ONLINE ? 'ランキングに参加中です（端末のセンサーで数えた推定の歩数）' : '正式ランキングに参加中です'}</p>
       ) : me.excludedReason === 'not_opted_in' ? (
@@ -84,18 +153,51 @@ function MyStatus({ result }: { result: RankingResult }) {
           {me.excludedReason === 'demo_data'
             ? 'テストで追加した歩数を含むため、正式な順位には入りません'
             : '端末のセンサーで数えた歩数は、不正防止の確認ができるまで正式な順位には入りません'}
-          （参考：<span className="font-bold">{me.referenceRank}位</span>相当）。
+          （参考：<span className="font-bold">{me.referenceRank.toLocaleString('ja-JP')}位</span>相当）。
         </p>
       )}
     </Card>
   )
 }
 
-/** ランキング。embedded のときは、グローバルの画面の中に出す（見出しなし） */
-export function RankingPage({ embedded = false }: { embedded?: boolean }) {
+/**
+ * ランキング。embedded のときは、グローバルの画面の中に出す（見出しなし）。
+ * refreshKey が変わると読み込み直す（引っぱって更新）。friends・onFriendsChange はグローバルの画面が持つフレンドの情報
+ */
+export function RankingPage({
+  embedded = false,
+  refreshKey = 0,
+  friends = null,
+  onFriendsChange,
+  onCheered,
+}: {
+  embedded?: boolean
+  refreshKey?: number
+  friends?: FriendsData | null
+  onFriendsChange?: (data: FriendsData) => void
+  onCheered?: (userId: string, reaction: CheerReaction) => void
+}) {
   const [scope, setScope] = useState<RankingScope>('all')
   const loader = useCallback(() => api.getRanking(scope), [scope])
-  const { state, reload } = useAsyncData(loader)
+  const { state, reload, refresh } = useAsyncData(loader)
+  // 引っぱって更新：refreshKey が変わったら、表示を残したまま読み込み直す
+  const refreshRef = useRef(refresh)
+  useEffect(() => {
+    refreshRef.current = refresh
+  }, [refresh])
+  useEffect(() => {
+    if (refreshKey > 0) void refreshRef.current()
+  }, [refreshKey])
+  const block = useAction(async (entry: RankingEntry) => {
+    const next = await api.blockUser(entry.userId)
+    onFriendsChange?.(next)
+    await refresh()
+  })
+  const onBlock = (entry: RankingEntry) => {
+    if (confirmBlock(entry.username)) void block.run(entry)
+  }
+  const limit = friends?.cheerLimit ?? DEFAULT_CHEER_LIMIT
+  const sentToday = (userId: string) => friends?.friends.find((f) => f.userId === userId)?.cheersToday ?? 0
 
   return (
     <div className="max-w-3xl space-y-4">
@@ -117,6 +219,11 @@ export function RankingPage({ embedded = false }: { embedded?: boolean }) {
                 <h2 className="font-pixel text-lg">{formatMonthDay(state.data.weekStart)}（月）からの週間歩数</h2>
                 {!ONLINE && <Badge tone="gray">サンプル表示</Badge>}
               </div>
+              {block.error && (
+                <p role="alert" className="mb-2 text-sm font-bold text-red-700">
+                  {block.error}
+                </p>
+              )}
               {state.data.entries.length === 0 ? (
                 scope === 'friends' ? (
                   <div>
@@ -131,7 +238,13 @@ export function RankingPage({ embedded = false }: { embedded?: boolean }) {
               ) : (
                 <ol className="space-y-2">
                   {state.data.entries.map((entry) => (
-                    <RankingRow key={entry.userId} entry={entry} showCheer={scope === 'friends'} />
+                    <RankingRow
+                      key={entry.userId}
+                      entry={entry}
+                      cheer={scope === 'friends' ? { sentToday: sentToday(entry.userId), limit, onSent: onCheered } : undefined}
+                      onBlock={onBlock}
+                      blocking={block.pending}
+                    />
                   ))}
                 </ol>
               )}
@@ -139,7 +252,7 @@ export function RankingPage({ embedded = false }: { embedded?: boolean }) {
                 {ONLINE
                   ? '端末のセンサーで数えた歩数（推定値）で並べています。テストで追加した歩数は入りません。'
                   : 'いまはAWS未接続のため、表示確認用の架空のサンプルユーザーを表示しています。'}
-                位置情報や訪問先はランキングに表示しません。
+                位置情報や訪問先はランキングに表示しません。ブロックした人は表示しません。
               </p>
             </Card>
           </div>
