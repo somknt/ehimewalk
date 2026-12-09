@@ -9,6 +9,7 @@ import { getSpot, SPOTS } from '../data/spots'
 import { addDays, formatMonthDay, toJstDateKey, weekdayLabel } from '../domain/date'
 import { BODY_LIMITS, STRIDE_PER_HEIGHT, strideFor, weightFor } from '../domain/health'
 import { MAX_DAILY_GOAL, MIN_DAILY_GOAL, summarizeSteps } from '../domain/steps'
+import { isTesterOnly, setTestMode } from '../features/admin/testMode'
 import { bodySettings, useBodySettings } from '../features/health/bodySettings'
 import { titleName } from '../domain/titles'
 import type { StepRecord, Visit } from '../domain/types'
@@ -58,8 +59,25 @@ function ProfileCard() {
 
   const save = useAction(async () => {
     setSaved(false)
+    const wasAdmin = api.admin !== null
+    const wasTester = isTesterOnly()
+    // 先にユーザー名（名前も一緒に送り、管理者・テスト用のアカウントになるかをサーバーが決める）。
+    // 名前「admin」は管理者にしか保存できないため、名前はそのあとで保存する
+    const next = await api.updateProfile({ username, characterName })
     applyCharacter(await api.updateCharacter({ name: characterName, appearance }))
-    setSession(await api.updateProfile({ username }))
+    setSession(next)
+    if (!wasAdmin && api.admin) {
+      // 管理者になった：管理者ツールを開き直す（各画面のメニューを新しくする）
+      window.location.assign(`${import.meta.env.BASE_URL}admin`)
+      return
+    }
+    if (!wasAdmin && !wasTester && isTesterOnly()) {
+      // テスト用のアカウントになった：テスト用の操作を画面に出して、テスト用ツールを開く
+      setTestMode(true)
+      window.location.assign(`${import.meta.env.BASE_URL}admin`)
+      return
+    }
+    setUsername(next.profile.username)
     setSaved(true)
   })
   const onSubmit = (e: FormEvent) => {
@@ -494,8 +512,12 @@ export function MyPage() {
             tone="bg-mikan-50"
           />
           <MenuItem to="/mypage/settings" icon="settings" label="設定" detail="音・ランキング・データ" tone="bg-seto-50" />
-          {/* 管理者のアカウントだけ */}
-          {api.admin && <MenuItem to="/admin" icon="globe" label="管理者ツール" detail="集計・利用者・テスト" tone="bg-red-50" />}
+          {/* 管理者のアカウントだけ。テスト用のアカウントには、テスト用の操作だけ */}
+          {api.admin ? (
+            <MenuItem to="/admin" icon="globe" label="管理者ツール" detail="集計・利用者・テスト" tone="bg-red-50" />
+          ) : api.demo ? (
+            <MenuItem to="/admin" icon="globe" label="テスト用ツール" detail="歩数・コインの追加・ガイド" tone="bg-red-50" />
+          ) : null}
         </ul>
       </nav>
 

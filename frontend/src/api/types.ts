@@ -158,6 +158,11 @@ export interface OnboardingInput {
 
 export interface ProfilePatch {
   username?: string
+  /**
+   * 保存しない。ユーザー名と一緒に送ると、サーバーが名前の決まりの判定に使う（018）。
+   * 名前「admin」＋ユーザー名「合言葉」で管理者、名前とユーザー名が「demo」「デモ」でテスト用のアカウント
+   */
+  characterName?: string
   dailyGoal?: number
   ehimeRankingOptIn?: boolean
   reduceGachaEffects?: boolean
@@ -453,7 +458,7 @@ export interface AdminDashboard {
 /** フレンドIDで調べた利用者（位置は持っていないので出ない） */
 export interface AdminUserLookup {
   found: boolean
-  profile?: UserProfile & { isDemo?: boolean; isAdmin?: boolean }
+  profile?: UserProfile & { isDemo?: boolean; isAdmin?: boolean; isTester?: boolean }
   balance?: PointBalance
   lastActive?: DateKey | null
   activeDays?: number

@@ -7,7 +7,8 @@ import { tourStore } from './tourStore'
 /** 管理者ツール：操作ガイドを最初から見せる（発表・説明用。テスト用の操作を画面に出してから始める） */
 export function TourReplayCard() {
   const navigate = useNavigate()
-  if (!api.admin) return null
+  // 管理者とテスト用のアカウントだけ（ガイドはテスト用の操作を使う）
+  if (!api.demo) return null
   return (
     <Card className="border-dashed bg-mikan-50">
       <CardTitle aside={<Badge tone="mikan">発表用</Badge>}>操作ガイド</CardTitle>

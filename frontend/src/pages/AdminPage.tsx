@@ -37,16 +37,42 @@ const formatDateTime = (iso: string) =>
     new Date(iso),
   )
 
-/** 管理者ツール（管理者のアカウントだけ。サーバーも管理者かを確かめる） */
+/**
+ * 管理者ツール（管理者のアカウントだけ。サーバーも管理者かを確かめる）。
+ * テスト用のアカウント（名前とユーザー名が demo / デモ）には、テスト用の操作だけを出す（テスト用ツール）
+ */
 export function AdminPage() {
   const admin = api.admin
+  const tester = !admin && api.demo !== null
   return (
     <div className="max-w-3xl space-y-4">
       <Link to="/mypage" className="inline-block font-bold text-seto-700 underline">
         ← マイページへもどる
       </Link>
-      <PageTitle lead="利用のようすの集計、利用者の確認、テスト用の操作">管理者ツール</PageTitle>
-      {admin ? <AdminContent admin={admin} /> : <NotAdminCard />}
+      {tester ? (
+        <>
+          <PageTitle lead="発表や動作確認のための操作です。効くのは自分のアカウントだけです。">テスト用ツール</PageTitle>
+          <TestToolsContent />
+        </>
+      ) : (
+        <>
+          <PageTitle lead="利用のようすの集計、利用者の確認、テスト用の操作">管理者ツール</PageTitle>
+          {admin ? <AdminContent admin={admin} /> : <NotAdminCard />}
+        </>
+      )}
+    </div>
+  )
+}
+
+/** テスト用の操作（管理者のタブ「テスト」と、テスト用のアカウントの画面） */
+function TestToolsContent({ admin }: { admin?: AdminApi }) {
+  return (
+    <div className="space-y-4">
+      <TestModeCard admin={admin} />
+      <DemoToolsCard />
+      <ShowcaseCard />
+      <TourReplayCard />
+      {admin && <AdminRulesCard />}
     </div>
   )
 }
@@ -63,7 +89,7 @@ function NotAdminCard() {
         この端末のフレンドID：<span className="font-pixel tracking-widest">{code}</span>
       </p>
       <p className="mt-1 text-xs text-ink-soft">
-        アカウントは端末（ブラウザ）ごとに別です。この端末を管理者にするときは、Supabase の SQL Editor で次を実行してから、画面を読み込み直してください。
+        アカウントは端末（ブラウザ）ごとに別です。この端末を管理者にするときは、マイページの「名前・見た目を変える」で、キャラクターの名前を「admin」、ユーザー名を合言葉にしてください。または、Supabase の SQL Editor で次を実行してから、画面を読み込み直してください。
       </p>
       <pre className="mt-1 whitespace-pre-wrap break-all rounded-lg bg-ink p-2 text-xs text-white">{`select public.admin_grant('${code}');`}</pre>
       <Link to="/" className="rpg-button mt-3 w-full bg-white">
@@ -98,15 +124,7 @@ function AdminContent({ admin }: { admin: AdminApi }) {
         </div>
       )}
       {tab === 'users' && <UserLookupCard admin={admin} />}
-      {tab === 'test' && (
-        <div className="space-y-4">
-          <TestModeCard admin={admin} />
-          <DemoToolsCard />
-          <ShowcaseCard />
-          <TourReplayCard />
-          <AdminRulesCard />
-        </div>
-      )}
+      {tab === 'test' && <TestToolsContent admin={admin} />}
     </Tabs>
   )
 }
@@ -355,7 +373,8 @@ function UserLookupResult({ result }: { result: AdminUserLookup }) {
         <span className="font-pixel text-xl">{profile.username || '（名前なし）'}</span>
         <span className="font-pixel tracking-widest text-ink-soft">{formatFriendCode(profile.friendCode)}</span>
         {profile.isAdmin && <Badge tone="mikan">管理者</Badge>}
-        {profile.isDemo && !profile.isAdmin && <Badge tone="gray">集計に入れない</Badge>}
+        {profile.isTester && !profile.isAdmin && <Badge tone="seto">テスト用</Badge>}
+        {profile.isDemo && !profile.isAdmin && !profile.isTester && <Badge tone="gray">集計に入れない</Badge>}
         {!profile.onboarded && <Badge tone="gray">キャラ未作成</Badge>}
       </div>
       <dl className="grid grid-cols-2 gap-2">
@@ -393,9 +412,29 @@ function UserLookupResult({ result }: { result: AdminUserLookup }) {
 
 // ---------- テスト用の操作 ----------
 
-function TestModeCard({ admin }: { admin: AdminApi }) {
-  const { session } = useSession()
+/** テスト用の操作を画面に出す切り替え。管理者には ABCD-2345 の受け取りも出す（admin がないテスト用のアカウントには出さない） */
+function TestModeCard({ admin }: { admin?: AdminApi }) {
   const [on] = useState(isTestModeOn)
+  return (
+    <Card className="border-dashed bg-seto-50">
+      <CardTitle aside={<Badge tone="seto">{admin ? '管理者' : 'テスト用'}</Badge>}>テスト用の操作を画面に出す</CardTitle>
+      <Toggle
+        label="ふつうの画面にテスト用の操作を出す"
+        description="ホームの歩数の追加、スポットの「テスト：着いた」、操作ガイドが出ます。この端末だけの設定です。"
+        checked={on}
+        onChange={(checked) => {
+          setTestMode(checked)
+          // 各画面は読み込むときに一度だけ見るため、読み直す
+          window.location.reload()
+        }}
+      />
+      {admin && <PresenterCodeSection admin={admin} />}
+    </Card>
+  )
+}
+
+function PresenterCodeSection({ admin }: { admin: AdminApi }) {
+  const { session } = useSession()
   const take = useAction(async () => {
     await admin.takePresenterCode()
     window.location.reload()
@@ -407,18 +446,6 @@ function TestModeCard({ admin }: { admin: AdminApi }) {
     }
   }
   return (
-    <Card className="border-dashed bg-seto-50">
-      <CardTitle aside={<Badge tone="seto">管理者</Badge>}>テスト用の操作を画面に出す</CardTitle>
-      <Toggle
-        label="ふつうの画面にテスト用の操作を出す"
-        description="ホームの歩数の追加、スポットの「テスト：着いた」、操作ガイドが出ます。この端末だけの設定です。"
-        checked={on}
-        onChange={(checked) => {
-          setTestMode(checked)
-          // 各画面は読み込むときに一度だけ見るため、読み直す
-          window.location.reload()
-        }}
-      />
       <div className="mt-3 border-t border-ink/10 pt-3">
         <p className="text-sm">
           発表用のフレンドID：<span className="font-pixel tracking-widest">ABCD-2345</span>
@@ -436,7 +463,6 @@ function TestModeCard({ admin }: { admin: AdminApi }) {
           </div>
         )}
       </div>
-    </Card>
   )
 }
 
@@ -447,11 +473,17 @@ function AdminRulesCard() {
     <Card>
       <CardTitle>管理者の決まり</CardTitle>
       <ul className="space-y-1.5 text-sm">
-        <li>・管理者にできるのは、Supabase の SQL Editor からだけです（アプリの画面からはできません）。</li>
+        <li>・キャラクターの名前を「admin」、ユーザー名を合言葉にすると管理者になります（キャラクター作成か、マイページの「名前・見た目を変える」）。ユーザー名は「admin」として保存し、合言葉は残しません。</li>
+        <li>・キャラクターの名前とユーザー名を、どちらも「demo」か「デモ」にすると、テスト用のアカウントになります。テスト用の操作だけが使え、集計や利用者は見られません。</li>
         <li>・管理者とテスト用のアカウントの歩数・訪問は、ランキングと集計に入りません。</li>
-        <li>・テスト用の操作（歩数・コインの追加、現地にいるものとしてのチェックイン）は、サーバーが管理者かを確かめてから受け付けます。</li>
+        <li>・テスト用の操作（歩数・コインの追加、現地にいるものとしてのチェックイン）は、サーバーが確かめてから受け付けます。効くのは自分のアカウントだけです。</li>
       </ul>
-      <p className="mt-3 text-sm font-bold">管理者にする / やめる（SQL Editor）</p>
+      <p className="mt-3 text-sm font-bold">合言葉を作る / 使えなくする（SQL Editor）</p>
+      <pre className="mt-1 whitespace-pre-wrap break-all rounded-lg bg-ink p-2 text-xs text-white">
+        {`select public.admin_new_passphrase();\nselect public.admin_new_passphrase(false);`}
+      </pre>
+      <p className="mt-1 text-xs text-ink-soft">作り直すと、前の合言葉は使えなくなります（いまの管理者はそのまま）。</p>
+      <p className="mt-3 text-sm font-bold">フレンドIDで管理者にする / やめる（SQL Editor）</p>
       <pre className="mt-1 whitespace-pre-wrap break-all rounded-lg bg-ink p-2 text-xs text-white">
         {`select public.admin_grant('XXXX-XXXX');\nselect public.admin_grant('XXXX-XXXX', false);`}
       </pre>

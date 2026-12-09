@@ -88,6 +88,9 @@ function withMikan(balance: PointBalance): PointBalance {
   return { ...balance, mikanPoints: Number.isInteger(balance.mikanPoints) ? balance.mikanPoints : 0 }
 }
 
+/** サーバーのプロフィールには、管理者・テスト用のアカウントかも入っている（017・018） */
+type RoleSession = SessionData & { profile: UserProfile & { isAdmin?: boolean; isTester?: boolean } }
+
 interface StepRow {
   step_date: string
   steps: number
@@ -136,8 +139,10 @@ export class SupabaseGameApi implements GameApi {
   private readonly balanceListeners = new Set<BalanceListener>()
   private readonly demoTools: DemoTools
   private authReady: Promise<void> | null = null
-  /** 管理者か（get_session で分かる。テスト用の操作と管理者ツールは管理者にだけ出す。017） */
+  /** 管理者か（get_session で分かる。管理者ツールは管理者にだけ出す。017） */
   private isAdmin = false
+  /** テスト用のアカウントか（名前とユーザー名が demo / デモ。テスト用の操作だけ使える。018） */
+  private isTester = false
   private readonly adminApi: AdminApi
 
   constructor(client: SupabaseClient, options: SupabaseGameApiOptions = {}) {
@@ -149,7 +154,7 @@ export class SupabaseGameApi implements GameApi {
   }
 
   get demo(): DemoTools | null {
-    return this.isAdmin ? this.demoTools : null
+    return this.isAdmin || this.isTester ? this.demoTools : null
   }
 
   get admin(): AdminApi | null {
@@ -222,8 +227,13 @@ export class SupabaseGameApi implements GameApi {
   // ---- プロフィール・キャラクター ----
 
   async getSession(): Promise<SessionData> {
-    const session = await this.rpc<SessionData & { profile: UserProfile & { isAdmin?: boolean } }>('get_session')
+    return this.withRoles(await this.rpc<RoleSession>('get_session'))
+  }
+
+  /** プロフィールから、管理者・テスト用のアカウントかを覚える（サーバーも毎回確かめる） */
+  private withRoles(session: RoleSession): SessionData {
     this.isAdmin = session.profile.isAdmin === true
+    this.isTester = session.profile.isTester === true
     return session
   }
 
@@ -236,19 +246,18 @@ export class SupabaseGameApi implements GameApi {
   }
 
   async completeOnboarding(input: OnboardingInput): Promise<SessionData> {
-    const session = await this.rpc<SessionData & { profile: UserProfile & { isAdmin?: boolean } }>('complete_onboarding', {
+    const session = await this.rpc<RoleSession>('complete_onboarding', {
       p_username: input.username,
       p_character_name: input.characterName,
       p_appearance: input.appearance,
       p_top_item_id: input.topItemId,
       p_bottom_item_id: input.bottomItemId,
     })
-    this.isAdmin = session.profile.isAdmin === true
-    return session
+    return this.withRoles(session)
   }
 
-  updateProfile(patch: ProfilePatch): Promise<SessionData> {
-    return this.rpc<SessionData>('update_profile', { p_patch: patch })
+  async updateProfile(patch: ProfilePatch): Promise<SessionData> {
+    return this.withRoles(await this.rpc<RoleSession>('update_profile', { p_patch: patch }))
   }
 
   updateCharacter(patch: CharacterPatch): Promise<Character> {

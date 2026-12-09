@@ -1,5 +1,5 @@
-// 管理者のテスト用の操作を、ふつうの画面に出すか（管理者ツールの「テスト用の操作を画面に出す」）。
-// 出すのは、管理者のアカウントで、この端末でオンにしたときだけ。ふつうの利用者の画面には、テスト用の操作は出ない
+// テスト用の操作を、ふつうの画面に出すか（管理者ツールの「テスト用の操作を画面に出す」）。
+// 出すのは、管理者かテスト用のアカウントで、この端末でオンにしたときだけ。ふつうの利用者の画面には、テスト用の操作は出ない
 import { api, type DemoTools } from '../../api'
 
 const KEY = 'ewq.admin.testMode'
@@ -22,7 +22,15 @@ export function setTestMode(on: boolean): void {
   }
 }
 
-/** 画面に出すテスト用の操作。管理者でない・オフのときは null（そのときは操作のボタンを出さない） */
+/**
+ * 画面に出すテスト用の操作。管理者・テスト用のアカウントでない、またはオフのときは null（そのときは操作のボタンを出さない）。
+ * api.demo は、管理者とテスト用のアカウント（名前とユーザー名が demo / デモ）のときだけある
+ */
 export function testTools(): DemoTools | null {
-  return api.admin && isTestModeOn() ? api.demo : null
+  return api.demo && isTestModeOn() ? api.demo : null
+}
+
+/** 管理者ではないが、テスト用の操作は使えるアカウント（テスト用のアカウント） */
+export function isTesterOnly(): boolean {
+  return api.demo !== null && api.admin === null
 }

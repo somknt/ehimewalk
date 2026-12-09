@@ -9,7 +9,7 @@ const formatTime = (iso: string) =>
 
 /**
  * 発表・動作確認用のデモ操作（コイン・歩数の追加。歩数はみかんポイントになる）。
- * 管理者ツールにだけ出す（公開版では管理者のアカウントのときだけ api.demo がある。サーバーも管理者かを確かめる）。
+ * 管理者ツール・テスト用ツールにだけ出す（公開版では管理者とテスト用のアカウントのときだけ api.demo がある。サーバーも確かめる）。
  */
 export function DemoToolsCard({ onStepsChanged }: { onStepsChanged?: () => void }) {
   const demo = api.demo
@@ -50,9 +50,9 @@ function DemoToolsPanel({ demo, onStepsChanged }: { demo: DemoTools; onStepsChan
 
   return (
     <Card className="border-dashed bg-seto-50">
-      <CardTitle aside={<Badge tone="seto">管理者</Badge>}>テスト用の操作</CardTitle>
+      <CardTitle aside={<Badge tone="seto">{api.admin ? '管理者' : 'テスト用'}</Badge>}>テスト用の操作</CardTitle>
       <p className="text-sm text-ink-soft">
-        発表や動作確認のための操作です（管理者の自分のアカウントだけに効きます）。ここで追加した歩数は「テストで追加」として区別して記録し、正式ランキングには入りません。
+        発表や動作確認のための操作です（自分のアカウントだけに効きます）。ここで追加した歩数は「テストで追加」として区別して記録し、正式ランキングには入りません。
       </p>
 
       <p className="mt-3 text-sm font-bold">コインを追加</p>
