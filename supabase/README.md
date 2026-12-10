@@ -209,6 +209,8 @@ select public.admin_grant('XXXX-XXXX', false);  -- やめる
 | `tests/022_ehime_gacha_items_test.sql` | 021・022 の動作確認（最後に ROLLBACK）。11 項目 | |
 | `migrations/023_gacha_duplicate_mikan.sql` | ガチャで持っているアイテムが出たとき、コインの変換（いままでどおり）に足して、みかんポイントも付ける（N 2・R 5・SR 15・SSR 50。`gacha_rates.duplicate_mikan_points`）。`draw_gacha` を置き換え、`mikanRefund` を返す。みかんポイントの理由に `gacha_duplicate` を足す。022 のあとに実行する。値は `frontend/src/data/items.ts` の `GACHA_DUPLICATE_MIKAN` と同じ | 手で書いたもの |
 | `tests/023_gacha_duplicate_mikan_test.sql` | 023 の動作確認（最後に ROLLBACK）。10 項目 | |
+| `migrations/024_ur_duplicate_100.sql` | ガチャでウルトラレア（SSR）が重複したときのコインを 50 → 100 にする（変換コインの上限も 50 → 100）。ほかのレア度とみかんポイントは変えない。023 のあとに実行する。値は `frontend/src/data/items.ts` の `GACHA_DUPLICATE_COINS` と同じ | 手で書いたもの |
+| `tests/024_ur_duplicate_100_test.sql` | 024 の動作確認（最後に ROLLBACK）。5 項目 | |
 
 - 012（2026-12-04 に本番で実行済み）：実行するまでの歩数はコインでもらい済みなので、みかんポイントはさかのぼって付けない。いままでのコインと、持っている限定アイテムはそのまま。012 のあとに 011 を実行し直すと止まる（チェックインが限定アイテムを無料で配る形に戻るため）
 

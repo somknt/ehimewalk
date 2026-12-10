@@ -154,7 +154,7 @@ describe('ガチャ', () => {
     ['N', 0.1, 5, 2],
     ['R', 0.7, 15, 5],
     ['SR', 0.95, 30, 15],
-    ['SSR', 0.995, 50, 50],
+    ['SSR', 0.995, 100, 50],
   ] as const)('重複した %s は所持数を増やさず、%s の乱数で %i コインに変換し、みかんポイントを %i 足す', async (rarity, roll, coins, mikan) => {
     const api = createApi(sequence(roll, 0)) // 毎回同じアイテムが出る
     await fund(api, 100)
