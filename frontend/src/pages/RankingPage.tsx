@@ -1,4 +1,4 @@
-import { Fragment, useCallback, useEffect, useRef, useState } from 'react'
+import { Fragment, useCallback, useState } from 'react'
 import { Link } from 'react-router'
 import { api, type CheerReaction, type FriendsData, type RankingEntry, type RankingResult, type RankingScope } from '../api'
 import { Tabs } from '../components/Tabs'
@@ -173,17 +173,15 @@ function MyStatus({ result }: { result: RankingResult }) {
 
 /**
  * ランキング。embedded のときは、グローバルの画面の中に出す（見出しなし）。
- * refreshKey が変わると読み込み直す（引っぱって更新）。friends・onFriendsChange はグローバルの画面が持つフレンドの情報
+ * friends・onFriendsChange はグローバルの画面が持つフレンドの情報
  */
 export function RankingPage({
   embedded = false,
-  refreshKey = 0,
   friends = null,
   onFriendsChange,
   onCheered,
 }: {
   embedded?: boolean
-  refreshKey?: number
   friends?: FriendsData | null
   onFriendsChange?: (data: FriendsData) => void
   onCheered?: (userId: string, reaction: CheerReaction) => void
@@ -196,15 +194,8 @@ export function RankingPage({
     setVisible(FIRST_ROWS)
   }
   const loader = useCallback(() => api.getRanking(scope), [scope])
+  // 引っぱって更新は、useAsyncData が共通のしくみ（AppLayout）で読み直す
   const { state, reload, refresh } = useAsyncData(loader)
-  // 引っぱって更新：refreshKey が変わったら、表示を残したまま読み込み直す
-  const refreshRef = useRef(refresh)
-  useEffect(() => {
-    refreshRef.current = refresh
-  }, [refresh])
-  useEffect(() => {
-    if (refreshKey > 0) void refreshRef.current()
-  }, [refreshKey])
   const block = useAction(async (entry: RankingEntry) => {
     const next = await api.blockUser(entry.userId)
     onFriendsChange?.(next)

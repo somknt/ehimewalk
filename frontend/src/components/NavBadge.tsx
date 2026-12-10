@@ -1,4 +1,17 @@
 import { socialBadgeLabel, useSocialBadge } from '../features/friends/socialBadge'
+import { useBalance } from '../hooks/useBalance'
+
+/** マイページのアイコンに付ける点：今日のログインボーナスをまだ受け取っていないとき */
+export function LoginBonusNavBadge() {
+  const balanceState = useBalance()
+  if (balanceState.status !== 'ready' || balanceState.balance.loginBonusClaimedToday) return null
+  return (
+    <>
+      <span aria-hidden="true" className="absolute -top-0.5 -right-1 size-2.5 rounded-full border-2 border-white bg-mikan-600" />
+      <span className="sr-only">（ログインボーナスを受け取れます）</span>
+    </>
+  )
+}
 
 /**
  * グローバル（地球）のアイコンに付けるしるし。届いた申請は数字、まだ見ていない応援だけなら点。
