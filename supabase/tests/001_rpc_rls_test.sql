@@ -1,7 +1,7 @@
 -- =============================================================================
 -- 001_initial_schema.sql の動作確認（RPC・RLS・二重付与の防止）
 --
--- 使い方：migrations の 001〜012 を実行したあとに、このファイルを SQL Editor に貼って実行する（いちばん新しい規則で確かめる。
+-- 使い方：migrations をすべて（001〜いちばん新しいもの）実行したあとに、このファイルを SQL Editor に貼って実行する（いちばん新しい規則で確かめる。
 --         012 から、歩数はコインではなく、みかんポイント（10 歩 = 1。015 から 100 歩 = 1）。限定アイテムはみかんポイントで交換）。
 -- - 全体を 1 つのトランザクションで実行し、最後に ROLLBACK するので、データは残らない
 -- - 途中で失敗すると「NG: …」というエラーで止まる。最後まで通れば成功（"Success. No rows returned" など）
@@ -165,9 +165,14 @@ select ewq_test.ok(public.equip_item('head', null) -> 'equipped' -> 'head' is nu
 select ewq_test.ok((public.check_in('matsuyama_castle', 33.8456, 132.7656, 10) ->> 'firstVisit')::boolean, '現地でチェックインできる');
 -- 関数の書き込みは、同じ文の中の別の問い合わせからは見えないため、文を分けて確かめる
 select ewq_test.ok(not exists (select 1 from public.inventory where item_id = 'head_castle_kabuto'), 'チェックインだけでは限定アイテムはもらえない');
+-- 交換の前のみかんポイント（023 から、ガチャの重複でもみかんポイントが増えるので、決まった数ではなく直前の値と比べる）
+reset role;
+insert into ewq_test.vals select 'mikan_before_exchange', mikan_points::text from public.coin_balances where user_id = ewq_test.id('a');
+set local role authenticated;
 select ewq_test.ok((public.exchange_spot_item('matsuyama_castle') ->> 'cost')::integer = 60, '訪れたスポットの限定アイテム（SR）を 60 みかんポイントで交換できる');
 select ewq_test.ok(exists (select 1 from public.inventory where item_id = 'head_castle_kabuto')
-                   and (public.get_point_balance() ->> 'mikanPoints')::integer = 663, '交換すると持ち物に入り、ポイントが減る');
+                   and (public.get_point_balance() ->> 'mikanPoints')::integer = ewq_test.v('mikan_before_exchange')::integer - 60,
+                   '交換すると持ち物に入り、ポイントが 60 減る');
 select ewq_test.ok(not (public.check_in('matsuyama_castle', 33.8456, 132.7656, 10) ->> 'firstVisit')::boolean, '2回目は限定アイテムなし');
 select ewq_test.ok((public.check_in('dogo_onsen_honkan', 35.68, 139.76, 10) ->> 'status') = 'too_far', '遠い場所からはチェックインできない');
 select ewq_test.ok((public.check_in('dogo_onsen_honkan', 33.852, 132.7864, 500) ->> 'status') = 'low_accuracy', '誤差が200mを超えると判定しない');
