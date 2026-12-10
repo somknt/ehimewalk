@@ -2,7 +2,7 @@
 
 `frontend/scripts/art/import-art.ts` が、ここから体・顔・髪の画像を作ります。使わなかった髪のシート（ダウンロードの「ピクセルアート髪型オーバーレイ素材集」など 6 枚）は、ここには入れていません。
 
-顔（目・まゆ・ほっぺ・口）は、基準のキャラ `base_boy.png`・`base_girl.png` の顔をそのまま使います。ほかの髪型も、この 2 人の頭の大きさに合わせます。`face_*.png` は今は使っていません（残してあるだけ）。
+基準のキャラ `base_boy.png`・`base_girl.png` は、頭身と頭・顔の大きさの見本です（絵そのものは使いません）。顔は `face_*.png`、髪は `hair_*.png` のシートから切りぬいて、この 2 人の顔と髪の大きさ・位置に合わせます。`hair_long_black.png`・`hair_girl_long_2.png` は今は使っていません（残してあるだけ）。
 
 | ファイル | 元のファイル（ダウンロード） |
 |---|---|
@@ -22,6 +22,9 @@
 | `hair_girl_long_1.png` | 16ビット髪型スプライトシート.png |
 | `hair_girl_long_2.png` | レトロな髪型ピクセルアート素材集.png |
 | `hair_girl_short.png` | 8色ドット絵ヘアスプライトシート.png |
+| `hair_girl_short_2.png` | 8色のボブヘア正面・背面スプライトシート.png |
+| `hair_long_1.png` | ロングヘア8種ピクセルアートスプライトシート.png |
+| `hair_long_2.png` | ツインウェーブヘアのピクセルアート一覧.png |
 
 
 画像を足したり差し替えたりしたら、`frontend` で `npx jiti scripts/art/import-art.ts` を実行します。
