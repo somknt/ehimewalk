@@ -151,22 +151,26 @@ describe('ガチャ', () => {
   })
 
   it.each([
-    ['N', 0.1, 5],
-    ['R', 0.7, 15],
-    ['SR', 0.95, 30],
-    ['SSR', 0.995, 50],
-  ] as const)('重複した %s は所持数を増やさず、%s の乱数で %i コインに変換する', async (rarity, roll, coins) => {
+    ['N', 0.1, 5, 2],
+    ['R', 0.7, 15, 5],
+    ['SR', 0.95, 30, 15],
+    ['SSR', 0.995, 50, 50],
+  ] as const)('重複した %s は所持数を増やさず、%s の乱数で %i コインに変換し、みかんポイントを %i 足す', async (rarity, roll, coins, mikan) => {
     const api = createApi(sequence(roll, 0)) // 毎回同じアイテムが出る
     await fund(api, 100)
+    const mikanBefore = (await api.getPointBalance()).mikanPoints
     const first = await api.drawGacha()
     expect(getItem(first.itemId)?.rarity).toBe(rarity)
+    expect(first).toMatchObject({ isDuplicate: false, refund: 0, mikanRefund: 0 })
     const second = await api.drawGacha()
     expect(second.itemId).toBe(first.itemId)
-    expect(second).toMatchObject({ isDuplicate: true, refund: coins, balance: 100 - 50 - 50 + coins })
+    expect(second).toMatchObject({ isDuplicate: true, refund: coins, mikanRefund: mikan, balance: 100 - 50 - 50 + coins })
     const owned = (await api.getInventory()).filter((i) => i.itemId === first.itemId)
     expect(owned).toHaveLength(1)
-    // 再読み込みしても残高は同じ
-    expect((await createApi().getPointBalance()).balance).toBe(coins)
+    // 再読み込みしても残高は同じ（コインも、みかんポイントも）
+    const reloaded = await createApi().getPointBalance()
+    expect(reloaded.balance).toBe(coins)
+    expect(reloaded.mikanPoints).toBe(mikanBefore + mikan)
   })
 
   it('連打しても残高がマイナスにならない', async () => {
@@ -229,15 +233,15 @@ describe('残高の通知（ヘッダーと各画面で同じ残高を表示す�
     await api.syncSteps() // 変化なし → 通知しない
     await fund(api, 100) // 保存データを直接変える（通知しない）
     await api.drawGacha() // -50
-    await api.drawGacha() // -50 +5（重複）
+    await api.drawGacha() // -50 +5（重複）。みかんポイントも +2（N の重複）
     await api.demo!.addCoins(100)
     off()
     await api.demo!.addCoins(100) // 解除後は通知されない
     expect(seen).toEqual([
       [0, 100],
       [50, 100],
-      [5, 100],
-      [105, 100],
+      [5, 102],
+      [105, 102],
     ])
   })
 })

@@ -610,6 +610,12 @@ export const NORMAL_GACHA_RATES: GachaRates = { N: 0.6, R: 0.3, SR: 0.09, SSR: 0
  */
 export const GACHA_DUPLICATE_COINS: Record<Rarity, number> = { N: 5, R: 15, SR: 30, SSR: 50 }
 
+/**
+ * 持っているアイテムが出たときに、コインに足してもらえるみかんポイント（2026-12-10 決定。コインの変換はそのまま）。
+ * サーバーは supabase/migrations/023_gacha_duplicate_mikan.sql（gacha_rates.duplicate_mikan_points）と同じにする
+ */
+export const GACHA_DUPLICATE_MIKAN: Record<Rarity, number> = { N: 2, R: 5, SR: 15, SSR: 50 }
+
 /** 通常ガチャの対象アイテム（初期衣装と地域限定は出ない） */
 export const NORMAL_GACHA_POOL: readonly ItemMaster[] = items.filter((item) => item.acquisitionType === 'gacha')
 

@@ -1,6 +1,14 @@
 import { describe, expect, it } from 'vitest'
-import { GACHA_DUPLICATE_COINS } from '../data/items'
+import sql023 from '../../../supabase/migrations/023_gacha_duplicate_mikan.sql?raw'
+import { GACHA_DUPLICATE_COINS, GACHA_DUPLICATE_MIKAN } from '../data/items'
 import { pointsForSteps, pointsShortForGacha, pointsToAward } from './points'
+
+describe('ガチャの重複のみかんポイント', () => {
+  it('サーバー（023）と同じ値', () => {
+    const fromSql = Object.fromEntries([...sql023.matchAll(/when '(N|R|SR|SSR)' then (\d+)/g)].map((m) => [m[1], Number(m[2])]))
+    expect(fromSql).toEqual(GACHA_DUPLICATE_MIKAN)
+  })
+})
 
 describe('歩数のみかんポイント', () => {
   it('100歩につき1みかんポイント（端数は切り捨て）', () => {
@@ -32,5 +40,7 @@ describe('歩数のみかんポイント', () => {
     expect(pointsShortForGacha(49)).toBe(1)
     expect(pointsShortForGacha(50)).toBe(0)
     expect(GACHA_DUPLICATE_COINS).toEqual({ N: 5, R: 15, SR: 30, SSR: 50 })
+    // 重複のときは、コインに足してみかんポイントも（2026-12-10 決定）
+    expect(GACHA_DUPLICATE_MIKAN).toEqual({ N: 2, R: 5, SR: 15, SSR: 50 })
   })
 })

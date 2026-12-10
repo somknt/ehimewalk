@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react'
 import type { GachaDrawResult } from '../../api'
+import { MikanIcon } from '../../components/CoinBadge'
 import { RarityBadge } from '../../components/ui'
 import { getItem, RARITY_LABELS } from '../../data/items'
 import { ItemThumbnail } from '../character/ItemThumbnail'
@@ -68,6 +69,12 @@ export function GachaResultCard({ result }: { result: GachaDrawResult }) {
       {result.isDuplicate ? (
         <p className="rounded-xl border-2 border-seto-600 bg-seto-50 px-3 py-2 font-bold text-seto-700">
           重複アイテムを{result.refund}コインに変換しました
+          {result.mikanRefund > 0 && (
+            <span className="mt-1 flex items-center justify-center gap-1 text-mikan-800">
+              <MikanIcon size={18} />
+              みかんポイントも +{result.mikanRefund}
+            </span>
+          )}
           <span className="block text-sm font-normal">（{item.rarity}・すでに持っているアイテムのため、持ち物は増えません）</span>
         </p>
       ) : (
