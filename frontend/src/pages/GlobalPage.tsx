@@ -125,6 +125,7 @@ export function GlobalPage() {
           active={tab}
           onChange={(id) => setParams(id === 'friends' ? {} : { tab: id }, { replace: true })}
           tour="global-tab"
+          swipeable
         >
           {tab === 'friends' ? (
             <>

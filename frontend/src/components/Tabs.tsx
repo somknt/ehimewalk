@@ -1,4 +1,5 @@
-import { useId, type KeyboardEvent, type ReactNode } from 'react'
+import { useId, useState, type KeyboardEvent, type ReactNode } from 'react'
+import { useSwipe } from '../hooks/useSwipe'
 
 export interface TabItem<T extends string> {
   id: T
@@ -13,11 +14,23 @@ interface TabsProps<T extends string> {
   children: ReactNode
   /** 操作ガイドの目印。タブの並びに tour、各タブに「tour-タブのid」を付ける */
   tour?: string
+  /** 中身を左右にスワイプしても切り替える（スマホで縦に長くしないため、ページを横に並べる） */
+  swipeable?: boolean
 }
 
-/** WAI-ARIA のタブ。左右キーでも切り替えられる */
-export function Tabs<T extends string>({ label, tabs, active, onChange, children, tour }: TabsProps<T>) {
+/** WAI-ARIA のタブ。左右キーでも切り替えられる。swipeable なら、中身の左右のスワイプでも */
+export function Tabs<T extends string>({ label, tabs, active, onChange, children, tour, swipeable = false }: TabsProps<T>) {
   const baseId = useId()
+  const indexOf = (id: T) => tabs.findIndex((tab) => tab.id === id)
+  // 切り替えた向き（中身を、その向きからすべり込ませる）。前に出していたタブと比べて決める
+  const [shown, setShown] = useState<{ id: T; dir: 'next' | 'prev' | null }>({ id: active, dir: null })
+  if (shown.id !== active) setShown({ id: active, dir: indexOf(active) > indexOf(shown.id) ? 'next' : 'prev' })
+  const swipe = useSwipe((direction) => {
+    const next = tabs[indexOf(active) + (direction === 'next' ? 1 : -1)]
+    if (!next) return false
+    onChange(next.id)
+    return true
+  })
 
   const onKeyDown = (event: KeyboardEvent<HTMLButtonElement>) => {
     if (event.key !== 'ArrowRight' && event.key !== 'ArrowLeft') return
@@ -62,8 +75,20 @@ export function Tabs<T extends string>({ label, tabs, active, onChange, children
           )
         })}
       </div>
-      <div id={`${baseId}-panel`} role="tabpanel" aria-labelledby={`${baseId}-tab-${active}`} className="mt-4">
-        {children}
+      <div
+        id={`${baseId}-panel`}
+        role="tabpanel"
+        aria-labelledby={`${baseId}-tab-${active}`}
+        className="mt-4"
+        {...(swipeable ? { ...swipe, 'data-swipe-tabs': '' } : {})}
+      >
+        {swipeable && shown.dir ? (
+          <div key={active} className={shown.dir === 'next' ? 'tab-slide-next' : 'tab-slide-prev'}>
+            {children}
+          </div>
+        ) : (
+          children
+        )}
       </div>
     </div>
   )
