@@ -204,6 +204,9 @@ select public.admin_grant('XXXX-XXXX', false);  -- やめる
 | `tests/019_character_gender_test.sql` | 019 の動作確認（最後に ROLLBACK） | |
 | `migrations/020_friends_safety.sql` | フレンド機能：届いた応援（`receivedCheers`・`unseenCheers`・`mark_cheers_seen`）、応援の今日の回数（`cheersToday`・`cheerLimit`）、ブロック（`user_blocks`・`block_user`・`unblock_user`）、管理者が名前を直す（`admin_rename_user`）、101 位以下も本当の順位（`get_ranking` の `referenceRank`）、下のメニューのしるし（`get_social_badge`）。**画面（feature/global-friends）を公開する前に実行する**。015 を実行し直したら、020 も実行し直す（データ削除の関数を 020 が置き換えているため） | 手で書いたもの |
 | `tests/020_friends_safety_test.sql` | 020 の動作確認（最後に ROLLBACK）。27 項目 | |
+| `migrations/021_food_slot.sql` | 装備の種類に「食べ物」（`food`。右手に持つ）を足す。**これだけで 1 回実行する**（enum に足した値は、その実行が終わるまで使えないため、022 とまとめない） | 手で書いたもの |
+| `migrations/022_ehime_gacha_items.sql` | ガチャに愛媛のアイテム 28 種を足す（食べ物 8 種を含む。ガチャは全部で 43 種）。確率と `draw_gacha` は変えない。021 のあとに、別の実行で実行する（021 がまだなら、分かるメッセージで止まる）。名前などは `frontend/src/data/ehimeGachaItems.ts` と同じ | 手で書いたもの |
+| `tests/022_ehime_gacha_items_test.sql` | 021・022 の動作確認（最後に ROLLBACK）。11 項目 | |
 
 - 012（2026-12-04 に本番で実行済み）：実行するまでの歩数はコインでもらい済みなので、みかんポイントはさかのぼって付けない。いままでのコインと、持っている限定アイテムはそのまま。012 のあとに 011 を実行し直すと止まる（チェックインが限定アイテムを無料で配る形に戻るため）
 

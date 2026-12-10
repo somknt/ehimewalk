@@ -32,7 +32,7 @@ function TodayActivity({ steps, goal }: { steps: number; goal: number }) {
       <p className="-mt-1 text-center text-[10px] leading-tight text-ink-soft">
         {activityBasisLabel(a)}
         {measured ? `・センサーで${formatMinutes(a.measuredMinutes)}計測` : '・時間は時速4kmで計算'}（
-        <Link to="/mypage#body" className="underline">
+        <Link to="/mypage?tab=goal#body" className="underline">
           変更
         </Link>
         ）・目標 {goal.toLocaleString('ja-JP')} 歩

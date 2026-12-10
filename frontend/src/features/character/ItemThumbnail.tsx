@@ -49,7 +49,7 @@ export function ItemThumbnail({ item, size = 64 }: { item: ItemMaster; size?: nu
       const layers = [...(visual.back ? [visual.back] : []), MANNEQUIN, visual.front]
       return { width: CHARACTER_WIDTH, height: CHARACTER_HEIGHT, layers, viewBox: focusViewBox(itemLayers) }
     }
-    if (visual.kind === 'pet') return { width: 8, height: 8, layers: [visual.sprite], viewBox: undefined }
+    if (visual.kind === 'pet' || visual.kind === 'food') return { width: 8, height: 8, layers: [visual.sprite], viewBox: undefined }
     return null
   }, [item])
 

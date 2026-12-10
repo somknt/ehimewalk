@@ -1,9 +1,10 @@
 import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react'
-import { Link, useLocation } from 'react-router'
+import { Link, useLocation, useSearchParams } from 'react-router'
 import { api, type ActivitySummary } from '../api'
 import { TextField, Toggle } from '../components/forms'
 import { NAV_ICONS, type NavIconName } from '../components/icons'
 import { PixelArt } from '../components/PixelArt'
+import { Tabs } from '../components/Tabs'
 import { Badge, Card, CardTitle, ErrorMessage, LoadingCards, PageTitle } from '../components/ui'
 import { getSpot, SPOTS } from '../data/spots'
 import { addDays, formatMonthDay, toJstDateKey, weekdayLabel } from '../domain/date'
@@ -24,6 +25,18 @@ import { SoundSettingsCard } from '../features/sound/SoundControls'
 import { useAction } from '../hooks/useAction'
 import { useAsyncData } from '../hooks/useAsyncData'
 import { useSession } from '../session/sessionContext'
+
+/** マイページの 4 つのページ。1 枚目にキャラクター、目標・称号・記録は次のページ */
+const MYPAGE_TABS = [
+  { id: 'character', label: 'キャラクター' },
+  // 歩数の目標と、からだの情報（歩幅・体重。歩いた距離やカロリーの計算に使う）
+  { id: 'goal', label: '目標' },
+  { id: 'titles', label: '称号' },
+  { id: 'records', label: '記録' },
+] as const
+type MyPageTab = (typeof MYPAGE_TABS)[number]['id']
+const toMyPageTab = (value: string | null): MyPageTab =>
+  MYPAGE_TABS.find((t) => t.id === value)?.id ?? 'character'
 
 const GOAL_PRESETS = [4000, 6000, 8000, 10000]
 const SOURCE_LABELS: Record<StepRecord['source'], string> = {
@@ -471,6 +484,9 @@ interface MyPageData {
 
 export function MyPage() {
   const { session, setSession } = useSession()
+  // どのページ（タブ）を出すか。URL に残して、ほかの画面から戻ってきても同じページにする
+  const [params, setParams] = useSearchParams()
+  const tab = toMyPageTab(params.get('tab'))
   const loader = useCallback(async (): Promise<MyPageData> => {
     const today = toJstDateKey()
     const [fresh, records, visits, activity] = await Promise.all([
@@ -503,7 +519,7 @@ export function MyPage() {
 
       {/* メニュー */}
       <nav aria-label="マイページのメニュー">
-        <ul className="grid grid-cols-2 gap-3 md:grid-cols-3">
+        <ul className="grid grid-cols-3 gap-2 sm:gap-3">
           <MenuItem
             to="/mypage/zukan"
             icon="zukan"
@@ -522,37 +538,57 @@ export function MyPage() {
         </ul>
       </nav>
 
-      {/* 管理者とテスト用のアカウントだけ：デモモードの切り替え */}
-      {api.demo && <DemoModeCard />}
+      {/* 縦に長くしないよう、3 つのページ（タブ。左右のスワイプでも切り替え）に分ける */}
+      <Tabs
+        label="マイページの切り替え"
+        tabs={MYPAGE_TABS}
+        active={tab}
+        onChange={(id) => setParams(id === 'character' ? {} : { tab: id }, { replace: true })}
+        tour="mypage-tab"
+        swipeable
+      >
+        {tab === 'character' && (
+          <div className="grid gap-4 md:grid-cols-2 md:items-start">
+            {/* キャラクター（以前はホームにあった）。ひとことは今日の歩数から決める */}
+            <div className="space-y-4">
+              <CharacterStage
+                character={session.character}
+                profile={session.profile}
+                steps={summarizeSteps(state.status === 'ready' ? state.data.records : [], toJstDateKey(), session.profile.dailyGoal)}
+              />
+              <Link to="/gacha/wardrobe" className="rpg-button w-full bg-seto-300">
+                着せ替えする
+              </Link>
+            </div>
+            <ProfileCard />
+          </div>
+        )}
+        {tab === 'goal' && (
+          <div className="grid gap-4 md:grid-cols-2 md:items-start">
+            <GoalCard />
+            <BodyCard />
+          </div>
+        )}
+        {tab === 'titles' && <TitlesCard />}
+        {tab === 'records' && (
+          <div className="space-y-4">
+            {state.status === 'loading' && <LoadingCards count={2} />}
+            {state.status === 'error' && <ErrorMessage message={state.message} onRetry={reload} />}
+            {state.status === 'ready' && (
+              <>
+                <ActivityCard activity={state.data.activity} />
+                <div className="grid gap-4 md:grid-cols-2 md:items-start">
+                  <StepHistoryCard records={state.data.records} goal={session.profile.dailyGoal} />
+                  <VisitHistoryCard visits={state.data.visits} />
+                </div>
+              </>
+            )}
+          </div>
+        )}
+      </Tabs>
 
-      <div className="grid gap-4 md:grid-cols-2 md:items-start">
-        <div className="space-y-4">
-          {/* キャラクター（以前はホームにあった）。ひとことは今日の歩数から決める */}
-          <CharacterStage
-            character={session.character}
-            profile={session.profile}
-            steps={summarizeSteps(state.status === 'ready' ? state.data.records : [], toJstDateKey(), session.profile.dailyGoal)}
-          />
-          <Link to="/gacha/wardrobe" className="rpg-button w-full bg-seto-300">
-            着せ替えする
-          </Link>
-          <ProfileCard />
-          <GoalCard />
-          <BodyCard />
-          <TitlesCard />
-        </div>
-        <div className="space-y-4">
-          {state.status === 'loading' && <LoadingCards count={2} />}
-          {state.status === 'error' && <ErrorMessage message={state.message} onRetry={reload} />}
-          {state.status === 'ready' && (
-            <>
-              <ActivityCard activity={state.data.activity} />
-              <StepHistoryCard records={state.data.records} goal={session.profile.dailyGoal} />
-              <VisitHistoryCard visits={state.data.visits} />
-            </>
-          )}
-        </div>
-      </div>
+      {/* 管理者とテスト用のアカウントだけ：デモモードの切り替え（ページの切り替えより下に置き、ふだんの表示を押し下げない） */}
+      {api.demo && <DemoModeCard />}
     </div>
   )
 }
@@ -588,13 +624,18 @@ function MenuItem({
 }) {
   return (
     <li>
-      <Link to={to} data-tour={tour} className={`rpg-card flex items-center gap-3 p-3 hover:-translate-y-0.5 ${tone}`}>
-        <span className="flex size-12 shrink-0 items-center justify-center rounded-xl border-2 border-ink bg-white text-mikan-700">
-          <PixelArt width={8} height={8} layers={[NAV_ICONS[icon]]} style={{ width: 30, height: 30 }} />
+      {/* スマホでは縦に小さく（3 つを 1 行に並べる）。広い画面では横に並べる */}
+      <Link
+        to={to}
+        data-tour={tour}
+        className={`rpg-card flex h-full flex-col items-center gap-1 p-2 text-center hover:-translate-y-0.5 sm:flex-row sm:gap-3 sm:p-3 sm:text-left ${tone}`}
+      >
+        <span className="flex size-10 shrink-0 items-center justify-center rounded-xl border-2 border-ink bg-white text-mikan-700 sm:size-12">
+          <PixelArt width={8} height={8} layers={[NAV_ICONS[icon]]} style={{ width: 26, height: 26 }} />
         </span>
         <span className="min-w-0">
-          <span className="block font-pixel text-lg">{label}</span>
-          <span className="block text-xs text-ink-soft">{detail}</span>
+          <span className="block font-pixel text-sm leading-tight sm:text-lg">{label}</span>
+          <span className="hidden text-xs text-ink-soft sm:block">{detail}</span>
         </span>
       </Link>
     </li>

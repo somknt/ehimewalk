@@ -101,15 +101,33 @@ function artNames(character: Character) {
 const FRONT_ORDER: readonly EquipSlot[] = ['bottom', 'shoes', 'top']
 const OVER_HAIR_ORDER: readonly EquipSlot[] = ['head', 'accessory']
 
+/** 食べ物の 1 ドットの大きさ（viewBox の単位。8 ドットで 3.6） */
+const FOOD_SCALE = 0.45
 /**
- * 描く順（下から）：装備の後ろ → 後ろ髪 → 体 → 顔 → 下半身 → 靴 → 上半身 → 前髪 → 頭 → アクセサリー。
+ * 右手（キャラクターから見て右＝画面の左）の位置（viewBox の単位）。
+ * art：新しい体の絵の手のひら。pixels：いままでのドット絵の腕の先
+ */
+const RIGHT_HAND = { art: { x: 4.0, y: 15.7 }, pixels: { x: 3.5, y: 17.2 } } as const
+
+/** 右手に持つ食べ物。手が絵の下の方に重なるように、少し上にずらす */
+function foodLayer(character: Character, hand: { x: number; y: number }): SceneLayer[] {
+  const food = getItem(character.equipped.food)
+  if (food?.visual.kind !== 'food') return []
+  return [{ kind: 'pixels', layer: food.visual.sprite, a: FOOD_SCALE, d: FOOD_SCALE, e: hand.x - 4 * FOOD_SCALE, f: hand.y - 5 * FOOD_SCALE }]
+}
+
+/**
+ * 描く順（下から）：装備の後ろ → 後ろ髪 → 体 → 顔 → 下半身 → 靴 → 上半身 → 前髪 → 頭 → アクセサリー → 右手の食べ物。
  * 背景とペットは、ここでは描かない（CharacterAvatar が描く）
  */
 export function buildCharacterScene(character: Character): SceneLayer[] {
   const names = artNames(character)
   if (!names) {
     // 画像がない組み合わせは、いままでのドット絵
-    return buildCharacterLayers(character).map((layer) => ({ kind: 'pixels', layer, a: 1, d: 1, e: 0, f: 0 }))
+    return [
+      ...buildCharacterLayers(character).map((layer): SceneLayer => ({ kind: 'pixels', layer, a: 1, d: 1, e: 0, f: 0 })),
+      ...foodLayer(character, RIGHT_HAND.pixels),
+    ]
   }
   const item = (slot: EquipSlot) => getItem(character.equipped[slot])
   const slots = Object.keys(character.equipped) as EquipSlot[]
@@ -121,6 +139,7 @@ export function buildCharacterScene(character: Character): SceneLayer[] {
     ...FRONT_ORDER.flatMap((slot) => itemLayers(item(slot), 'front')),
     image(names.hairFront),
     ...OVER_HAIR_ORDER.flatMap((slot) => itemLayers(item(slot), 'front')),
+    ...foodLayer(character, RIGHT_HAND.art),
   ]
 }
 

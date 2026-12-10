@@ -266,3 +266,29 @@
     transition: none;
   }
 }
+
+/* スワイプできるタブ：切り替えた向きから、中身がすべり込む */
+@keyframes tab-slide-next {
+  from {
+    opacity: 0;
+    transform: translateX(32px);
+  }
+}
+@keyframes tab-slide-prev {
+  from {
+    opacity: 0;
+    transform: translateX(-32px);
+  }
+}
+.tab-slide-next {
+  animation: tab-slide-next 0.2s ease-out;
+}
+.tab-slide-prev {
+  animation: tab-slide-prev 0.2s ease-out;
+}
+@media (prefers-reduced-motion: reduce) {
+  .tab-slide-next,
+  .tab-slide-prev {
+    animation: none;
+  }
+}
