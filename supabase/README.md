@@ -207,6 +207,8 @@ select public.admin_grant('XXXX-XXXX', false);  -- やめる
 | `migrations/021_food_slot.sql` | 装備の種類に「食べ物」（`food`。右手に持つ）を足す。**これだけで 1 回実行する**（enum に足した値は、その実行が終わるまで使えないため、022 とまとめない） | 手で書いたもの |
 | `migrations/022_ehime_gacha_items.sql` | ガチャに愛媛のアイテム 28 種を足す（食べ物 8 種を含む。ガチャは全部で 43 種）。確率と `draw_gacha` は変えない。021 のあとに、別の実行で実行する（021 がまだなら、分かるメッセージで止まる）。名前などは `frontend/src/data/ehimeGachaItems.ts` と同じ | 手で書いたもの |
 | `tests/022_ehime_gacha_items_test.sql` | 021・022 の動作確認（最後に ROLLBACK）。11 項目 | |
+| `migrations/023_gacha_duplicate_mikan.sql` | ガチャで持っているアイテムが出たとき、コインの変換（いままでどおり）に足して、みかんポイントも付ける（N 2・R 5・SR 15・SSR 50。`gacha_rates.duplicate_mikan_points`）。`draw_gacha` を置き換え、`mikanRefund` を返す。みかんポイントの理由に `gacha_duplicate` を足す。022 のあとに実行する。値は `frontend/src/data/items.ts` の `GACHA_DUPLICATE_MIKAN` と同じ | 手で書いたもの |
+| `tests/023_gacha_duplicate_mikan_test.sql` | 023 の動作確認（最後に ROLLBACK）。10 項目 | |
 
 - 012（2026-12-04 に本番で実行済み）：実行するまでの歩数はコインでもらい済みなので、みかんポイントはさかのぼって付けない。いままでのコインと、持っている限定アイテムはそのまま。012 のあとに 011 を実行し直すと止まる（チェックインが限定アイテムを無料で配る形に戻るため）
 
