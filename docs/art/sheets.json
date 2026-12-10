@@ -1,0 +1,2329 @@
+{
+ "note": "build-art-prompts.ts が作った一覧（手で直さない）。cut-sprite-sheets.ts が使う。file は frontend/public/art/ から",
+ "sheet": {
+  "w": 1536,
+  "h": 1024,
+  "cols": 4,
+  "rows": 2
+ },
+ "cell": {
+  "w": 384,
+  "h": 512
+ },
+ "key": "#FF00FF",
+ "dotPx": 8,
+ "characterBox": {
+  "x": 64,
+  "y": 112,
+  "w": 256,
+  "h": 352
+ },
+ "sheets": [
+  {
+   "id": "sheet_01",
+   "cells": [
+    {
+     "index": 1,
+     "file": "base/base_boy.png",
+     "layer": "base_reference",
+     "keyOut": true,
+     "gender": "boy"
+    },
+    {
+     "index": 2,
+     "file": "base/base_girl.png",
+     "layer": "base_reference",
+     "keyOut": true,
+     "gender": "girl"
+    }
+   ]
+  },
+  {
+   "id": "sheet_02",
+   "cells": [
+    {
+     "index": 1,
+     "file": "base/body_boy_light.png",
+     "layer": "body",
+     "keyOut": true,
+     "gender": "boy"
+    },
+    {
+     "index": 2,
+     "file": "base/body_boy_medium.png",
+     "layer": "body",
+     "keyOut": true,
+     "gender": "boy"
+    },
+    {
+     "index": 3,
+     "file": "base/body_boy_tan.png",
+     "layer": "body",
+     "keyOut": true,
+     "gender": "boy"
+    },
+    {
+     "index": 4,
+     "file": "base/body_boy_deep.png",
+     "layer": "body",
+     "keyOut": true,
+     "gender": "boy"
+    },
+    {
+     "index": 5,
+     "file": "base/face_boy_brown.png",
+     "layer": "face",
+     "keyOut": true,
+     "gender": "boy"
+    },
+    {
+     "index": 6,
+     "file": "base/face_boy_black.png",
+     "layer": "face",
+     "keyOut": true,
+     "gender": "boy"
+    },
+    {
+     "index": 7,
+     "file": "base/face_boy_blue.png",
+     "layer": "face",
+     "keyOut": true,
+     "gender": "boy"
+    },
+    {
+     "index": 8,
+     "file": "base/face_boy_green.png",
+     "layer": "face",
+     "keyOut": true,
+     "gender": "boy"
+    }
+   ]
+  },
+  {
+   "id": "sheet_03",
+   "cells": [
+    {
+     "index": 1,
+     "file": "base/body_girl_light.png",
+     "layer": "body",
+     "keyOut": true,
+     "gender": "girl"
+    },
+    {
+     "index": 2,
+     "file": "base/body_girl_medium.png",
+     "layer": "body",
+     "keyOut": true,
+     "gender": "girl"
+    },
+    {
+     "index": 3,
+     "file": "base/body_girl_tan.png",
+     "layer": "body",
+     "keyOut": true,
+     "gender": "girl"
+    },
+    {
+     "index": 4,
+     "file": "base/body_girl_deep.png",
+     "layer": "body",
+     "keyOut": true,
+     "gender": "girl"
+    },
+    {
+     "index": 5,
+     "file": "base/face_girl_brown.png",
+     "layer": "face",
+     "keyOut": true,
+     "gender": "girl"
+    },
+    {
+     "index": 6,
+     "file": "base/face_girl_black.png",
+     "layer": "face",
+     "keyOut": true,
+     "gender": "girl"
+    },
+    {
+     "index": 7,
+     "file": "base/face_girl_blue.png",
+     "layer": "face",
+     "keyOut": true,
+     "gender": "girl"
+    },
+    {
+     "index": 8,
+     "file": "base/face_girl_green.png",
+     "layer": "face",
+     "keyOut": true,
+     "gender": "girl"
+    }
+   ]
+  },
+  {
+   "id": "sheet_04",
+   "cells": [
+    {
+     "index": 1,
+     "file": "hair/hair_boy_short_black_front.png",
+     "layer": "hair_front",
+     "keyOut": true,
+     "gender": "boy"
+    },
+    {
+     "index": 2,
+     "file": "hair/hair_boy_short_brown_front.png",
+     "layer": "hair_front",
+     "keyOut": true,
+     "gender": "boy"
+    },
+    {
+     "index": 3,
+     "file": "hair/hair_boy_short_mikan_front.png",
+     "layer": "hair_front",
+     "keyOut": true,
+     "gender": "boy"
+    },
+    {
+     "index": 4,
+     "file": "hair/hair_boy_short_blonde_front.png",
+     "layer": "hair_front",
+     "keyOut": true,
+     "gender": "boy"
+    },
+    {
+     "index": 5,
+     "file": "hair/hair_boy_short_seto_front.png",
+     "layer": "hair_front",
+     "keyOut": true,
+     "gender": "boy"
+    },
+    {
+     "index": 6,
+     "file": "hair/hair_boy_short_pink_front.png",
+     "layer": "hair_front",
+     "keyOut": true,
+     "gender": "boy"
+    },
+    {
+     "index": 7,
+     "file": "hair/hair_boy_bob_black_front.png",
+     "layer": "hair_front",
+     "keyOut": true,
+     "gender": "boy"
+    },
+    {
+     "index": 8,
+     "file": "hair/hair_boy_bob_black_back.png",
+     "layer": "hair_back",
+     "keyOut": true,
+     "gender": "boy"
+    }
+   ]
+  },
+  {
+   "id": "sheet_05",
+   "cells": [
+    {
+     "index": 1,
+     "file": "hair/hair_boy_bob_brown_front.png",
+     "layer": "hair_front",
+     "keyOut": true,
+     "gender": "boy"
+    },
+    {
+     "index": 2,
+     "file": "hair/hair_boy_bob_brown_back.png",
+     "layer": "hair_back",
+     "keyOut": true,
+     "gender": "boy"
+    },
+    {
+     "index": 3,
+     "file": "hair/hair_boy_bob_mikan_front.png",
+     "layer": "hair_front",
+     "keyOut": true,
+     "gender": "boy"
+    },
+    {
+     "index": 4,
+     "file": "hair/hair_boy_bob_mikan_back.png",
+     "layer": "hair_back",
+     "keyOut": true,
+     "gender": "boy"
+    },
+    {
+     "index": 5,
+     "file": "hair/hair_boy_bob_blonde_front.png",
+     "layer": "hair_front",
+     "keyOut": true,
+     "gender": "boy"
+    },
+    {
+     "index": 6,
+     "file": "hair/hair_boy_bob_blonde_back.png",
+     "layer": "hair_back",
+     "keyOut": true,
+     "gender": "boy"
+    },
+    {
+     "index": 7,
+     "file": "hair/hair_boy_bob_seto_front.png",
+     "layer": "hair_front",
+     "keyOut": true,
+     "gender": "boy"
+    },
+    {
+     "index": 8,
+     "file": "hair/hair_boy_bob_seto_back.png",
+     "layer": "hair_back",
+     "keyOut": true,
+     "gender": "boy"
+    }
+   ]
+  },
+  {
+   "id": "sheet_06",
+   "cells": [
+    {
+     "index": 1,
+     "file": "hair/hair_boy_bob_pink_front.png",
+     "layer": "hair_front",
+     "keyOut": true,
+     "gender": "boy"
+    },
+    {
+     "index": 2,
+     "file": "hair/hair_boy_bob_pink_back.png",
+     "layer": "hair_back",
+     "keyOut": true,
+     "gender": "boy"
+    },
+    {
+     "index": 3,
+     "file": "hair/hair_boy_long_black_front.png",
+     "layer": "hair_front",
+     "keyOut": true,
+     "gender": "boy"
+    },
+    {
+     "index": 4,
+     "file": "hair/hair_boy_long_black_back.png",
+     "layer": "hair_back",
+     "keyOut": true,
+     "gender": "boy"
+    },
+    {
+     "index": 5,
+     "file": "hair/hair_boy_long_brown_front.png",
+     "layer": "hair_front",
+     "keyOut": true,
+     "gender": "boy"
+    },
+    {
+     "index": 6,
+     "file": "hair/hair_boy_long_brown_back.png",
+     "layer": "hair_back",
+     "keyOut": true,
+     "gender": "boy"
+    },
+    {
+     "index": 7,
+     "file": "hair/hair_boy_long_mikan_front.png",
+     "layer": "hair_front",
+     "keyOut": true,
+     "gender": "boy"
+    },
+    {
+     "index": 8,
+     "file": "hair/hair_boy_long_mikan_back.png",
+     "layer": "hair_back",
+     "keyOut": true,
+     "gender": "boy"
+    }
+   ]
+  },
+  {
+   "id": "sheet_07",
+   "cells": [
+    {
+     "index": 1,
+     "file": "hair/hair_boy_long_blonde_front.png",
+     "layer": "hair_front",
+     "keyOut": true,
+     "gender": "boy"
+    },
+    {
+     "index": 2,
+     "file": "hair/hair_boy_long_blonde_back.png",
+     "layer": "hair_back",
+     "keyOut": true,
+     "gender": "boy"
+    },
+    {
+     "index": 3,
+     "file": "hair/hair_boy_long_seto_front.png",
+     "layer": "hair_front",
+     "keyOut": true,
+     "gender": "boy"
+    },
+    {
+     "index": 4,
+     "file": "hair/hair_boy_long_seto_back.png",
+     "layer": "hair_back",
+     "keyOut": true,
+     "gender": "boy"
+    },
+    {
+     "index": 5,
+     "file": "hair/hair_boy_long_pink_front.png",
+     "layer": "hair_front",
+     "keyOut": true,
+     "gender": "boy"
+    },
+    {
+     "index": 6,
+     "file": "hair/hair_boy_long_pink_back.png",
+     "layer": "hair_back",
+     "keyOut": true,
+     "gender": "boy"
+    },
+    {
+     "index": 7,
+     "file": "hair/hair_girl_short_black_front.png",
+     "layer": "hair_front",
+     "keyOut": true,
+     "gender": "girl"
+    },
+    {
+     "index": 8,
+     "file": "hair/hair_girl_short_brown_front.png",
+     "layer": "hair_front",
+     "keyOut": true,
+     "gender": "girl"
+    }
+   ]
+  },
+  {
+   "id": "sheet_08",
+   "cells": [
+    {
+     "index": 1,
+     "file": "hair/hair_girl_short_mikan_front.png",
+     "layer": "hair_front",
+     "keyOut": true,
+     "gender": "girl"
+    },
+    {
+     "index": 2,
+     "file": "hair/hair_girl_short_blonde_front.png",
+     "layer": "hair_front",
+     "keyOut": true,
+     "gender": "girl"
+    },
+    {
+     "index": 3,
+     "file": "hair/hair_girl_short_seto_front.png",
+     "layer": "hair_front",
+     "keyOut": true,
+     "gender": "girl"
+    },
+    {
+     "index": 4,
+     "file": "hair/hair_girl_short_pink_front.png",
+     "layer": "hair_front",
+     "keyOut": true,
+     "gender": "girl"
+    },
+    {
+     "index": 5,
+     "file": "hair/hair_girl_bob_black_front.png",
+     "layer": "hair_front",
+     "keyOut": true,
+     "gender": "girl"
+    },
+    {
+     "index": 6,
+     "file": "hair/hair_girl_bob_black_back.png",
+     "layer": "hair_back",
+     "keyOut": true,
+     "gender": "girl"
+    },
+    {
+     "index": 7,
+     "file": "hair/hair_girl_bob_brown_front.png",
+     "layer": "hair_front",
+     "keyOut": true,
+     "gender": "girl"
+    },
+    {
+     "index": 8,
+     "file": "hair/hair_girl_bob_brown_back.png",
+     "layer": "hair_back",
+     "keyOut": true,
+     "gender": "girl"
+    }
+   ]
+  },
+  {
+   "id": "sheet_09",
+   "cells": [
+    {
+     "index": 1,
+     "file": "hair/hair_girl_bob_mikan_front.png",
+     "layer": "hair_front",
+     "keyOut": true,
+     "gender": "girl"
+    },
+    {
+     "index": 2,
+     "file": "hair/hair_girl_bob_mikan_back.png",
+     "layer": "hair_back",
+     "keyOut": true,
+     "gender": "girl"
+    },
+    {
+     "index": 3,
+     "file": "hair/hair_girl_bob_blonde_front.png",
+     "layer": "hair_front",
+     "keyOut": true,
+     "gender": "girl"
+    },
+    {
+     "index": 4,
+     "file": "hair/hair_girl_bob_blonde_back.png",
+     "layer": "hair_back",
+     "keyOut": true,
+     "gender": "girl"
+    },
+    {
+     "index": 5,
+     "file": "hair/hair_girl_bob_seto_front.png",
+     "layer": "hair_front",
+     "keyOut": true,
+     "gender": "girl"
+    },
+    {
+     "index": 6,
+     "file": "hair/hair_girl_bob_seto_back.png",
+     "layer": "hair_back",
+     "keyOut": true,
+     "gender": "girl"
+    },
+    {
+     "index": 7,
+     "file": "hair/hair_girl_bob_pink_front.png",
+     "layer": "hair_front",
+     "keyOut": true,
+     "gender": "girl"
+    },
+    {
+     "index": 8,
+     "file": "hair/hair_girl_bob_pink_back.png",
+     "layer": "hair_back",
+     "keyOut": true,
+     "gender": "girl"
+    }
+   ]
+  },
+  {
+   "id": "sheet_10",
+   "cells": [
+    {
+     "index": 1,
+     "file": "hair/hair_girl_long_black_front.png",
+     "layer": "hair_front",
+     "keyOut": true,
+     "gender": "girl"
+    },
+    {
+     "index": 2,
+     "file": "hair/hair_girl_long_black_back.png",
+     "layer": "hair_back",
+     "keyOut": true,
+     "gender": "girl"
+    },
+    {
+     "index": 3,
+     "file": "hair/hair_girl_long_brown_front.png",
+     "layer": "hair_front",
+     "keyOut": true,
+     "gender": "girl"
+    },
+    {
+     "index": 4,
+     "file": "hair/hair_girl_long_brown_back.png",
+     "layer": "hair_back",
+     "keyOut": true,
+     "gender": "girl"
+    },
+    {
+     "index": 5,
+     "file": "hair/hair_girl_long_mikan_front.png",
+     "layer": "hair_front",
+     "keyOut": true,
+     "gender": "girl"
+    },
+    {
+     "index": 6,
+     "file": "hair/hair_girl_long_mikan_back.png",
+     "layer": "hair_back",
+     "keyOut": true,
+     "gender": "girl"
+    },
+    {
+     "index": 7,
+     "file": "hair/hair_girl_long_blonde_front.png",
+     "layer": "hair_front",
+     "keyOut": true,
+     "gender": "girl"
+    },
+    {
+     "index": 8,
+     "file": "hair/hair_girl_long_blonde_back.png",
+     "layer": "hair_back",
+     "keyOut": true,
+     "gender": "girl"
+    }
+   ]
+  },
+  {
+   "id": "sheet_11",
+   "cells": [
+    {
+     "index": 1,
+     "file": "hair/hair_girl_long_seto_front.png",
+     "layer": "hair_front",
+     "keyOut": true,
+     "gender": "girl"
+    },
+    {
+     "index": 2,
+     "file": "hair/hair_girl_long_seto_back.png",
+     "layer": "hair_back",
+     "keyOut": true,
+     "gender": "girl"
+    },
+    {
+     "index": 3,
+     "file": "hair/hair_girl_long_pink_front.png",
+     "layer": "hair_front",
+     "keyOut": true,
+     "gender": "girl"
+    },
+    {
+     "index": 4,
+     "file": "hair/hair_girl_long_pink_back.png",
+     "layer": "hair_back",
+     "keyOut": true,
+     "gender": "girl"
+    }
+   ]
+  },
+  {
+   "id": "sheet_12",
+   "cells": [
+    {
+     "index": 1,
+     "file": "items/top_adventure_tee_boy.png",
+     "layer": "item_front",
+     "keyOut": true,
+     "itemId": "top_adventure_tee",
+     "gender": "boy"
+    },
+    {
+     "index": 2,
+     "file": "items/top_adventure_tee_girl.png",
+     "layer": "item_front",
+     "keyOut": true,
+     "itemId": "top_adventure_tee",
+     "gender": "girl"
+    },
+    {
+     "index": 3,
+     "file": "items/top_leaf_tee_boy.png",
+     "layer": "item_front",
+     "keyOut": true,
+     "itemId": "top_leaf_tee",
+     "gender": "boy"
+    },
+    {
+     "index": 4,
+     "file": "items/top_leaf_tee_girl.png",
+     "layer": "item_front",
+     "keyOut": true,
+     "itemId": "top_leaf_tee",
+     "gender": "girl"
+    },
+    {
+     "index": 5,
+     "file": "items/top_sunrise_tee_boy.png",
+     "layer": "item_front",
+     "keyOut": true,
+     "itemId": "top_sunrise_tee",
+     "gender": "boy"
+    },
+    {
+     "index": 6,
+     "file": "items/top_sunrise_tee_girl.png",
+     "layer": "item_front",
+     "keyOut": true,
+     "itemId": "top_sunrise_tee",
+     "gender": "girl"
+    },
+    {
+     "index": 7,
+     "file": "items/bottom_denim_boy.png",
+     "layer": "item_front",
+     "keyOut": true,
+     "itemId": "bottom_denim",
+     "gender": "boy"
+    },
+    {
+     "index": 8,
+     "file": "items/bottom_denim_girl.png",
+     "layer": "item_front",
+     "keyOut": true,
+     "itemId": "bottom_denim",
+     "gender": "girl"
+    }
+   ]
+  },
+  {
+   "id": "sheet_13",
+   "cells": [
+    {
+     "index": 1,
+     "file": "items/bottom_navy_skirt_boy.png",
+     "layer": "item_front",
+     "keyOut": true,
+     "itemId": "bottom_navy_skirt",
+     "gender": "boy"
+    },
+    {
+     "index": 2,
+     "file": "items/bottom_navy_skirt_girl.png",
+     "layer": "item_front",
+     "keyOut": true,
+     "itemId": "bottom_navy_skirt",
+     "gender": "girl"
+    },
+    {
+     "index": 3,
+     "file": "items/shoes_travel_boots.png",
+     "layer": "item_front",
+     "keyOut": true,
+     "itemId": "shoes_travel_boots"
+    },
+    {
+     "index": 4,
+     "file": "items/top_traveler_boy.png",
+     "layer": "item_front",
+     "keyOut": true,
+     "itemId": "top_traveler",
+     "gender": "boy"
+    },
+    {
+     "index": 5,
+     "file": "items/top_traveler_girl.png",
+     "layer": "item_front",
+     "keyOut": true,
+     "itemId": "top_traveler",
+     "gender": "girl"
+    },
+    {
+     "index": 6,
+     "file": "items/top_mikan_tee_boy.png",
+     "layer": "item_front",
+     "keyOut": true,
+     "itemId": "top_mikan_tee",
+     "gender": "boy"
+    },
+    {
+     "index": 7,
+     "file": "items/top_mikan_tee_girl.png",
+     "layer": "item_front",
+     "keyOut": true,
+     "itemId": "top_mikan_tee",
+     "gender": "girl"
+    },
+    {
+     "index": 8,
+     "file": "items/bottom_seto_skirt_boy.png",
+     "layer": "item_front",
+     "keyOut": true,
+     "itemId": "bottom_seto_skirt",
+     "gender": "boy"
+    }
+   ]
+  },
+  {
+   "id": "sheet_14",
+   "cells": [
+    {
+     "index": 1,
+     "file": "items/bottom_seto_skirt_girl.png",
+     "layer": "item_front",
+     "keyOut": true,
+     "itemId": "bottom_seto_skirt",
+     "gender": "girl"
+    },
+    {
+     "index": 2,
+     "file": "items/bottom_khaki_pants_boy.png",
+     "layer": "item_front",
+     "keyOut": true,
+     "itemId": "bottom_khaki_pants",
+     "gender": "boy"
+    },
+    {
+     "index": 3,
+     "file": "items/bottom_khaki_pants_girl.png",
+     "layer": "item_front",
+     "keyOut": true,
+     "itemId": "bottom_khaki_pants",
+     "gender": "girl"
+    },
+    {
+     "index": 4,
+     "file": "items/shoes_white_sneakers.png",
+     "layer": "item_front",
+     "keyOut": true,
+     "itemId": "shoes_white_sneakers"
+    },
+    {
+     "index": 5,
+     "file": "items/head_straw_hat.png",
+     "layer": "item_front",
+     "keyOut": true,
+     "itemId": "head_straw_hat"
+    },
+    {
+     "index": 6,
+     "file": "items/shoes_mikan_sneakers.png",
+     "layer": "item_front",
+     "keyOut": true,
+     "itemId": "shoes_mikan_sneakers"
+    },
+    {
+     "index": 7,
+     "file": "items/head_mikan_hat.png",
+     "layer": "item_front",
+     "keyOut": true,
+     "itemId": "head_mikan_hat"
+    },
+    {
+     "index": 8,
+     "file": "items/accessory_mikan_pendant.png",
+     "layer": "item_front",
+     "keyOut": true,
+     "itemId": "accessory_mikan_pendant"
+    }
+   ]
+  },
+  {
+   "id": "sheet_15",
+   "cells": [
+    {
+     "index": 1,
+     "file": "items/top_starry_cape_boy.png",
+     "layer": "item_front",
+     "keyOut": true,
+     "itemId": "top_starry_cape",
+     "gender": "boy"
+    },
+    {
+     "index": 2,
+     "file": "items/top_starry_cape_girl.png",
+     "layer": "item_front",
+     "keyOut": true,
+     "itemId": "top_starry_cape",
+     "gender": "girl"
+    },
+    {
+     "index": 3,
+     "file": "items/top_starry_cape_back.png",
+     "layer": "item_back",
+     "keyOut": true,
+     "itemId": "top_starry_cape"
+    },
+    {
+     "index": 4,
+     "file": "items/top_golden_haori_boy.png",
+     "layer": "item_front",
+     "keyOut": true,
+     "itemId": "top_golden_haori",
+     "gender": "boy"
+    },
+    {
+     "index": 5,
+     "file": "items/top_golden_haori_girl.png",
+     "layer": "item_front",
+     "keyOut": true,
+     "itemId": "top_golden_haori",
+     "gender": "girl"
+    },
+    {
+     "index": 6,
+     "file": "items/top_golden_haori_back.png",
+     "layer": "item_back",
+     "keyOut": true,
+     "itemId": "top_golden_haori"
+    },
+    {
+     "index": 7,
+     "file": "items/head_golden_crown.png",
+     "layer": "item_front",
+     "keyOut": true,
+     "itemId": "head_golden_crown"
+    }
+   ]
+  },
+  {
+   "id": "sheet_16",
+   "cells": [
+    {
+     "index": 1,
+     "file": "items/top_onsen_yukata_boy.png",
+     "layer": "item_front",
+     "keyOut": true,
+     "itemId": "top_onsen_yukata",
+     "gender": "boy"
+    },
+    {
+     "index": 2,
+     "file": "items/top_onsen_yukata_girl.png",
+     "layer": "item_front",
+     "keyOut": true,
+     "itemId": "top_onsen_yukata",
+     "gender": "girl"
+    },
+    {
+     "index": 3,
+     "file": "items/top_samurai_armor_boy.png",
+     "layer": "item_front",
+     "keyOut": true,
+     "itemId": "top_samurai_armor",
+     "gender": "boy"
+    },
+    {
+     "index": 4,
+     "file": "items/top_samurai_armor_girl.png",
+     "layer": "item_front",
+     "keyOut": true,
+     "itemId": "top_samurai_armor",
+     "gender": "girl"
+    },
+    {
+     "index": 5,
+     "file": "items/top_ehime_38201_01_boy.png",
+     "layer": "item_front",
+     "keyOut": true,
+     "itemId": "top_ehime_38201_01",
+     "gender": "boy"
+    },
+    {
+     "index": 6,
+     "file": "items/top_ehime_38201_01_girl.png",
+     "layer": "item_front",
+     "keyOut": true,
+     "itemId": "top_ehime_38201_01",
+     "gender": "girl"
+    },
+    {
+     "index": 7,
+     "file": "items/top_ehime_38201_02_boy.png",
+     "layer": "item_front",
+     "keyOut": true,
+     "itemId": "top_ehime_38201_02",
+     "gender": "boy"
+    },
+    {
+     "index": 8,
+     "file": "items/top_ehime_38201_02_girl.png",
+     "layer": "item_front",
+     "keyOut": true,
+     "itemId": "top_ehime_38201_02",
+     "gender": "girl"
+    }
+   ]
+  },
+  {
+   "id": "sheet_17",
+   "cells": [
+    {
+     "index": 1,
+     "file": "items/top_ishiteji_boy.png",
+     "layer": "item_front",
+     "keyOut": true,
+     "itemId": "top_ishiteji",
+     "gender": "boy"
+    },
+    {
+     "index": 2,
+     "file": "items/top_ishiteji_girl.png",
+     "layer": "item_front",
+     "keyOut": true,
+     "itemId": "top_ishiteji",
+     "gender": "girl"
+    },
+    {
+     "index": 3,
+     "file": "items/top_bansuisou_boy.png",
+     "layer": "item_front",
+     "keyOut": true,
+     "itemId": "top_bansuisou",
+     "gender": "boy"
+    },
+    {
+     "index": 4,
+     "file": "items/top_bansuisou_girl.png",
+     "layer": "item_front",
+     "keyOut": true,
+     "itemId": "top_bansuisou",
+     "gender": "girl"
+    },
+    {
+     "index": 5,
+     "file": "items/top_shiki_museum_boy.png",
+     "layer": "item_front",
+     "keyOut": true,
+     "itemId": "top_shiki_museum",
+     "gender": "boy"
+    },
+    {
+     "index": 6,
+     "file": "items/top_shiki_museum_girl.png",
+     "layer": "item_front",
+     "keyOut": true,
+     "itemId": "top_shiki_museum",
+     "gender": "girl"
+    },
+    {
+     "index": 7,
+     "file": "items/top_ehime_38201_08_boy.png",
+     "layer": "item_front",
+     "keyOut": true,
+     "itemId": "top_ehime_38201_08",
+     "gender": "boy"
+    },
+    {
+     "index": 8,
+     "file": "items/top_ehime_38201_08_girl.png",
+     "layer": "item_front",
+     "keyOut": true,
+     "itemId": "top_ehime_38201_08",
+     "gender": "girl"
+    }
+   ]
+  },
+  {
+   "id": "sheet_18",
+   "cells": [
+    {
+     "index": 1,
+     "file": "items/top_ehime_38201_10_boy.png",
+     "layer": "item_front",
+     "keyOut": true,
+     "itemId": "top_ehime_38201_10",
+     "gender": "boy"
+    },
+    {
+     "index": 2,
+     "file": "items/top_ehime_38201_10_girl.png",
+     "layer": "item_front",
+     "keyOut": true,
+     "itemId": "top_ehime_38201_10",
+     "gender": "girl"
+    },
+    {
+     "index": 3,
+     "file": "items/top_ehime_38210_01_boy.png",
+     "layer": "item_front",
+     "keyOut": true,
+     "itemId": "top_ehime_38210_01",
+     "gender": "boy"
+    },
+    {
+     "index": 4,
+     "file": "items/top_ehime_38210_01_girl.png",
+     "layer": "item_front",
+     "keyOut": true,
+     "itemId": "top_ehime_38210_01",
+     "gender": "girl"
+    },
+    {
+     "index": 5,
+     "file": "items/top_ehime_38210_06_boy.png",
+     "layer": "item_front",
+     "keyOut": true,
+     "itemId": "top_ehime_38210_06",
+     "gender": "boy"
+    },
+    {
+     "index": 6,
+     "file": "items/top_ehime_38210_06_girl.png",
+     "layer": "item_front",
+     "keyOut": true,
+     "itemId": "top_ehime_38210_06",
+     "gender": "girl"
+    },
+    {
+     "index": 7,
+     "file": "items/top_ehime_38215_03_boy.png",
+     "layer": "item_front",
+     "keyOut": true,
+     "itemId": "top_ehime_38215_03",
+     "gender": "boy"
+    },
+    {
+     "index": 8,
+     "file": "items/top_ehime_38215_03_girl.png",
+     "layer": "item_front",
+     "keyOut": true,
+     "itemId": "top_ehime_38215_03",
+     "gender": "girl"
+    }
+   ]
+  },
+  {
+   "id": "sheet_19",
+   "cells": [
+    {
+     "index": 1,
+     "file": "items/top_ehime_38215_06_boy.png",
+     "layer": "item_front",
+     "keyOut": true,
+     "itemId": "top_ehime_38215_06",
+     "gender": "boy"
+    },
+    {
+     "index": 2,
+     "file": "items/top_ehime_38215_06_girl.png",
+     "layer": "item_front",
+     "keyOut": true,
+     "itemId": "top_ehime_38215_06",
+     "gender": "girl"
+    },
+    {
+     "index": 3,
+     "file": "items/top_ehime_38401_02_boy.png",
+     "layer": "item_front",
+     "keyOut": true,
+     "itemId": "top_ehime_38401_02",
+     "gender": "boy"
+    },
+    {
+     "index": 4,
+     "file": "items/top_ehime_38401_02_girl.png",
+     "layer": "item_front",
+     "keyOut": true,
+     "itemId": "top_ehime_38401_02",
+     "gender": "girl"
+    },
+    {
+     "index": 5,
+     "file": "items/top_tobeyaki_kaikan_boy.png",
+     "layer": "item_front",
+     "keyOut": true,
+     "itemId": "top_tobeyaki_kaikan",
+     "gender": "boy"
+    },
+    {
+     "index": 6,
+     "file": "items/top_tobeyaki_kaikan_girl.png",
+     "layer": "item_front",
+     "keyOut": true,
+     "itemId": "top_tobeyaki_kaikan",
+     "gender": "girl"
+    },
+    {
+     "index": 7,
+     "file": "items/top_ehime_38386_05_boy.png",
+     "layer": "item_front",
+     "keyOut": true,
+     "itemId": "top_ehime_38386_05",
+     "gender": "boy"
+    },
+    {
+     "index": 8,
+     "file": "items/top_ehime_38386_05_girl.png",
+     "layer": "item_front",
+     "keyOut": true,
+     "itemId": "top_ehime_38386_05",
+     "gender": "girl"
+    }
+   ]
+  },
+  {
+   "id": "sheet_20",
+   "cells": [
+    {
+     "index": 1,
+     "file": "items/top_ehime_38422_01_boy.png",
+     "layer": "item_front",
+     "keyOut": true,
+     "itemId": "top_ehime_38422_01",
+     "gender": "boy"
+    },
+    {
+     "index": 2,
+     "file": "items/top_ehime_38422_01_girl.png",
+     "layer": "item_front",
+     "keyOut": true,
+     "itemId": "top_ehime_38422_01",
+     "gender": "girl"
+    },
+    {
+     "index": 3,
+     "file": "items/top_ehime_38422_03_boy.png",
+     "layer": "item_front",
+     "keyOut": true,
+     "itemId": "top_ehime_38422_03",
+     "gender": "boy"
+    },
+    {
+     "index": 4,
+     "file": "items/top_ehime_38422_03_girl.png",
+     "layer": "item_front",
+     "keyOut": true,
+     "itemId": "top_ehime_38422_03",
+     "gender": "girl"
+    },
+    {
+     "index": 5,
+     "file": "items/top_ehime_38488_06_boy.png",
+     "layer": "item_front",
+     "keyOut": true,
+     "itemId": "top_ehime_38488_06",
+     "gender": "boy"
+    },
+    {
+     "index": 6,
+     "file": "items/top_ehime_38488_06_girl.png",
+     "layer": "item_front",
+     "keyOut": true,
+     "itemId": "top_ehime_38488_06",
+     "gender": "girl"
+    },
+    {
+     "index": 7,
+     "file": "items/top_ehime_38484_04_boy.png",
+     "layer": "item_front",
+     "keyOut": true,
+     "itemId": "top_ehime_38484_04",
+     "gender": "boy"
+    },
+    {
+     "index": 8,
+     "file": "items/top_ehime_38484_04_girl.png",
+     "layer": "item_front",
+     "keyOut": true,
+     "itemId": "top_ehime_38484_04",
+     "gender": "girl"
+    }
+   ]
+  },
+  {
+   "id": "sheet_21",
+   "cells": [
+    {
+     "index": 1,
+     "file": "items/top_ehime_38506_07_boy.png",
+     "layer": "item_front",
+     "keyOut": true,
+     "itemId": "top_ehime_38506_07",
+     "gender": "boy"
+    },
+    {
+     "index": 2,
+     "file": "items/top_ehime_38506_07_girl.png",
+     "layer": "item_front",
+     "keyOut": true,
+     "itemId": "top_ehime_38506_07",
+     "gender": "girl"
+    },
+    {
+     "index": 3,
+     "file": "items/top_ehime_38203_01_boy.png",
+     "layer": "item_front",
+     "keyOut": true,
+     "itemId": "top_ehime_38203_01",
+     "gender": "boy"
+    },
+    {
+     "index": 4,
+     "file": "items/top_ehime_38203_01_girl.png",
+     "layer": "item_front",
+     "keyOut": true,
+     "itemId": "top_ehime_38203_01",
+     "gender": "girl"
+    },
+    {
+     "index": 5,
+     "file": "items/top_ehime_38203_04_boy.png",
+     "layer": "item_front",
+     "keyOut": true,
+     "itemId": "top_ehime_38203_04",
+     "gender": "boy"
+    },
+    {
+     "index": 6,
+     "file": "items/top_ehime_38203_04_girl.png",
+     "layer": "item_front",
+     "keyOut": true,
+     "itemId": "top_ehime_38203_04",
+     "gender": "girl"
+    },
+    {
+     "index": 7,
+     "file": "items/top_ehime_38203_07_boy.png",
+     "layer": "item_front",
+     "keyOut": true,
+     "itemId": "top_ehime_38203_07",
+     "gender": "boy"
+    },
+    {
+     "index": 8,
+     "file": "items/top_ehime_38203_07_girl.png",
+     "layer": "item_front",
+     "keyOut": true,
+     "itemId": "top_ehime_38203_07",
+     "gender": "girl"
+    }
+   ]
+  },
+  {
+   "id": "sheet_22",
+   "cells": [
+    {
+     "index": 1,
+     "file": "items/top_ozu_castle_boy.png",
+     "layer": "item_front",
+     "keyOut": true,
+     "itemId": "top_ozu_castle",
+     "gender": "boy"
+    },
+    {
+     "index": 2,
+     "file": "items/top_ozu_castle_girl.png",
+     "layer": "item_front",
+     "keyOut": true,
+     "itemId": "top_ozu_castle",
+     "gender": "girl"
+    },
+    {
+     "index": 3,
+     "file": "items/top_ehime_38207_01_boy.png",
+     "layer": "item_front",
+     "keyOut": true,
+     "itemId": "top_ehime_38207_01",
+     "gender": "boy"
+    },
+    {
+     "index": 4,
+     "file": "items/top_ehime_38207_01_girl.png",
+     "layer": "item_front",
+     "keyOut": true,
+     "itemId": "top_ehime_38207_01",
+     "gender": "girl"
+    },
+    {
+     "index": 5,
+     "file": "items/top_ehime_38207_08_boy.png",
+     "layer": "item_front",
+     "keyOut": true,
+     "itemId": "top_ehime_38207_08",
+     "gender": "boy"
+    },
+    {
+     "index": 6,
+     "file": "items/top_ehime_38207_08_girl.png",
+     "layer": "item_front",
+     "keyOut": true,
+     "itemId": "top_ehime_38207_08",
+     "gender": "girl"
+    },
+    {
+     "index": 7,
+     "file": "items/top_ehime_38204_01_boy.png",
+     "layer": "item_front",
+     "keyOut": true,
+     "itemId": "top_ehime_38204_01",
+     "gender": "boy"
+    },
+    {
+     "index": 8,
+     "file": "items/top_ehime_38204_01_girl.png",
+     "layer": "item_front",
+     "keyOut": true,
+     "itemId": "top_ehime_38204_01",
+     "gender": "girl"
+    }
+   ]
+  },
+  {
+   "id": "sheet_23",
+   "cells": [
+    {
+     "index": 1,
+     "file": "items/top_ehime_38214_02_boy.png",
+     "layer": "item_front",
+     "keyOut": true,
+     "itemId": "top_ehime_38214_02",
+     "gender": "boy"
+    },
+    {
+     "index": 2,
+     "file": "items/top_ehime_38214_02_girl.png",
+     "layer": "item_front",
+     "keyOut": true,
+     "itemId": "top_ehime_38214_02",
+     "gender": "girl"
+    },
+    {
+     "index": 3,
+     "file": "items/top_ehime_38214_03_boy.png",
+     "layer": "item_front",
+     "keyOut": true,
+     "itemId": "top_ehime_38214_03",
+     "gender": "boy"
+    },
+    {
+     "index": 4,
+     "file": "items/top_ehime_38214_03_girl.png",
+     "layer": "item_front",
+     "keyOut": true,
+     "itemId": "top_ehime_38214_03",
+     "gender": "girl"
+    },
+    {
+     "index": 5,
+     "file": "items/top_ehime_38203_10_boy.png",
+     "layer": "item_front",
+     "keyOut": true,
+     "itemId": "top_ehime_38203_10",
+     "gender": "boy"
+    },
+    {
+     "index": 6,
+     "file": "items/top_ehime_38203_10_girl.png",
+     "layer": "item_front",
+     "keyOut": true,
+     "itemId": "top_ehime_38203_10",
+     "gender": "girl"
+    },
+    {
+     "index": 7,
+     "file": "items/top_ehime_38203_12_boy.png",
+     "layer": "item_front",
+     "keyOut": true,
+     "itemId": "top_ehime_38203_12",
+     "gender": "boy"
+    },
+    {
+     "index": 8,
+     "file": "items/top_ehime_38203_12_girl.png",
+     "layer": "item_front",
+     "keyOut": true,
+     "itemId": "top_ehime_38203_12",
+     "gender": "girl"
+    }
+   ]
+  },
+  {
+   "id": "sheet_24",
+   "cells": [
+    {
+     "index": 1,
+     "file": "items/top_ehime_38202_03_boy.png",
+     "layer": "item_front",
+     "keyOut": true,
+     "itemId": "top_ehime_38202_03",
+     "gender": "boy"
+    },
+    {
+     "index": 2,
+     "file": "items/top_ehime_38202_03_girl.png",
+     "layer": "item_front",
+     "keyOut": true,
+     "itemId": "top_ehime_38202_03",
+     "gender": "girl"
+    },
+    {
+     "index": 3,
+     "file": "items/top_ehime_38202_12_boy.png",
+     "layer": "item_front",
+     "keyOut": true,
+     "itemId": "top_ehime_38202_12",
+     "gender": "boy"
+    },
+    {
+     "index": 4,
+     "file": "items/top_ehime_38202_12_girl.png",
+     "layer": "item_front",
+     "keyOut": true,
+     "itemId": "top_ehime_38202_12",
+     "gender": "girl"
+    },
+    {
+     "index": 5,
+     "file": "items/top_ehime_38356_08_boy.png",
+     "layer": "item_front",
+     "keyOut": true,
+     "itemId": "top_ehime_38356_08",
+     "gender": "boy"
+    },
+    {
+     "index": 6,
+     "file": "items/top_ehime_38356_08_girl.png",
+     "layer": "item_front",
+     "keyOut": true,
+     "itemId": "top_ehime_38356_08",
+     "gender": "girl"
+    },
+    {
+     "index": 7,
+     "file": "items/top_maintopia_besshi_boy.png",
+     "layer": "item_front",
+     "keyOut": true,
+     "itemId": "top_maintopia_besshi",
+     "gender": "boy"
+    },
+    {
+     "index": 8,
+     "file": "items/top_maintopia_besshi_girl.png",
+     "layer": "item_front",
+     "keyOut": true,
+     "itemId": "top_maintopia_besshi",
+     "gender": "girl"
+    }
+   ]
+  },
+  {
+   "id": "sheet_25",
+   "cells": [
+    {
+     "index": 1,
+     "file": "items/top_ehime_38205_03_boy.png",
+     "layer": "item_front",
+     "keyOut": true,
+     "itemId": "top_ehime_38205_03",
+     "gender": "boy"
+    },
+    {
+     "index": 2,
+     "file": "items/top_ehime_38205_03_girl.png",
+     "layer": "item_front",
+     "keyOut": true,
+     "itemId": "top_ehime_38205_03",
+     "gender": "girl"
+    },
+    {
+     "index": 3,
+     "file": "items/top_ehime_38205_04_boy.png",
+     "layer": "item_front",
+     "keyOut": true,
+     "itemId": "top_ehime_38205_04",
+     "gender": "boy"
+    },
+    {
+     "index": 4,
+     "file": "items/top_ehime_38205_04_girl.png",
+     "layer": "item_front",
+     "keyOut": true,
+     "itemId": "top_ehime_38205_04",
+     "gender": "girl"
+    },
+    {
+     "index": 5,
+     "file": "items/top_ehime_38206_01_boy.png",
+     "layer": "item_front",
+     "keyOut": true,
+     "itemId": "top_ehime_38206_01",
+     "gender": "boy"
+    },
+    {
+     "index": 6,
+     "file": "items/top_ehime_38206_01_girl.png",
+     "layer": "item_front",
+     "keyOut": true,
+     "itemId": "top_ehime_38206_01",
+     "gender": "girl"
+    },
+    {
+     "index": 7,
+     "file": "items/top_ehime_38206_03_boy.png",
+     "layer": "item_front",
+     "keyOut": true,
+     "itemId": "top_ehime_38206_03",
+     "gender": "boy"
+    },
+    {
+     "index": 8,
+     "file": "items/top_ehime_38206_03_girl.png",
+     "layer": "item_front",
+     "keyOut": true,
+     "itemId": "top_ehime_38206_03",
+     "gender": "girl"
+    }
+   ]
+  },
+  {
+   "id": "sheet_26",
+   "cells": [
+    {
+     "index": 1,
+     "file": "items/top_ehime_38213_01_boy.png",
+     "layer": "item_front",
+     "keyOut": true,
+     "itemId": "top_ehime_38213_01",
+     "gender": "boy"
+    },
+    {
+     "index": 2,
+     "file": "items/top_ehime_38213_01_girl.png",
+     "layer": "item_front",
+     "keyOut": true,
+     "itemId": "top_ehime_38213_01",
+     "gender": "girl"
+    }
+   ]
+  },
+  {
+   "id": "sheet_27",
+   "cells": [
+    {
+     "index": 1,
+     "file": "items/head_castle_kabuto.png",
+     "layer": "item_front",
+     "keyOut": true,
+     "itemId": "head_castle_kabuto"
+    },
+    {
+     "index": 2,
+     "file": "items/head_pirate_hat.png",
+     "layer": "item_front",
+     "keyOut": true,
+     "itemId": "head_pirate_hat"
+    },
+    {
+     "index": 3,
+     "file": "items/head_ehime_38201_03.png",
+     "layer": "item_front",
+     "keyOut": true,
+     "itemId": "head_ehime_38201_03"
+    },
+    {
+     "index": 4,
+     "file": "items/head_ehime_38201_04.png",
+     "layer": "item_front",
+     "keyOut": true,
+     "itemId": "head_ehime_38201_04"
+    },
+    {
+     "index": 5,
+     "file": "items/head_ehime_38201_07.png",
+     "layer": "item_front",
+     "keyOut": true,
+     "itemId": "head_ehime_38201_07"
+    },
+    {
+     "index": 6,
+     "file": "items/head_ehime_38201_09.png",
+     "layer": "item_front",
+     "keyOut": true,
+     "itemId": "head_ehime_38201_09"
+    },
+    {
+     "index": 7,
+     "file": "items/head_ehime_38201_15.png",
+     "layer": "item_front",
+     "keyOut": true,
+     "itemId": "head_ehime_38201_15"
+    },
+    {
+     "index": 8,
+     "file": "items/head_ehime_38201_16.png",
+     "layer": "item_front",
+     "keyOut": true,
+     "itemId": "head_ehime_38201_16"
+    }
+   ]
+  },
+  {
+   "id": "sheet_28",
+   "cells": [
+    {
+     "index": 1,
+     "file": "items/head_ehime_38402_02.png",
+     "layer": "item_front",
+     "keyOut": true,
+     "itemId": "head_ehime_38402_02"
+    },
+    {
+     "index": 2,
+     "file": "items/head_ehime_38402_07.png",
+     "layer": "item_front",
+     "keyOut": true,
+     "itemId": "head_ehime_38402_07"
+    },
+    {
+     "index": 3,
+     "file": "items/head_ehime_38386_11.png",
+     "layer": "item_front",
+     "keyOut": true,
+     "itemId": "head_ehime_38386_11"
+    },
+    {
+     "index": 4,
+     "file": "items/head_ehime_38442_07.png",
+     "layer": "item_front",
+     "keyOut": true,
+     "itemId": "head_ehime_38442_07"
+    },
+    {
+     "index": 5,
+     "file": "items/head_ehime_38488_01.png",
+     "layer": "item_front",
+     "keyOut": true,
+     "itemId": "head_ehime_38488_01"
+    },
+    {
+     "index": 6,
+     "file": "items/head_ehime_38506_05.png",
+     "layer": "item_front",
+     "keyOut": true,
+     "itemId": "head_ehime_38506_05"
+    },
+    {
+     "index": 7,
+     "file": "items/head_ehime_38506_12.png",
+     "layer": "item_front",
+     "keyOut": true,
+     "itemId": "head_ehime_38506_12"
+    },
+    {
+     "index": 8,
+     "file": "items/head_ehime_38203_02.png",
+     "layer": "item_front",
+     "keyOut": true,
+     "itemId": "head_ehime_38203_02"
+    }
+   ]
+  },
+  {
+   "id": "sheet_29",
+   "cells": [
+    {
+     "index": 1,
+     "file": "items/head_ehime_38214_04.png",
+     "layer": "item_front",
+     "keyOut": true,
+     "itemId": "head_ehime_38214_04"
+    },
+    {
+     "index": 2,
+     "file": "items/head_ehime_38203_11.png",
+     "layer": "item_front",
+     "keyOut": true,
+     "itemId": "head_ehime_38203_11"
+    },
+    {
+     "index": 3,
+     "file": "items/head_ehime_38207_09.png",
+     "layer": "item_front",
+     "keyOut": true,
+     "itemId": "head_ehime_38207_09"
+    },
+    {
+     "index": 4,
+     "file": "items/head_ehime_38207_12.png",
+     "layer": "item_front",
+     "keyOut": true,
+     "itemId": "head_ehime_38207_12"
+    },
+    {
+     "index": 5,
+     "file": "items/head_ehime_38214_10.png",
+     "layer": "item_front",
+     "keyOut": true,
+     "itemId": "head_ehime_38214_10"
+    },
+    {
+     "index": 6,
+     "file": "items/head_ehime_38214_12.png",
+     "layer": "item_front",
+     "keyOut": true,
+     "itemId": "head_ehime_38214_12"
+    },
+    {
+     "index": 7,
+     "file": "items/head_ehime_38202_06.png",
+     "layer": "item_front",
+     "keyOut": true,
+     "itemId": "head_ehime_38202_06"
+    },
+    {
+     "index": 8,
+     "file": "items/head_ehime_38202_07.png",
+     "layer": "item_front",
+     "keyOut": true,
+     "itemId": "head_ehime_38202_07"
+    }
+   ]
+  },
+  {
+   "id": "sheet_30",
+   "cells": [
+    {
+     "index": 1,
+     "file": "items/head_itoyama_park.png",
+     "layer": "item_front",
+     "keyOut": true,
+     "itemId": "head_itoyama_park"
+    },
+    {
+     "index": 2,
+     "file": "items/head_ehime_38202_10.png",
+     "layer": "item_front",
+     "keyOut": true,
+     "itemId": "head_ehime_38202_10"
+    },
+    {
+     "index": 3,
+     "file": "items/head_ehime_38202_11.png",
+     "layer": "item_front",
+     "keyOut": true,
+     "itemId": "head_ehime_38202_11"
+    },
+    {
+     "index": 4,
+     "file": "items/head_ehime_38202_13.png",
+     "layer": "item_front",
+     "keyOut": true,
+     "itemId": "head_ehime_38202_13"
+    },
+    {
+     "index": 5,
+     "file": "items/head_ehime_38205_05.png",
+     "layer": "item_front",
+     "keyOut": true,
+     "itemId": "head_ehime_38205_05"
+    },
+    {
+     "index": 6,
+     "file": "items/head_ehime_38205_07.png",
+     "layer": "item_front",
+     "keyOut": true,
+     "itemId": "head_ehime_38205_07"
+    },
+    {
+     "index": 7,
+     "file": "items/head_ehime_38205_09.png",
+     "layer": "item_front",
+     "keyOut": true,
+     "itemId": "head_ehime_38205_09"
+    },
+    {
+     "index": 8,
+     "file": "items/head_ehime_38213_05.png",
+     "layer": "item_front",
+     "keyOut": true,
+     "itemId": "head_ehime_38213_05"
+    }
+   ]
+  },
+  {
+   "id": "sheet_31",
+   "cells": [
+    {
+     "index": 1,
+     "file": "items/head_ehime_38213_07.png",
+     "layer": "item_front",
+     "keyOut": true,
+     "itemId": "head_ehime_38213_07"
+    },
+    {
+     "index": 2,
+     "file": "items/head_ehime_38213_09.png",
+     "layer": "item_front",
+     "keyOut": true,
+     "itemId": "head_ehime_38213_09"
+    }
+   ]
+  },
+  {
+   "id": "sheet_32",
+   "cells": [
+    {
+     "index": 1,
+     "file": "items/accessory_sunset_mantle.png",
+     "layer": "item_front",
+     "keyOut": true,
+     "itemId": "accessory_sunset_mantle"
+    },
+    {
+     "index": 2,
+     "file": "items/accessory_sunset_mantle_back.png",
+     "layer": "item_back",
+     "keyOut": true,
+     "itemId": "accessory_sunset_mantle"
+    },
+    {
+     "index": 3,
+     "file": "items/accessory_ehime_38201_11.png",
+     "layer": "item_front",
+     "keyOut": true,
+     "itemId": "accessory_ehime_38201_11"
+    },
+    {
+     "index": 4,
+     "file": "items/accessory_ehime_38201_13.png",
+     "layer": "item_front",
+     "keyOut": true,
+     "itemId": "accessory_ehime_38201_13"
+    },
+    {
+     "index": 5,
+     "file": "items/accessory_ehime_38201_13_back.png",
+     "layer": "item_back",
+     "keyOut": true,
+     "itemId": "accessory_ehime_38201_13"
+    },
+    {
+     "index": 6,
+     "file": "items/shoes_ehime_38210_03.png",
+     "layer": "item_front",
+     "keyOut": true,
+     "itemId": "shoes_ehime_38210_03"
+    },
+    {
+     "index": 7,
+     "file": "items/accessory_ehime_38210_04.png",
+     "layer": "item_front",
+     "keyOut": true,
+     "itemId": "accessory_ehime_38210_04"
+    },
+    {
+     "index": 8,
+     "file": "items/accessory_ehime_38201_17.png",
+     "layer": "item_front",
+     "keyOut": true,
+     "itemId": "accessory_ehime_38201_17"
+    }
+   ]
+  },
+  {
+   "id": "sheet_33",
+   "cells": [
+    {
+     "index": 1,
+     "file": "items/accessory_ehime_38201_18.png",
+     "layer": "item_front",
+     "keyOut": true,
+     "itemId": "accessory_ehime_38201_18"
+    },
+    {
+     "index": 2,
+     "file": "items/accessory_ehime_38201_19.png",
+     "layer": "item_front",
+     "keyOut": true,
+     "itemId": "accessory_ehime_38201_19"
+    },
+    {
+     "index": 3,
+     "file": "items/accessory_ehime_38402_06.png",
+     "layer": "item_front",
+     "keyOut": true,
+     "itemId": "accessory_ehime_38402_06"
+    },
+    {
+     "index": 4,
+     "file": "items/accessory_ehime_38402_08.png",
+     "layer": "item_front",
+     "keyOut": true,
+     "itemId": "accessory_ehime_38402_08"
+    },
+    {
+     "index": 5,
+     "file": "items/accessory_ehime_38386_01.png",
+     "layer": "item_front",
+     "keyOut": true,
+     "itemId": "accessory_ehime_38386_01"
+    },
+    {
+     "index": 6,
+     "file": "items/accessory_ehime_38386_01_back.png",
+     "layer": "item_back",
+     "keyOut": true,
+     "itemId": "accessory_ehime_38386_01"
+    },
+    {
+     "index": 7,
+     "file": "items/accessory_ehime_38386_06.png",
+     "layer": "item_front",
+     "keyOut": true,
+     "itemId": "accessory_ehime_38386_06"
+    },
+    {
+     "index": 8,
+     "file": "items/accessory_ehime_38386_06_back.png",
+     "layer": "item_back",
+     "keyOut": true,
+     "itemId": "accessory_ehime_38386_06"
+    }
+   ]
+  },
+  {
+   "id": "sheet_34",
+   "cells": [
+    {
+     "index": 1,
+     "file": "items/accessory_ehime_38386_12.png",
+     "layer": "item_front",
+     "keyOut": true,
+     "itemId": "accessory_ehime_38386_12"
+    },
+    {
+     "index": 2,
+     "file": "items/accessory_ehime_38422_02.png",
+     "layer": "item_front",
+     "keyOut": true,
+     "itemId": "accessory_ehime_38422_02"
+    },
+    {
+     "index": 3,
+     "file": "items/accessory_ehime_38422_04.png",
+     "layer": "item_front",
+     "keyOut": true,
+     "itemId": "accessory_ehime_38422_04"
+    },
+    {
+     "index": 4,
+     "file": "items/accessory_ehime_38422_08.png",
+     "layer": "item_front",
+     "keyOut": true,
+     "itemId": "accessory_ehime_38422_08"
+    },
+    {
+     "index": 5,
+     "file": "items/accessory_ehime_38422_09.png",
+     "layer": "item_front",
+     "keyOut": true,
+     "itemId": "accessory_ehime_38422_09"
+    },
+    {
+     "index": 6,
+     "file": "items/accessory_ehime_38422_10.png",
+     "layer": "item_front",
+     "keyOut": true,
+     "itemId": "accessory_ehime_38422_10"
+    },
+    {
+     "index": 7,
+     "file": "items/accessory_ehime_38422_10_back.png",
+     "layer": "item_back",
+     "keyOut": true,
+     "itemId": "accessory_ehime_38422_10"
+    },
+    {
+     "index": 8,
+     "file": "items/accessory_ehime_38442_02.png",
+     "layer": "item_front",
+     "keyOut": true,
+     "itemId": "accessory_ehime_38442_02"
+    }
+   ]
+  },
+  {
+   "id": "sheet_35",
+   "cells": [
+    {
+     "index": 1,
+     "file": "items/accessory_ehime_38442_04.png",
+     "layer": "item_front",
+     "keyOut": true,
+     "itemId": "accessory_ehime_38442_04"
+    },
+    {
+     "index": 2,
+     "file": "items/accessory_ehime_38442_04_back.png",
+     "layer": "item_back",
+     "keyOut": true,
+     "itemId": "accessory_ehime_38442_04"
+    },
+    {
+     "index": 3,
+     "file": "items/accessory_ehime_38484_06.png",
+     "layer": "item_front",
+     "keyOut": true,
+     "itemId": "accessory_ehime_38484_06"
+    },
+    {
+     "index": 4,
+     "file": "items/accessory_ehime_38506_10.png",
+     "layer": "item_front",
+     "keyOut": true,
+     "itemId": "accessory_ehime_38506_10"
+    },
+    {
+     "index": 5,
+     "file": "items/accessory_ehime_38203_05.png",
+     "layer": "item_front",
+     "keyOut": true,
+     "itemId": "accessory_ehime_38203_05"
+    },
+    {
+     "index": 6,
+     "file": "items/shoes_ehime_38207_06.png",
+     "layer": "item_front",
+     "keyOut": true,
+     "itemId": "shoes_ehime_38207_06"
+    },
+    {
+     "index": 7,
+     "file": "items/shoes_ehime_38204_06.png",
+     "layer": "item_front",
+     "keyOut": true,
+     "itemId": "shoes_ehime_38204_06"
+    },
+    {
+     "index": 8,
+     "file": "items/accessory_ehime_38214_06.png",
+     "layer": "item_front",
+     "keyOut": true,
+     "itemId": "accessory_ehime_38214_06"
+    }
+   ]
+  },
+  {
+   "id": "sheet_36",
+   "cells": [
+    {
+     "index": 1,
+     "file": "items/accessory_ehime_38207_10.png",
+     "layer": "item_front",
+     "keyOut": true,
+     "itemId": "accessory_ehime_38207_10"
+    },
+    {
+     "index": 2,
+     "file": "items/accessory_ehime_38207_10_back.png",
+     "layer": "item_back",
+     "keyOut": true,
+     "itemId": "accessory_ehime_38207_10"
+    },
+    {
+     "index": 3,
+     "file": "items/accessory_ehime_38214_11.png",
+     "layer": "item_front",
+     "keyOut": true,
+     "itemId": "accessory_ehime_38214_11"
+    },
+    {
+     "index": 4,
+     "file": "items/accessory_ehime_38202_02.png",
+     "layer": "item_front",
+     "keyOut": true,
+     "itemId": "accessory_ehime_38202_02"
+    },
+    {
+     "index": 5,
+     "file": "items/accessory_ehime_38202_02_back.png",
+     "layer": "item_back",
+     "keyOut": true,
+     "itemId": "accessory_ehime_38202_02"
+    },
+    {
+     "index": 6,
+     "file": "items/accessory_ehime_38202_04.png",
+     "layer": "item_front",
+     "keyOut": true,
+     "itemId": "accessory_ehime_38202_04"
+    },
+    {
+     "index": 7,
+     "file": "items/shoes_ehime_38202_08.png",
+     "layer": "item_front",
+     "keyOut": true,
+     "itemId": "shoes_ehime_38202_08"
+    },
+    {
+     "index": 8,
+     "file": "items/accessory_ehime_38202_14.png",
+     "layer": "item_front",
+     "keyOut": true,
+     "itemId": "accessory_ehime_38202_14"
+    }
+   ]
+  },
+  {
+   "id": "sheet_37",
+   "cells": [
+    {
+     "index": 1,
+     "file": "items/accessory_ehime_38202_15.png",
+     "layer": "item_front",
+     "keyOut": true,
+     "itemId": "accessory_ehime_38202_15"
+    },
+    {
+     "index": 2,
+     "file": "items/accessory_ehime_38202_16.png",
+     "layer": "item_front",
+     "keyOut": true,
+     "itemId": "accessory_ehime_38202_16"
+    },
+    {
+     "index": 3,
+     "file": "items/accessory_ehime_38202_17.png",
+     "layer": "item_front",
+     "keyOut": true,
+     "itemId": "accessory_ehime_38202_17"
+    },
+    {
+     "index": 4,
+     "file": "items/accessory_ehime_38205_01.png",
+     "layer": "item_front",
+     "keyOut": true,
+     "itemId": "accessory_ehime_38205_01"
+    },
+    {
+     "index": 5,
+     "file": "items/accessory_ehime_38205_01_back.png",
+     "layer": "item_back",
+     "keyOut": true,
+     "itemId": "accessory_ehime_38205_01"
+    },
+    {
+     "index": 6,
+     "file": "items/accessory_ehime_38205_02.png",
+     "layer": "item_front",
+     "keyOut": true,
+     "itemId": "accessory_ehime_38205_02"
+    },
+    {
+     "index": 7,
+     "file": "items/accessory_ehime_38205_06.png",
+     "layer": "item_front",
+     "keyOut": true,
+     "itemId": "accessory_ehime_38205_06"
+    },
+    {
+     "index": 8,
+     "file": "items/accessory_ehime_38205_08.png",
+     "layer": "item_front",
+     "keyOut": true,
+     "itemId": "accessory_ehime_38205_08"
+    }
+   ]
+  },
+  {
+   "id": "sheet_38",
+   "cells": [
+    {
+     "index": 1,
+     "file": "items/accessory_ehime_38206_02.png",
+     "layer": "item_front",
+     "keyOut": true,
+     "itemId": "accessory_ehime_38206_02"
+    },
+    {
+     "index": 2,
+     "file": "items/accessory_ehime_38206_05.png",
+     "layer": "item_front",
+     "keyOut": true,
+     "itemId": "accessory_ehime_38206_05"
+    },
+    {
+     "index": 3,
+     "file": "items/accessory_ehime_38213_02.png",
+     "layer": "item_front",
+     "keyOut": true,
+     "itemId": "accessory_ehime_38213_02"
+    },
+    {
+     "index": 4,
+     "file": "items/accessory_ehime_38213_02_back.png",
+     "layer": "item_back",
+     "keyOut": true,
+     "itemId": "accessory_ehime_38213_02"
+    },
+    {
+     "index": 5,
+     "file": "items/accessory_ehime_38213_03.png",
+     "layer": "item_front",
+     "keyOut": true,
+     "itemId": "accessory_ehime_38213_03"
+    },
+    {
+     "index": 6,
+     "file": "items/accessory_ehime_38213_06.png",
+     "layer": "item_front",
+     "keyOut": true,
+     "itemId": "accessory_ehime_38213_06"
+    },
+    {
+     "index": 7,
+     "file": "items/accessory_ehime_38213_06_back.png",
+     "layer": "item_back",
+     "keyOut": true,
+     "itemId": "accessory_ehime_38213_06"
+    },
+    {
+     "index": 8,
+     "file": "items/accessory_ehime_38213_08.png",
+     "layer": "item_front",
+     "keyOut": true,
+     "itemId": "accessory_ehime_38213_08"
+    }
+   ]
+  },
+  {
+   "id": "sheet_39",
+   "cells": [
+    {
+     "index": 1,
+     "file": "items/pet_koromikan.png",
+     "layer": "pet",
+     "keyOut": true,
+     "itemId": "pet_koromikan"
+    },
+    {
+     "index": 2,
+     "file": "items/pet_ehime_38484_03.png",
+     "layer": "pet",
+     "keyOut": true,
+     "itemId": "pet_ehime_38484_03"
+    }
+   ]
+  },
+  {
+   "id": "sheet_40",
+   "cells": [
+    {
+     "index": 1,
+     "file": "items/bg_seto_sea.png",
+     "layer": "background",
+     "keyOut": false,
+     "itemId": "bg_seto_sea"
+    },
+    {
+     "index": 2,
+     "file": "items/bg_mikan_field.png",
+     "layer": "background",
+     "keyOut": false,
+     "itemId": "bg_mikan_field"
+    },
+    {
+     "index": 3,
+     "file": "items/bg_seto_sunset.png",
+     "layer": "background",
+     "keyOut": false,
+     "itemId": "bg_seto_sunset"
+    }
+   ]
+  }
+ ]
+}
