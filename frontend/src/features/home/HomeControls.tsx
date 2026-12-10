@@ -1,10 +1,7 @@
 // ホームの小さな操作（スクロールしないホームに収まるよう、カードにせず 1 行にまとめる）
 import { useEffect, useRef, useState } from 'react'
 import { testTools } from '../admin/testMode'
-import { api, ApiError, DEMO_STEP_AMOUNTS, type DemoStepAmount, type DemoTools } from '../../api'
-import { CoinIcon } from '../../components/CoinBadge'
-import { useAction } from '../../hooks/useAction'
-import { useBalance } from '../../hooks/useBalance'
+import { ApiError, DEMO_STEP_AMOUNTS, type DemoStepAmount, type DemoTools } from '../../api'
 import { Link } from 'react-router'
 import {
   getHealthConnectState,
@@ -12,8 +9,6 @@ import {
   requestHealthConnectPermission,
   type HealthConnectState,
 } from '../../api/stepProviders/healthConnectStepProvider'
-import { NAV_ICONS } from '../../components/icons'
-import { PixelArt } from '../../components/PixelArt'
 import { IphoneImportButton } from '../iphoneSteps/IphoneImportButton'
 import { isIosDevice, isShortcutSetupDone } from '../iphoneSteps/shortcut'
 import { STEP_CONNECT_PATH, type PhoneOs } from '../stepConnect/stepConnect'
@@ -80,7 +75,7 @@ function StepConnectLink({ os }: { os?: PhoneOs }) {
 
 /**
  * 歩数計連携（アプリを閉じていた間の歩数の取り込み）。
- * - iPhone で設定が済んでいる：押すとすぐ取り込む（毎日の操作を 1 回にする）。横の小さな歯車から説明の画面へ
+ * - iPhone で設定が済んでいる：押すとすぐ取り込む（毎日の操作を 1 回にする）。横の「連携の設定」から説明の画面へ
  * - Android アプリ：ヘルスコネクトの許可（AndroidHealthChip）
  * - それ以外（はじめての iPhone・Android のブラウザ・パソコン）：歩数計連携の画面へ
  * 取り込んだ・許可したら onChanged でホームを読み直す
@@ -90,13 +85,9 @@ export function StepConnectChip({ onChanged }: { onChanged: () => void }) {
     return (
       <span className="inline-flex items-center gap-1">
         <IphoneImportButton variant="chip" label="歩数を取り込む" onReturned={onChanged} />
-        <Link
-          to={`${STEP_CONNECT_PATH}?os=iphone`}
-          aria-label="歩数計連携の設定・説明"
-          title="歩数計連携の設定・説明"
-          className="inline-flex size-9 items-center justify-center rounded-full border-2 border-ink bg-white shadow-[0_2px_0_0_var(--color-ink)]"
-        >
-          <PixelArt width={8} height={8} layers={[NAV_ICONS.settings]} style={{ width: 16, height: 16 }} />
+        {/* 歯車のアイコンでは分かりにくいので、文字で出す */}
+        <Link to={`${STEP_CONNECT_PATH}?os=iphone`} aria-label="歩数計連携の設定・説明" className={LINK_CHIP}>
+          連携の設定
         </Link>
       </span>
     )
@@ -159,33 +150,6 @@ function AndroidHealthChip({ onGranted }: { onGranted: () => void }) {
   )
 }
 
-/** ログインボーナス（受け取っていなければボタン、受け取ったら小さく「受け取り済み」） */
-export function LoginBonusChip() {
-  const balanceState = useBalance()
-  const claim = useAction(() => api.claimLoginBonus())
-  if (balanceState.status !== 'ready') return null
-  const { loginBonusClaimedToday, loginBonusAmount } = balanceState.balance
-  if (loginBonusClaimedToday) {
-    return (
-      <span role="status" className={`${CHIP} border-mikan-300 bg-mikan-50 text-mikan-800`}>
-        ログボ受け取り済み
-      </span>
-    )
-  }
-  return (
-    <button
-      type="button"
-      onClick={() => void claim.run()}
-      disabled={claim.pending}
-      data-tour="login-bonus"
-      title={claim.error ?? '毎日ログインするだけでもらえます'}
-      className={`${CHIP} border-ink bg-white text-ink shadow-[0_2px_0_0_var(--color-ink)] disabled:opacity-60`}
-    >
-      <CoinIcon size={14} />
-      ログボ +{loginBonusAmount}
-    </button>
-  )
-}
 
 /** テスト用の操作：今日の歩数を足す（管理者がテスト用の操作をオンにしたときだけ）。コインの追加などは管理者ツール */
 export function DemoStepsBar({ onStepsChanged }: { onStepsChanged: () => void }) {

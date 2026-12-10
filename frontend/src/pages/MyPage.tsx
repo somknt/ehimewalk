@@ -18,6 +18,7 @@ import type { StepRecord, Visit } from '../domain/types'
 import { AppearanceFields } from '../features/character/AppearanceFields'
 import { CharacterAvatar } from '../features/character/CharacterAvatar'
 import { CharacterStage } from '../features/character/CharacterStage'
+import { LoginBonusCard } from '../features/loginBonus/LoginBonusCard'
 import { StepCounterCard } from '../features/pedometer/StepCounterCard'
 import { pedometer } from '../features/pedometer/pedometer'
 import { aiQuestHistory } from '../features/quests/aiQuestHistory'
@@ -28,7 +29,8 @@ import { useSession } from '../session/sessionContext'
 
 /** マイページの 4 つのページ。1 枚目にキャラクター、目標・称号・記録は次のページ */
 const MYPAGE_TABS = [
-  { id: 'character', label: 'キャラクター' },
+  // 幅 360px のスマホでも 1 行に収まるよう「キャラ」
+  { id: 'character', label: 'キャラ' },
   // 歩数の目標と、からだの情報（歩幅・体重。歩いた距離やカロリーの計算に使う）
   { id: 'goal', label: '目標' },
   { id: 'titles', label: '称号' },
@@ -538,7 +540,10 @@ export function MyPage() {
         </ul>
       </nav>
 
-      {/* 縦に長くしないよう、3 つのページ（タブ。左右のスワイプでも切り替え）に分ける */}
+      {/* ログインボーナス（1 行。ホームから移した） */}
+      <LoginBonusCard />
+
+      {/* 縦に長くしないよう、4 つのページ（タブ。左右のスワイプでも切り替え）に分ける */}
       <Tabs
         label="マイページの切り替え"
         tabs={MYPAGE_TABS}
@@ -634,7 +639,7 @@ function MenuItem({
           <PixelArt width={8} height={8} layers={[NAV_ICONS[icon]]} style={{ width: 26, height: 26 }} />
         </span>
         <span className="min-w-0">
-          <span className="block font-pixel text-sm leading-tight sm:text-lg">{label}</span>
+          <span className="block font-pixel text-[0.8rem] leading-tight whitespace-nowrap min-[380px]:text-sm sm:text-lg">{label}</span>
           <span className="hidden text-xs text-ink-soft sm:block">{detail}</span>
         </span>
       </Link>

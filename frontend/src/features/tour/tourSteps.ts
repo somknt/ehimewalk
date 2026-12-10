@@ -43,14 +43,6 @@ export const TOUR_STEPS: readonly TourStep[] = [
     body: 'テスト用の操作で、今日の歩数を足せます。10,000歩で100みかんポイント。画面の上のみかんポイントが増えます。足した歩数は「テスト」として記録し、正式なランキングには入りません。',
   },
   {
-    id: 'login-bonus',
-    path: '/',
-    target: 'login-bonus',
-    tap: 'タップして受け取る',
-    title: 'ログインボーナス',
-    body: '1日1回、10コインもらえます。受け取り済みのときは「次へ」で進んでください。',
-  },
-  {
     id: 'home-graph',
     path: '/',
     target: 'home-graph',
@@ -270,6 +262,15 @@ export const TOUR_STEPS: readonly TourStep[] = [
     tap: '「マイページ」をタップ',
     title: 'マイページ',
     body: '名前・見た目・1日の目標・称号などを変えられます。図鑑と設定も、ここから開きます。',
+  },
+  {
+    // 2026-12-10 にホームからマイページへ移した
+    id: 'login-bonus',
+    path: '/mypage',
+    target: 'login-bonus',
+    tap: '「受け取る」をタップ',
+    title: 'ログインボーナス',
+    body: '1日1回、10コインもらえます。受け取っていないときは、下のメニューの「マイページ」に点が付きます。受け取り済みのときは「次へ」で進んでください。',
   },
   {
     id: 'mypage-zukan',

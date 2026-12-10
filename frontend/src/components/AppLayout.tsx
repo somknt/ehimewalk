@@ -1,4 +1,6 @@
 import { useEffect } from 'react'
+import { balanceStore } from '../hooks/useBalance'
+import { refreshAllScreens } from '../hooks/refreshBus'
 import { demoPanelPath, testTools } from '../features/admin/testMode'
 import { Link, Navigate, Outlet, useLocation } from 'react-router'
 import { api } from '../api'
@@ -9,6 +11,7 @@ import { TourGuide } from '../features/tour/TourGuide'
 import { useTour } from '../features/tour/tourStore'
 import { useSession } from '../session/sessionContext'
 import { BottomNav } from './BottomNav'
+import { PullToRefresh } from './PullToRefresh'
 import { CoinBadge, MikanPointBadge } from './CoinBadge'
 import { SideNav } from './SideNav'
 
@@ -32,6 +35,9 @@ function useSocialBadgeRefresh(enabled: boolean) {
     return () => document.removeEventListener('visibilitychange', onVisible)
   }, [enabled])
 }
+
+/** 引っぱって更新：いま出ている画面のデータ・ヘッダーの残高・下のメニューのしるしを読み直す */
+const refreshEverything = () => Promise.allSettled([refreshAllScreens(), balanceStore.refresh(), refreshSocialBadge()])
 
 /**
  * 画面幅ごとのレイアウト
@@ -108,14 +114,18 @@ export function AppLayout() {
         <div className="mx-auto flex min-h-0 w-full max-w-md flex-1 md:max-w-3xl lg:max-w-6xl lg:gap-6 lg:px-6 lg:py-6">
           <SideNav />
           <main className="min-h-0 min-w-0 flex-1 overflow-y-auto px-4 pt-2 pb-[calc(4.4rem+3px+env(safe-area-inset-bottom)+0.5rem)] lg:px-0 lg:pt-0 lg:pb-0">
-            <Outlet />
+            <PullToRefresh onRefresh={refreshEverything} fill>
+              <Outlet />
+            </PullToRefresh>
           </main>
         </div>
       ) : (
         <div className="mx-auto max-w-md md:max-w-3xl lg:flex lg:max-w-6xl lg:gap-6 lg:px-6 lg:pt-6">
           <SideNav />
           <main className={`min-w-0 px-4 pt-4 lg:flex-1 lg:px-0 lg:pt-0 ${guiding ? 'pb-[22rem] lg:pb-80' : 'pb-28 lg:pb-10'}`}>
-            <Outlet />
+            <PullToRefresh onRefresh={refreshEverything}>
+              <Outlet />
+            </PullToRefresh>
           </main>
         </div>
       )}
