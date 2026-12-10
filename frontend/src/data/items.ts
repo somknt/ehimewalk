@@ -2,7 +2,6 @@
 // 実在のキャラクター・商標（例：みきゃん）は、利用許諾を確認するまで使わない。
 import type { PixelLayer } from '../components/PixelArt'
 import { validateDuplicateCoins, validatePool, type GachaRates } from '../domain/gacha'
-import { GACHA_COST } from '../domain/points'
 import type { EquipSlot, ItemAcquisitionType, Rarity } from '../domain/types'
 import {
   BOTTOM_OFFSET_Y,
@@ -15,6 +14,7 @@ import {
   TOP_SHIRT_ROWS,
   outfitLayer,
 } from '../features/character/sprites'
+import { EHIME_GACHA_ITEMS } from './ehimeGachaItems'
 import { SPOT_ITEM_SEEDS, type SpotItemSeed } from './generated/spotItems'
 
 export type ItemVisual =
@@ -24,6 +24,8 @@ export type ItemVisual =
   | { kind: 'background'; css: string }
   /** キャラクターの横に描くペット（8 × 8） */
   | { kind: 'pet'; sprite: PixelLayer }
+  /** 右手に持つ食べ物（8 × 8。体より小さく縮めて手の位置に描く） */
+  | { kind: 'food'; sprite: PixelLayer }
 
 export interface ItemMaster {
   itemId: string
@@ -356,6 +358,9 @@ const items: ItemMaster[] = [
     },
   },
 
+  // ---- ガチャ：愛媛のアイテム（2026-12-10 追加。食べ物はここから） ----
+  ...EHIME_GACHA_ITEMS,
+
   // ---- 地域限定（スポットのチェックインで獲得） ----
   {
     itemId: 'head_castle_kabuto',
@@ -600,9 +605,16 @@ export const NORMAL_GACHA_RATES: GachaRates = { N: 0.6, R: 0.3, SR: 0.09, SSR: 0
 
 /**
  * 持っているアイテムが出たときに変換するコイン（レア度別）。
- * 仮の設定値。ゲームバランスを確認して調整する（ガチャ 1 回のコイン以下にする）
+ * ウルトラレア（SSR）は 2026-12-10 に 50 → 100（ガチャ 1 回の 50 コインより多く戻る）。
+ * サーバーは supabase/migrations/024_ur_duplicate_100.sql（gacha_rates.duplicate_coins）と同じにする
  */
-export const GACHA_DUPLICATE_COINS: Record<Rarity, number> = { N: 5, R: 15, SR: 30, SSR: 50 }
+export const GACHA_DUPLICATE_COINS: Record<Rarity, number> = { N: 5, R: 15, SR: 30, SSR: 100 }
+
+/**
+ * 持っているアイテムが出たときに、コインに足してもらえるみかんポイント（2026-12-10 決定。コインの変換はそのまま）。
+ * サーバーは supabase/migrations/023_gacha_duplicate_mikan.sql（gacha_rates.duplicate_mikan_points）と同じにする
+ */
+export const GACHA_DUPLICATE_MIKAN: Record<Rarity, number> = { N: 2, R: 5, SR: 15, SSR: 50 }
 
 /** 通常ガチャの対象アイテム（初期衣装と地域限定は出ない） */
 export const NORMAL_GACHA_POOL: readonly ItemMaster[] = items.filter((item) => item.acquisitionType === 'gacha')
@@ -612,4 +624,4 @@ export const NORMAL_GACHA_CANDIDATES = NORMAL_GACHA_POOL.map((item) => ({ itemId
 
 // 確率の合計や、確率のあるレアリティに候補があるか、変換コインが正しいかを読み込み時に確かめる
 validatePool(NORMAL_GACHA_CANDIDATES, NORMAL_GACHA_RATES)
-validateDuplicateCoins(GACHA_DUPLICATE_COINS, GACHA_COST)
+validateDuplicateCoins(GACHA_DUPLICATE_COINS)

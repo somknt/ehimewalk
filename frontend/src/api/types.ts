@@ -86,6 +86,8 @@ export interface GachaDrawResult {
   cost: number
   /** 重複時にコインへ変換した額（重複でなければ 0） */
   refund: number
+  /** 重複時に、コインに足してもらったみかんポイント（重複でなければ 0。023 より前のサーバーでは 0） */
+  mikanRefund: number
   /** 抽選後の所持コイン */
   balance: number
 }

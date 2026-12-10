@@ -8,7 +8,7 @@ import { activityBasisLabel } from '../domain/health'
 import { useTodayActivity } from '../features/health/useTodayActivity'
 import { dailyStepSeries, monthlyStepTotals, monthStartBefore } from '../domain/steps'
 import type { DailySteps, DateKey, StepRecord } from '../domain/types'
-import { IMPORT_PAGE_PATH, isIosDevice } from '../features/iphoneSteps/shortcut'
+import { STEP_CONNECT_PATH } from '../features/stepConnect/stepConnect'
 import { StepBarChart, type StepBar } from '../features/steps/StepBarChart'
 import { useAsyncData } from '../hooks/useAsyncData'
 import { useSession } from '../session/sessionContext'
@@ -80,12 +80,10 @@ export function StepsPage() {
         ← ホームへもどる
       </Link>
       <PageTitle lead="毎日の歩数と、月ごとの合計をふり返れます。">歩数のグラフ</PageTitle>
-      {isIosDevice() && (
-        <Link to={IMPORT_PAGE_PATH} className="block rounded-xl border-[3px] border-ink bg-white px-3 py-2 font-bold shadow-[0_3px_0_0_var(--color-ink)]">
-          iPhoneの歩数を取り込む →
-          <span className="block text-xs font-normal text-ink-soft">アプリを閉じていた間の歩数も、ヘルスケアから取り込めます</span>
-        </Link>
-      )}
+      <Link to={STEP_CONNECT_PATH} className="block rounded-xl border-[3px] border-ink bg-white px-3 py-2 font-bold shadow-[0_3px_0_0_var(--color-ink)]">
+        歩数計連携 →
+        <span className="block text-xs font-normal text-ink-soft">アプリを閉じていた間の歩数も、iPhone のヘルスケア・Android のヘルスコネクトから取り込めます</span>
+      </Link>
 
       {state.status === 'loading' && <LoadingCards count={2} />}
       {state.status === 'error' && <ErrorMessage message={state.message} onRetry={reload} />}

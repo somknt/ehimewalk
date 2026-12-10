@@ -1,10 +1,12 @@
-import { useCallback, useEffect, type ReactNode } from 'react'
-import { Link, useSearchParams } from 'react-router'
-import { api } from '../api'
-import { ActionError, Badge, Card, CardTitle, ErrorMessage, LoadingCards, PageTitle } from '../components/ui'
-import { IphoneImportButton } from '../features/iphoneSteps/IphoneImportButton'
-import { daysSinceImport, isIosDevice, markShortcutSetupDone, SHORTCUT_NAME, SHORTCUT_SHARE_URL } from '../features/iphoneSteps/shortcut'
-import { useAsyncData } from '../hooks/useAsyncData'
+// 歩数計連携の iPhone の説明：iPhone の「ヘルスケア」が一日中数えている歩数を、
+// iPhone の「ショートカット」で読んで送ってもらう（無料・回数の制限なし。docs/iphone-shortcut.md）
+import { useCallback, useEffect } from 'react'
+import { api } from '../../api'
+import { ActionError, Badge, Card, CardTitle, ErrorMessage, LoadingCards } from '../../components/ui'
+import { useAsyncData } from '../../hooks/useAsyncData'
+import { IphoneImportButton } from '../iphoneSteps/IphoneImportButton'
+import { daysSinceImport, isIosDevice, markShortcutSetupDone, SHORTCUT_NAME, SHORTCUT_SHARE_URL } from '../iphoneSteps/shortcut'
+import { Faq, Note, Step } from './GuideParts'
 
 const fmt = (n: number) => n.toLocaleString('ja-JP')
 const formatDateTime = (iso: string) =>
@@ -28,39 +30,7 @@ function ReturnBanner({ result, imported }: { result: string | null; imported: b
   return null
 }
 
-function Step({ n, title, children }: { n: number; title: string; children: ReactNode }) {
-  return (
-    <li className="flex gap-3">
-      <span className="flex size-8 shrink-0 items-center justify-center rounded-full border-[3px] border-ink bg-mikan-400 font-pixel" aria-hidden="true">
-        {n}
-      </span>
-      <div className="min-w-0 flex-1">
-        <h3 className="font-bold">
-          <span className="sr-only">手順{n}：</span>
-          {title}
-        </h3>
-        <div className="mt-1 space-y-2 text-sm">{children}</div>
-      </div>
-    </li>
-  )
-}
-
-function Faq({ q, children }: { q: string; children: ReactNode }) {
-  return (
-    <details className="rounded-lg bg-cream px-3 py-2">
-      <summary className="cursor-pointer font-bold">{q}</summary>
-      <div className="mt-2 space-y-1 text-sm">{children}</div>
-    </details>
-  )
-}
-
-/**
- * iPhone の歩数の取り込み（設定の案内と、取り込みのボタン）。
- * iPhone の「ヘルスケア」が一日中数えている歩数を、iPhone の「ショートカット」で読んで送ってもらう（無料・回数の制限なし）
- */
-export function IphoneStepsPage() {
-  const [params] = useSearchParams()
-  const result = params.get('result')
+export function IphoneStepsGuide({ result }: { result: string | null }) {
   // 読み込んだ時刻も持つ（「何日たったか」「いま取り込めたか」の判定に使う）
   const loader = useCallback(async () => ({ ...(await api.getStepImportStatus()), loadedAt: Date.now() }), [])
   const { state, reload } = useAsyncData(loader)
@@ -77,25 +47,12 @@ export function IphoneStepsPage() {
 
   return (
     <div className="space-y-4">
-      <Link to="/" className="inline-block font-bold text-seto-700 underline">
-        ← ホームへもどる
-      </Link>
-      <PageTitle lead="iPhoneの「ヘルスケア」が一日中数えている歩数を、アプリを閉じていた間の分も取り込めます（アプリを開いた日と、その次の日の分）。無料で、回数の制限もありません。">
-        iPhoneの歩数を取り込む
-      </PageTitle>
-
+      <p className="text-sm">
+        iPhoneの「ヘルスケア」が一日中数えている歩数を、アプリを閉じていた間の分も取り込めます（アプリを開いた日と、その次の日の分）。無料で、回数の制限もありません。
+      </p>
       {state.status === 'ready' && <ReturnBanner result={result} imported={importedJustNow} />}
-
-      {!ios && (
-        <p className="rounded-xl border-2 border-seto-600 bg-seto-50 px-3 py-2 text-sm">
-          この画面は iPhone 向けです。iPhone の Safari で開いてください。Android は、アプリ版で歩数を自動で取り込めるよう準備しています。
-        </p>
-      )}
-      {mock && (
-        <p className="rounded-xl border-2 border-seto-600 bg-seto-50 px-3 py-2 text-sm">
-          いまはお試し版（データがこの端末だけ）で動いています。iPhone の歩数の取り込みは、公開版（ehime-walk.vercel.app）で使えます。
-        </p>
-      )}
+      {!ios && <Note>この説明は iPhone 向けです。iPhone の Safari で開いてください。</Note>}
+      {mock && <Note>いまはお試し版（データがこの端末だけ）で動いています。iPhone の歩数の取り込みは、公開版（ehime-walk.vercel.app）で使えます。</Note>}
 
       <Card>
         <CardTitle aside={status?.lastImportedAt ? <Badge tone="leaf">設定ずみ</Badge> : <Badge tone="gray">まだ</Badge>}>取り込みの状況</CardTitle>
@@ -167,7 +124,7 @@ export function IphoneStepsPage() {
             </ul>
           </Step>
           <Step n={3} title="完了">
-            <p>「今日の歩数 ○○ 歩を取り込みました」と出たら設定は完了です。2回目からは、ホームの「iPhone歩数」を押すだけで取り込めます。</p>
+            <p>「今日の歩数 ○○ 歩を取り込みました」と出たら設定は完了です。2回目からは、ホームの「歩数を取り込む」を押すだけで取り込めます。</p>
           </Step>
         </ol>
       </Card>

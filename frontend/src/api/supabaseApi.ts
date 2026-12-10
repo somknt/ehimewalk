@@ -323,7 +323,15 @@ export class SupabaseGameApi implements GameApi {
     const result = await this.rpc<GachaDrawResult>('draw_gacha')
     // 残高の表示は、ログインボーナスなどの状態も含めて読み直す
     void this.getPointBalance().then((balance) => this.notifyBalance(balance), () => undefined)
-    return { itemId: result.itemId, isDuplicate: result.isDuplicate, cost: result.cost, refund: result.refund, balance: result.balance }
+    return {
+      itemId: result.itemId,
+      isDuplicate: result.isDuplicate,
+      cost: result.cost,
+      refund: result.refund,
+      // 023 より前のサーバーは返さない
+      mikanRefund: typeof result.mikanRefund === 'number' ? result.mikanRefund : 0,
+      balance: result.balance,
+    }
   }
 
   async getInventory(): Promise<InventoryItem[]> {

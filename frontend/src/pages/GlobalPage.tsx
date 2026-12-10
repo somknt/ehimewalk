@@ -1,9 +1,8 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect } from 'react'
 import { useSearchParams } from 'react-router'
 import { api, type FriendsData, type RankingResult } from '../api'
 import { NAV_ICONS } from '../components/icons'
 import { PixelArt } from '../components/PixelArt'
-import { PullToRefresh } from '../components/PullToRefresh'
 import { Tabs } from '../components/Tabs'
 import { ErrorMessage, LoadingCards, PageTitle } from '../components/ui'
 import { badgeFromFriends, setSocialBadge } from '../features/friends/socialBadge'
@@ -62,9 +61,7 @@ function addCheer(data: FriendsData, userId: string): FriendsData {
 export function GlobalPage() {
   const [params, setParams] = useSearchParams()
   const tab = toTab(params.get('tab'))
-  const { state, reload, refresh, update } = useAsyncData(loadGlobal)
-  const [rankingKey, setRankingKey] = useState(0)
-  const [refreshing, setRefreshing] = useState(false)
+  const { state, reload, update } = useAsyncData(loadGlobal)
 
   // 読み込んだフレンドの情報で、下のメニューのしるしを合わせる
   const friendsData = state.status === 'ready' ? state.data.friends : null
@@ -86,59 +83,36 @@ export function GlobalPage() {
   const onCheered = useCallback((userId: string) => update((data) => ({ ...data, friends: addCheer(data.friends, userId) })), [update])
   // 届いた応援を見たら、データの「まだ見ていない数」も 0 にする（しるしが上の effect で戻らないように）
   const onCheersSeen = useCallback(() => update((data) => ({ ...data, friends: { ...data.friends, unseenCheers: 0 } })), [update])
-  const onRefresh = useCallback(async () => {
-    setRefreshing(true)
-    setRankingKey((key) => key + 1)
-    try {
-      await refresh()
-    } finally {
-      setRefreshing(false)
-    }
-  }, [refresh])
+  // 引っぱって更新は、すべての画面の共通のしくみ（AppLayout）で読み直す（この画面のデータもランキングも）
 
   return (
     <div className="max-w-3xl space-y-4">
-      <div className="flex items-start justify-between gap-2">
-        <PageTitle lead="フレンドとつながって応援し合ったり、週間歩数のランキングで競ったりできます。画面の一番上で下に引っぱると、最新の情報に更新できます。">
-          <span className="inline-flex items-center gap-2">
-            <PixelArt width={8} height={8} layers={[NAV_ICONS.globe]} className="text-seto-600" style={{ width: 28, height: 28 }} />
-            グローバル
-          </span>
-        </PageTitle>
-        <button
-          type="button"
-          onClick={() => void onRefresh()}
-          disabled={refreshing}
-          aria-label="最新の情報に更新する"
-          className="rpg-button min-h-10 shrink-0 bg-white px-3 text-sm disabled:opacity-60"
-        >
-          <span aria-hidden="true" className={`mr-1 inline-block ${refreshing ? 'animate-spin' : ''}`}>
-            ↻
-          </span>
-          更新
-        </button>
-      </div>
-      <PullToRefresh onRefresh={onRefresh}>
-        <Tabs
-          label="グローバルの切り替え"
-          tabs={TABS}
-          active={tab}
-          onChange={(id) => setParams(id === 'friends' ? {} : { tab: id }, { replace: true })}
-          tour="global-tab"
-        >
-          {tab === 'friends' ? (
-            <>
-              {state.status === 'loading' && <LoadingCards count={3} />}
-              {state.status === 'error' && <ErrorMessage message={state.message} onRetry={reload} />}
-              {state.status === 'ready' && (
-                <FriendsPage data={state.data.friends} summary={toSummary(state.data.ranking)} onChange={setFriends} onCheered={onCheered} onCheersSeen={onCheersSeen} />
-              )}
-            </>
-          ) : (
-            <RankingPage embedded refreshKey={rankingKey} friends={friendsData} onFriendsChange={setFriends} onCheered={onCheered} />
-          )}
-        </Tabs>
-      </PullToRefresh>
+      <PageTitle lead="フレンドとつながって応援し合ったり、週間歩数のランキングで競ったりできます。画面の一番上で下に引っぱると、最新の情報に更新できます。">
+        <span className="inline-flex items-center gap-2">
+          <PixelArt width={8} height={8} layers={[NAV_ICONS.globe]} className="text-seto-600" style={{ width: 28, height: 28 }} />
+          グローバル
+        </span>
+      </PageTitle>
+      <Tabs
+        label="グローバルの切り替え"
+        tabs={TABS}
+        active={tab}
+        onChange={(id) => setParams(id === 'friends' ? {} : { tab: id }, { replace: true })}
+        tour="global-tab"
+        swipeable
+      >
+        {tab === 'friends' ? (
+          <>
+            {state.status === 'loading' && <LoadingCards count={3} />}
+            {state.status === 'error' && <ErrorMessage message={state.message} onRetry={reload} />}
+            {state.status === 'ready' && (
+              <FriendsPage data={state.data.friends} summary={toSummary(state.data.ranking)} onChange={setFriends} onCheered={onCheered} onCheersSeen={onCheersSeen} />
+            )}
+          </>
+        ) : (
+          <RankingPage embedded friends={friendsData} onFriendsChange={setFriends} onCheered={onCheered} />
+        )}
+      </Tabs>
     </div>
   )
 }

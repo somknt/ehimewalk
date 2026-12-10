@@ -56,6 +56,7 @@ export function QuestCard({
             )}
             <Link
               to={questSpotLink(quest.questId, spot.spotId)}
+              state={{ back: { to: '/adventure/quests?tab=ai', label: 'AI散策プランへもどる' } }}
               className="flex items-center gap-3 rounded-xl border-2 border-ink/20 bg-white p-2.5 hover:border-ink"
             >
               <span className="flex size-8 shrink-0 items-center justify-center rounded-full border-2 border-ink bg-mikan-500 font-pixel text-white">

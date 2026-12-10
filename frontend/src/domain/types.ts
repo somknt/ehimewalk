@@ -60,6 +60,8 @@ export type EquipSlot =
   | 'bottom'
   | 'shoes'
   | 'accessory'
+  /** 食べ物（右手に持つ。サーバーは 021） */
+  | 'food'
   | 'background'
   | 'pet'
 

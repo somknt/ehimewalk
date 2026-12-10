@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { Fragment, useCallback, useState } from 'react'
 import { Link } from 'react-router'
 import { api, type CheerReaction, type FriendsData, type RankingEntry, type RankingResult, type RankingScope } from '../api'
 import { Tabs } from '../components/Tabs'
@@ -24,6 +24,17 @@ const DESCRIPTIONS: Record<RankingScope, string> = {
   all: 'アプリを使っている全員の週間歩数ランキングです。',
   ehime: '愛媛県ランキングへの参加を選んだ人どうしのランキングです。',
   friends: 'フレンド登録した人どうしのランキングです。',
+}
+
+/** はじめに出す人数と、「もっと見る」で増やす人数 */
+const FIRST_ROWS = 10
+const MORE_ROWS = 20
+
+/** 上から visible 人。自分がその外にいれば、最後に自分を足す（自分の行はいつも見える） */
+function shownEntries(entries: readonly RankingEntry[], visible: number): RankingEntry[] {
+  const top = entries.slice(0, visible)
+  const me = entries.find((e) => e.isMe)
+  return me && !top.includes(me) ? [...top, me] : top
 }
 
 const RANK_STYLES: Record<number, string> = {
@@ -162,32 +173,29 @@ function MyStatus({ result }: { result: RankingResult }) {
 
 /**
  * ランキング。embedded のときは、グローバルの画面の中に出す（見出しなし）。
- * refreshKey が変わると読み込み直す（引っぱって更新）。friends・onFriendsChange はグローバルの画面が持つフレンドの情報
+ * friends・onFriendsChange はグローバルの画面が持つフレンドの情報
  */
 export function RankingPage({
   embedded = false,
-  refreshKey = 0,
   friends = null,
   onFriendsChange,
   onCheered,
 }: {
   embedded?: boolean
-  refreshKey?: number
   friends?: FriendsData | null
   onFriendsChange?: (data: FriendsData) => void
   onCheered?: (userId: string, reaction: CheerReaction) => void
 }) {
   const [scope, setScope] = useState<RankingScope>('all')
+  // はじめは上位 10 人だけ（スマホで縦に長くしない）。「もっと見る」で増やす。タブを変えたら 10 人に戻す
+  const [visible, setVisible] = useState(FIRST_ROWS)
+  const changeScope = (next: RankingScope) => {
+    setScope(next)
+    setVisible(FIRST_ROWS)
+  }
   const loader = useCallback(() => api.getRanking(scope), [scope])
+  // 引っぱって更新は、useAsyncData が共通のしくみ（AppLayout）で読み直す
   const { state, reload, refresh } = useAsyncData(loader)
-  // 引っぱって更新：refreshKey が変わったら、表示を残したまま読み込み直す
-  const refreshRef = useRef(refresh)
-  useEffect(() => {
-    refreshRef.current = refresh
-  }, [refresh])
-  useEffect(() => {
-    if (refreshKey > 0) void refreshRef.current()
-  }, [refreshKey])
   const block = useAction(async (entry: RankingEntry) => {
     const next = await api.blockUser(entry.userId)
     onFriendsChange?.(next)
@@ -206,7 +214,7 @@ export function RankingPage({
       ) : (
         <PageTitle lead="週間歩数で競おう。毎週月曜 0:00（日本時間）に新しい週が始まります。">ランキング</PageTitle>
       )}
-      <Tabs label="ランキングの種類" tabs={TABS} active={scope} onChange={setScope} tour="ranking-tab">
+      <Tabs label="ランキングの種類" tabs={TABS} active={scope} onChange={changeScope} tour="ranking-tab" swipeable>
         <p className="mb-3">{DESCRIPTIONS[scope]}</p>
         {/* タブを切り替えた直後は前のタブのデータが残っているため、選択中のタブのデータが届くまで読み込み中にする */}
         {(state.status === 'loading' || (state.status === 'ready' && state.data.scope !== scope)) && <LoadingCards count={2} />}
@@ -236,17 +244,31 @@ export function RankingPage({
                   <p className="text-ink-soft">まだランキングに参加している人がいません。</p>
                 )
               ) : (
-                <ol className="space-y-2">
-                  {state.data.entries.map((entry) => (
-                    <RankingRow
-                      key={entry.userId}
-                      entry={entry}
-                      cheer={scope === 'friends' ? { sentToday: sentToday(entry.userId), limit, onSent: onCheered } : undefined}
-                      onBlock={onBlock}
-                      blocking={block.pending}
-                    />
-                  ))}
-                </ol>
+                <>
+                  <ol className="space-y-2">
+                    {shownEntries(state.data.entries, visible).map((entry, i, list) => (
+                      <Fragment key={entry.userId}>
+                        {/* 10 位の外にいる自分を足したときは、間を「…」で区切る */}
+                        {i > 0 && entry.rank > list[i - 1].rank + 1 && (
+                          <li aria-hidden="true" className="text-center font-bold text-ink-soft">
+                            ⋮
+                          </li>
+                        )}
+                        <RankingRow
+                          entry={entry}
+                          cheer={scope === 'friends' ? { sentToday: sentToday(entry.userId), limit, onSent: onCheered } : undefined}
+                          onBlock={onBlock}
+                          blocking={block.pending}
+                        />
+                      </Fragment>
+                    ))}
+                  </ol>
+                  {state.data.entries.length > visible && (
+                    <button type="button" className="rpg-button mt-3 w-full bg-white" onClick={() => setVisible((n) => n + MORE_ROWS)}>
+                      もっと見る（あと{state.data.entries.length - visible}人）
+                    </button>
+                  )}
+                </>
               )}
               <p className="mt-3 text-xs text-ink-soft">
                 {ONLINE

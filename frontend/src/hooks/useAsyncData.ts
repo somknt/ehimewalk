@@ -1,5 +1,6 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { toUserMessage } from '../api'
+import { registerRefresher } from './refreshBus'
 
 export type LoadState<T> =
   | { status: 'loading' }
@@ -48,6 +49,13 @@ export function useAsyncData<T>(loader: () => Promise<T>) {
       setState(toErrorState(error))
     }
   }, [loader])
+
+  // 画面の一番上で引っぱって更新したら、表示を残したまま読み直す（AppLayout の PullToRefresh）
+  const refreshRef = useRef(refresh)
+  useEffect(() => {
+    refreshRef.current = refresh
+  }, [refresh])
+  useEffect(() => registerRefresher(() => refreshRef.current()), [])
 
   /** 操作の結果を、読み込み直さずに画面へ反映する（読み込み済みのときだけ） */
   const update = useCallback((updater: (data: T) => T) => {

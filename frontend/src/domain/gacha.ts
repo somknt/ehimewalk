@@ -66,11 +66,17 @@ export function drawItem<T extends GachaCandidate>(pool: readonly T[], rates: Ga
 }
 
 /** 重複時の変換コインが 0 以上の整数で、ガチャ 1 回のコストを超えないか（超えると引くほど増えてしまう） */
-export function validateDuplicateCoins(coins: Record<Rarity, number>, cost: number): void {
+/**
+ * 重複時の変換コインの上限（サーバーの gacha_rates の制約と同じ。024 で 50 → 100）。
+ * ウルトラレアだけは、ガチャ 1 回のコイン（50）より多く戻る（2026-12-10 決定）
+ */
+export const MAX_DUPLICATE_COINS = 100
+
+export function validateDuplicateCoins(coins: Record<Rarity, number>, max = MAX_DUPLICATE_COINS): void {
   for (const rarity of RARITY_ORDER) {
     const value = coins[rarity]
-    if (!Number.isInteger(value) || value < 0 || value > cost) {
-      throw new Error(`重複時の変換コイン（${rarity}）は 0〜${cost} の整数にしてください`)
+    if (!Number.isInteger(value) || value < 0 || value > max) {
+      throw new Error(`重複時の変換コイン（${rarity}）は 0〜${max} の整数にしてください`)
     }
   }
 }

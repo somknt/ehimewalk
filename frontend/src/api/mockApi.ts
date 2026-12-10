@@ -29,6 +29,7 @@ import type {
 } from '../domain/types'
 import {
   GACHA_DUPLICATE_COINS,
+  GACHA_DUPLICATE_MIKAN,
   ITEMS,
   NORMAL_GACHA_CANDIDATES,
   NORMAL_GACHA_RATES,
@@ -114,7 +115,7 @@ const SYNC_WINDOW_DAYS = 7
 const MAX_ACCEPTED_DAILY_STEPS = 100_000
 const MAX_CHARACTER_NAME_LENGTH = 12
 
-const EQUIP_SLOTS: readonly EquipSlot[] = ['head', 'hair', 'top', 'bottom', 'shoes', 'accessory', 'background', 'pet']
+const EQUIP_SLOTS: readonly EquipSlot[] = ['head', 'hair', 'top', 'bottom', 'shoes', 'accessory', 'food', 'background', 'pet']
 const STEP_SOURCES: readonly StepSource[] = ['device_motion', 'demo', 'healthkit', 'health_connect']
 /** デモ操作で歩数を足せる取得元（端末内で完結するもの。OS の健康データには混ぜない） */
 const DEMO_BOOSTABLE_SOURCES: readonly StepSource[] = ['device_motion', 'demo']
@@ -147,8 +148,9 @@ const CHEER_REACTIONS: readonly CheerReaction[] = ['nice', 'fight', 'thanks']
 const RANKING_SCOPES: readonly RankingScope[] = ['all', 'ehime', 'friends']
 const LOAD_LABELS: Record<WalkingLoad, string> = { easy: 'ゆったり', normal: 'ふつう', active: 'しっかり' }
 
-type MikanReason = 'step_reward' | 'item_exchange' | 'demo_grant'
-const MIKAN_REASONS: readonly MikanReason[] = ['step_reward', 'item_exchange', 'demo_grant']
+// gacha_duplicate：ガチャで持っているアイテムが出たとき（コインの変換に足して付ける）
+type MikanReason = 'step_reward' | 'item_exchange' | 'demo_grant' | 'gacha_duplicate'
+const MIKAN_REASONS: readonly MikanReason[] = ['step_reward', 'item_exchange', 'demo_grant', 'gacha_duplicate']
 interface MikanTransaction {
   transactionId: string
   amount: number
@@ -1094,17 +1096,19 @@ export class MockGameApi implements GameApi {
       const drawId = crypto.randomUUID()
       const isDuplicate = Boolean(db.inventory[itemId])
       const refund = isDuplicate ? GACHA_DUPLICATE_COINS[rarity] : 0
+      const mikanRefund = isDuplicate ? GACHA_DUPLICATE_MIKAN[rarity] : 0
 
       addTransaction(db, -GACHA_COST, 'gacha_draw', createdAt, drawId)
       if (isDuplicate) {
-        // 重複は所持せず、レア度に応じたコインに変換する
+        // 重複は所持せず、レア度に応じたコインに変換し、みかんポイントも足す
         if (refund > 0) addTransaction(db, refund, 'gacha_refund', createdAt, drawId)
+        if (mikanRefund > 0) addMikanTransaction(db, mikanRefund, 'gacha_duplicate', createdAt, drawId)
       } else {
         db.inventory[itemId] = { acquiredAt: createdAt }
       }
       // コイン消費・アイテム追加・変換を 1 回の書き込みで保存する（失敗したらどれも反映されない）
       const balance = this.commit(db, true)
-      return { itemId, isDuplicate, cost: GACHA_COST, refund, balance: balance.balance }
+      return { itemId, isDuplicate, cost: GACHA_COST, refund, mikanRefund, balance: balance.balance }
     })
   }
 

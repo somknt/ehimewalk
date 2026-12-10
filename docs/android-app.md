@@ -15,7 +15,9 @@ Web 版の画面をそのまま Capacitor で包んで Android アプリにし�
 | `frontend/public/privacy.html` | プライバシーポリシー（ヘルスコネクトに必要。**内容はチームで確認すること**） |
 | `frontend/src/api/stepProviders/healthConnectStepProvider.ts` | 歩数の取得元。許可があればヘルスコネクトの日ごとの合計（取得元 `health_connect`）、無ければ Web 版と同じ端末のセンサー |
 | `frontend/src/api/index.ts` | Android アプリのときだけ、上の取得元を使う |
-| `frontend/src/features/home/HomeControls.tsx` の `AndroidHealthChip` | ホームの「歩数を許可」（ヘルスコネクトの許可の画面を開く）。許可ずみなら「ヘルスコネクト」 |
+| `frontend/src/features/home/HomeControls.tsx` の `StepConnectChip`（Android アプリでは `AndroidHealthChip`） | ホームの「歩数を許可」（ヘルスコネクトの許可の画面を開く）。許可ずみなら「ヘルスコネクト」。ヘルスコネクトが無ければ「歩数計連携」 |
+| `frontend/src/features/stepConnect/AndroidStepsGuide.tsx` | 「歩数計連携」の画面（`/steps/connect?os=android`）の Android の説明。アプリの中では、許可の状況と「歩数を許可する」も出す |
+| `frontend/src/features/stepConnect/stepConnect.ts` の `ANDROID_APK_URL` | 説明の「Androidアプリをダウンロード」のリンク。Vercel の環境変数 `VITE_ANDROID_APK_URL` で入れる。**空のあいだは「準備中」**（実機で確かめてから配る） |
 | `frontend/scripts/build-android.mjs` | `npm run build:android`：公開版の設定で画面を作り、`android/` に写す |
 
 - プラグイン：`@capgo/capacitor-health`（HealthKit とヘルスコネクトの両方に対応。将来 iPhone もアプリにするときにそのまま使える）

@@ -3,8 +3,8 @@ import { Link } from 'react-router'
 import { api, ApiError, type GachaDrawResult } from '../api'
 import { playSound, type SoundName } from '../features/sound/sound'
 import { CoinIcon } from '../components/CoinBadge'
-import { ActionError, Card, CardTitle, ComingSoon, ErrorMessage, LoadingCards, PageTitle, RarityBadge } from '../components/ui'
-import { GACHA_DUPLICATE_COINS, getItem, NORMAL_GACHA_POOL, NORMAL_GACHA_RATES, RARITY_LABELS } from '../data/items'
+import { ActionError, Card, CardTitle, ErrorMessage, LoadingCards, PageTitle, RarityBadge } from '../components/ui'
+import { GACHA_DUPLICATE_COINS, GACHA_DUPLICATE_MIKAN, getItem, NORMAL_GACHA_POOL, NORMAL_GACHA_RATES, RARITY_LABELS } from '../data/items'
 import { RARITY_ORDER } from '../domain/gacha'
 import { GACHA_COST, pointsShortForGacha } from '../domain/points'
 import type { Character, Rarity } from '../domain/types'
@@ -210,19 +210,26 @@ export function GachaPage() {
                     <td className="py-1.5 text-right text-sm">
                       {NORMAL_GACHA_POOL.filter((item) => item.rarity === rarity).length}種
                     </td>
-                    <td className="py-1.5 text-right text-sm whitespace-nowrap">{GACHA_DUPLICATE_COINS[rarity]}コイン</td>
+                    <td className="py-1.5 text-right text-sm leading-tight whitespace-nowrap">
+                      {GACHA_DUPLICATE_COINS[rarity]}コイン
+                      <span className="block text-xs text-mikan-800">＋みかん{GACHA_DUPLICATE_MIKAN[rarity]}pt</span>
+                    </td>
                   </tr>
                 ))}
               </tbody>
             </table>
             <ul className="mt-3 list-disc space-y-1 pl-5 text-sm text-ink-soft">
               <li>同じレア度の中では、どのアイテムも同じ確率で出ます。</li>
-              <li>持っているアイテムが出たときは、アイテムは増えず、レア度に応じたコイン（表の「重複時」）に自動で変換します。</li>
+              <li>
+                持っているアイテムが出たときは、アイテムは増えず、レア度に応じたコイン（表の「重複時」）に自動で変換します。みかんポイントももらえます（スポットの限定アイテムの交換に使えます）。
+              </li>
               <li>実際のお金は使いません。</li>
             </ul>
+            <Link to="/gacha/lineup" className="rpg-button mt-3 w-full bg-white" data-tour="gacha-lineup-link">
+              排出アイテムを見る（{NORMAL_GACHA_POOL.length}種）
+            </Link>
           </Card>
 
-          <ComingSoon items={[{ label: 'アイテム図鑑（未所持アイテムの一覧）', task: 'タスク 1.10' }]} />
         </div>
       </div>
     </Shell>
@@ -232,7 +239,7 @@ export function GachaPage() {
 function Shell({ children }: { children: ReactNode }) {
   return (
     <div className="space-y-4">
-      <PageTitle lead="観光スポットやログインボーナスでもらったコインで、衣装やペットを手に入れよう。">ガチャ・着せ替え</PageTitle>
+      <PageTitle lead="観光スポットやログインボーナスでもらったコインで、衣装・食べ物・ペットを手に入れよう。食べ物は右手に持てます。">ガチャ・着せ替え</PageTitle>
       <GachaTabs />
       {children}
     </div>

@@ -1,9 +1,8 @@
-import { useState } from 'react'
 import { Link } from 'react-router'
 import { ErrorMessage, LoadingCards } from '../components/ui'
 import { activityBasisLabel } from '../domain/health'
 import { useTodayActivity } from '../features/health/useTodayActivity'
-import { AndroidHealthChip, DemoStepsBar, IphoneStepsChip, LoginBonusChip, PedometerChip } from '../features/home/HomeControls'
+import { DemoStepsBar, PedometerChip, StepConnectChip } from '../features/home/HomeControls'
 import { ClockIcon, FlameIcon, GraphIcon, MikanLinkButton, MikanStat, PinIcon } from '../features/steps/MikanButton'
 import { MikanMeter } from '../features/steps/MikanMeter'
 import { useHomeData } from '../hooks/useHomeData'
@@ -32,7 +31,7 @@ function TodayActivity({ steps, goal }: { steps: number; goal: number }) {
       <p className="-mt-1 text-center text-[10px] leading-tight text-ink-soft">
         {activityBasisLabel(a)}
         {measured ? `・センサーで${formatMinutes(a.measuredMinutes)}計測` : '・時間は時速4kmで計算'}（
-        <Link to="/mypage#body" className="underline">
+        <Link to="/mypage?tab=goal#body" className="underline">
           変更
         </Link>
         ）・目標 {goal.toLocaleString('ja-JP')} 歩
@@ -52,44 +51,23 @@ const formatTime = (iso: string) =>
 export function HomePage() {
   const { state, reload, refresh } = useHomeData()
   const { session } = useSession()
-  const [refreshing, setRefreshing] = useState(false)
 
   if (state.status === 'loading') return <LoadingCards count={2} />
   if (state.status === 'error') return <ErrorMessage message={state.message} onRetry={reload} />
 
   const { profile, todaySteps, todayDemoAddedSteps, lastSync } = state.data
 
-  const updateSteps = async () => {
-    setRefreshing(true)
-    try {
-      await refresh()
-    } finally {
-      setRefreshing(false)
-    }
-  }
-
   return (
     <div className="mx-auto flex h-full min-h-0 max-w-md flex-col gap-2 [@media(max-height:700px)]:gap-1">
       <h1 className="sr-only">ホーム</h1>
 
-      {/* 上の 1 行：計測の状態・ログインボーナス・歩数の更新 */}
+      {/* 上の 1 行：計測の状態・歩数計連携・最後に歩数を同期した時刻（更新は、画面の一番上で下に引っぱる） */}
       <div className="flex flex-wrap items-center gap-1.5">
         <PedometerChip onSynced={() => void refresh()} />
-        <IphoneStepsChip onImported={() => void refresh()} />
-        <AndroidHealthChip onGranted={() => void refresh()} />
-        <LoginBonusChip />
-        <button
-          type="button"
-          onClick={() => void updateSteps()}
-          disabled={refreshing}
-          className="ml-auto inline-flex min-h-9 items-center gap-1 rounded-full border-2 border-ink bg-white px-2.5 text-xs font-bold shadow-[0_2px_0_0_var(--color-ink)] disabled:opacity-60"
-          title={`最終同期 ${formatTime(lastSync.syncedAt)}`}
-        >
-          <span aria-hidden="true" className={refreshing ? 'motion-safe:animate-spin' : ''}>
-            ↻
-          </span>
-          {refreshing ? '更新中…' : `更新 ${formatTime(lastSync.syncedAt)}`}
-        </button>
+        <StepConnectChip onChanged={() => void refresh()} />
+        <span className="ml-auto text-xs text-ink-soft" title="画面の一番上で下に引っぱると、歩数を同期し直します">
+          {formatTime(lastSync.syncedAt)} 更新
+        </span>
       </div>
 
       {/* みかんのメーター（残りの高さいっぱい） */}
