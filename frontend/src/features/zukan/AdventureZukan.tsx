@@ -48,6 +48,7 @@ function ZukanCard({ spot, no, visit }: { spot: TouristSpot; no: number; visit: 
     <li>
       <Link
         to={`/adventure/spots/${spot.spotId}`}
+        state={{ back: { to: '/mypage/zukan', label: '図鑑へもどる' } }}
         className={`relative flex h-full flex-col rounded-2xl border-[3px] p-3 ${
           visit ? 'border-ink bg-white shadow-[0_4px_0_0_var(--color-ink)]' : 'border-dashed border-ink/30 bg-cream'
         }`}
