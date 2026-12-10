@@ -13,6 +13,11 @@ export const ALLOWED_REGIONS = ['ap-northeast-1'] as const
 export const MAX_USER_DAILY_LIMIT = 10
 /** アプリの既定：1 ユーザー 1 日 5 回（2026-11-14 決定。ブラウザ内モックの AI_QUEST_DAILY_LIMIT と同じ） */
 export const DEFAULT_USER_DAILY_LIMIT = 5
+/**
+ * AI 観光ガイドの既定：1 ユーザー 1 日 5 回（2026-12-10 決定）。
+ * クエストとガイドを合わせて 1 日 MAX_USER_DAILY_LIMIT（10 回）を超えないようにする（学校の指定）
+ */
+export const DEFAULT_GUIDE_DAILY_LIMIT = 5
 
 export type AiProviderName = 'mock' | 'bedrock'
 
@@ -37,6 +42,14 @@ export interface ServerConfig {
     timeoutMs: number
     maxTokens: number
     maxCandidates: number
+  }
+  /** AI 観光ガイドの上限（回数はクエストと別に数える） */
+  guideLimits: {
+    userDailyLimit: number
+    globalDailyLimit: number
+    /** 同じスポットのガイドは、利用者に関係なくこの時間だけ使い回す（回数も減らさない） */
+    cacheTtlMs: number
+    maxTokens: number
   }
   port: number
   /** 呼び出しを許可する配信元（ALLOWED_ORIGIN。カンマ区切りで複数可） */
@@ -93,11 +106,22 @@ export function loadConfig(env: Env = process.env): ServerConfig {
     if (!ORIGIN_PATTERN.test(origin)) throw new ConfigError('ALLOWED_ORIGIN は https://example.com の形（パスなし）にしてください')
   }
 
+  const userDailyLimit = intIn(env, 'AI_QUEST_USER_DAILY_LIMIT', DEFAULT_USER_DAILY_LIMIT, 1, MAX_USER_DAILY_LIMIT)
+  const requestedGuideLimit = intIn(env, 'AI_GUIDE_USER_DAILY_LIMIT', DEFAULT_GUIDE_DAILY_LIMIT, 0, MAX_USER_DAILY_LIMIT)
+  const guideLimits = {
+    // クエストとガイドの合計が 1 日 10 回（学校の指定）を超えるときは、ガイドを残りの回数に減らす
+    // （設定の誤りで止めると、すでに動いているクエストまで使えなくなるため）
+    userDailyLimit: Math.min(requestedGuideLimit, MAX_USER_DAILY_LIMIT - userDailyLimit),
+    globalDailyLimit: intIn(env, 'AI_GUIDE_GLOBAL_DAILY_LIMIT', 200, 1, 10_000),
+    cacheTtlMs: intIn(env, 'AI_GUIDE_CACHE_TTL_SECONDS', 6 * 60 * 60, 0, 7 * 24 * 60 * 60) * 1000,
+    maxTokens: intIn(env, 'AI_GUIDE_MAX_TOKENS', 700, 200, 1_500),
+  }
+
   return {
     provider,
     bedrock: { region, modelId, apiKey, roleArn },
     limits: {
-      userDailyLimit: intIn(env, 'AI_QUEST_USER_DAILY_LIMIT', DEFAULT_USER_DAILY_LIMIT, 1, MAX_USER_DAILY_LIMIT),
+      userDailyLimit,
       globalDailyLimit: intIn(env, 'AI_QUEST_GLOBAL_DAILY_LIMIT', 200, 1, 10_000),
       maxConcurrency: intIn(env, 'AI_QUEST_MAX_CONCURRENCY', 2, 1, 10),
       cacheTtlMs: intIn(env, 'AI_QUEST_CACHE_TTL_SECONDS', 600, 0, 86_400) * 1000,
@@ -105,6 +129,7 @@ export function loadConfig(env: Env = process.env): ServerConfig {
       maxTokens: intIn(env, 'AI_QUEST_MAX_TOKENS', 800, 200, 1_500),
       maxCandidates: intIn(env, 'AI_QUEST_MAX_CANDIDATES', 5, 1, 8),
     },
+    guideLimits,
     port: intIn(env, 'PORT', 8787, 1, 65_535),
     allowedOrigins,
     quotaFile: env.AI_QUEST_QUOTA_FILE?.trim() || '.data/ai-quota.json',

@@ -3,6 +3,7 @@
 import type { ServerConfig } from '../config'
 import { errorKind, log } from '../log'
 import { QuestError } from '../quests/types'
+import type { GuideService } from '../guides/service'
 import type { QuestService } from '../quests/service'
 import { validateQuestRequest } from '../quests/validateRequest'
 
@@ -43,8 +44,8 @@ function errorBody(status: number, code: string, message: string, remainingToday
   return json(status, { error: { code, message, ...(remainingToday !== undefined ? { remainingToday } : {}) } })
 }
 
-export function createHandler(deps: { config: ServerConfig; service: QuestService }) {
-  const { config, service } = deps
+export function createHandler(deps: { config: ServerConfig; service: QuestService; guideService: GuideService }) {
+  const { config, service, guideService } = deps
 
   return async function handle(request: HttpRequest): Promise<HttpResponse> {
     const origin = request.headers.origin
@@ -95,6 +96,41 @@ export function createHandler(deps: { config: ServerConfig; service: QuestServic
           return withCors(errorBody(error.status, error.code, error.message, remaining))
         }
         // 想定外のエラーの詳細は返さない（ログにも種類だけを残す）
+        log.error('unexpected_error', { kind: errorKind(error), path: request.path })
+        return withCors(errorBody(500, 'server_error', 'サーバーでエラーが起きました。時間をおいて、もう一度お試しください。'))
+      }
+    }
+
+    // ---- AI 観光ガイド（回数はクエストと別に数える） ----
+    if (request.path === '/api/ai/guides/quota' && request.method === 'GET') {
+      try {
+        return withCors(json(200, await guideService.status(request.identity)))
+      } catch (error) {
+        log.error('unexpected_error', { kind: errorKind(error), path: request.path })
+        return withCors(errorBody(503, 'service_unavailable', 'AIの機能を一時的に利用できません。時間をおいて、もう一度お試しください。'))
+      }
+    }
+
+    if (request.path === '/api/ai/guides/generate') {
+      if (request.method !== 'POST') return withCors(errorBody(405, 'method_not_allowed', 'この操作はできません。'))
+      if (!request.headers['content-type']?.toLowerCase().startsWith('application/json')) {
+        return withCors(errorBody(415, 'unsupported_media_type', 'リクエストの形式が正しくありません。'))
+      }
+      let body: unknown
+      try {
+        body = JSON.parse(request.body)
+      } catch {
+        return withCors(errorBody(400, 'invalid_input', 'リクエストの形式が正しくありません。'))
+      }
+      try {
+        // 受け取るのはスポットの ID だけ（自由な文章は受け取らない）
+        const spotId = typeof body === 'object' && body !== null ? (body as { spotId?: unknown }).spotId : undefined
+        return withCors(json(200, await guideService.generate(spotId, request.identity)))
+      } catch (error) {
+        if (error instanceof QuestError) {
+          const remaining = error.remainingToday ?? (await guideService.status(request.identity).catch(() => undefined))?.remainingToday
+          return withCors(errorBody(error.status, error.code, error.message, remaining))
+        }
         log.error('unexpected_error', { kind: errorKind(error), path: request.path })
         return withCors(errorBody(500, 'server_error', 'サーバーでエラーが起きました。時間をおいて、もう一度お試しください。'))
       }

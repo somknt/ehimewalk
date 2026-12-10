@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { testTools } from '../features/admin/testMode'
 import { TierBadge } from '../components/TierMikans'
 import { Link, useParams, useSearchParams } from 'react-router'
-import { api, type CheckInResult, type SpotGuide, type SpotStatus } from '../api'
+import { api, type CheckInResult, type SpotStatus } from '../api'
 import { DirectionsLink } from '../components/DirectionsLink'
 import { Badge, Card, CardTitle, ErrorMessage, LoadingCards } from '../components/ui'
 import { getItem } from '../data/items'
@@ -13,6 +13,7 @@ import { categoryLabel, spotCategory } from '../domain/spotCategories'
 import { formatNextReward, SPOT_TIERS, tierRewardText } from '../domain/spotTiers'
 import type { TouristSpot, Visit } from '../domain/types'
 import { getCurrentPosition } from '../features/geo/getCurrentPosition'
+import { AiGuideCard } from '../features/spots/AiGuideCard'
 import { SpotItemExchange } from '../features/spots/SpotItemExchange'
 import { playSound } from '../features/sound/sound'
 import { useAction } from '../hooks/useAction'
@@ -169,47 +170,14 @@ function CheckInCard({
   )
 }
 
-function GuideCard({ spotId }: { spotId: string }) {
-  const [guide, setGuide] = useState<SpotGuide | null>(null)
-  const ask = useAction(async () => setGuide(await api.getSpotGuide(spotId)))
-
-  return (
-    <Card className="bg-seto-50">
-      <CardTitle aside={<Badge tone="gray">モック</Badge>}>AI観光ガイド</CardTitle>
-      {!guide ? (
-        <>
-          <p className="text-sm">登録している情報（情報源付き）をもとに、このスポットの魅力を紹介します。</p>
-          <button type="button" onClick={() => void ask.run()} disabled={ask.pending} className="rpg-button mt-3 w-full bg-seto-400 disabled:opacity-60">
-            {ask.pending ? '調べています…' : 'ガイドに聞く'}
-          </button>
-        </>
-      ) : (
-        <div className="space-y-3">
-          {guide.sections.map((section) => (
-            <section key={section.heading}>
-              <h3 className="font-bold">{section.heading}</h3>
-              <p className={section.body ? '' : 'text-sm text-ink-soft'}>{section.body ?? '登録情報がありません。'}</p>
-            </section>
-          ))}
-          <p className="text-xs text-ink-soft">
-            登録情報以外のことは推測で答えません。いまはAI未接続のため、登録情報をそのまま表示しています。
-          </p>
-        </div>
-      )}
-      {ask.error && (
-        <p role="alert" className="mt-2 text-sm font-bold text-red-700">
-          {ask.error}
-        </p>
-      )}
-    </Card>
-  )
-}
-
 const loadVisits = () => api.getVisits()
 
 export function SpotDetailPage() {
   const { spotId = '' } = useParams()
   const spot = getSpot(spotId)
+  // 地図の「AI観光ガイド」から来たとき（?guide=1）は、AI ガイドにすぐ聞く
+  const [search] = useSearchParams()
+  const autoGuide = search.get('guide') === '1'
   const { state, reload } = useAsyncData(loadVisits)
   // チェックイン直後の訪問記録。再読み込みせずに表示へ反映する（結果メッセージを消さないため）
   const [justVisited, setJustVisited] = useState<Visit | null>(null)
@@ -287,7 +255,7 @@ export function SpotDetailPage() {
           {state.status === 'loading' && <LoadingCards count={1} />}
           {state.status === 'error' && <ErrorMessage message={state.message} onRetry={reload} />}
           {state.status === 'ready' && <CheckInCard key={spot.spotId} spot={spot} visit={visit} onVisited={setJustVisited} />}
-          <GuideCard spotId={spot.spotId} />
+          <AiGuideCard spotId={spot.spotId} autoAsk={autoGuide} />
           <Card>
             <CardTitle>情報源</CardTitle>
             <ul className="space-y-1 text-sm">

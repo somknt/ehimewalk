@@ -88,24 +88,32 @@ function userIdOf(identity: string): string {
   return id
 }
 
-/** 回数を Supabase で数える（1 人 1 日の上限は SQL 側、アプリ全体の上限は globalLimit） */
+/** 数える種類ごとの RPC（クエストは 001・002、AI 観光ガイドは 025） */
+const RPC = {
+  quest: { status: 'ai_quota_status', reserve: 'ai_quota_reserve' },
+  guide: { status: 'ai_guide_quota_status', reserve: 'ai_guide_quota_reserve' },
+} as const
+
+/** 回数を Supabase で数える（1 人 1 日の上限は SQL 側、アプリ全体の上限は globalLimit）。kind ごとに別々に数える */
 export class SupabaseQuota implements QuotaLike {
   private readonly admin: SupabaseAdmin
   private readonly globalLimit: number
+  private readonly kind: keyof typeof RPC
 
-  constructor(options: { admin: SupabaseAdmin; globalLimit: number }) {
+  constructor(options: { admin: SupabaseAdmin; globalLimit: number; kind?: keyof typeof RPC }) {
     this.admin = options.admin
     this.globalLimit = options.globalLimit
+    this.kind = options.kind ?? 'quest'
   }
 
   async remaining(identity: string): Promise<number> {
-    const status = await this.admin.rpc<{ remainingToday: number }>('ai_quota_status', { p_user_id: userIdOf(identity) })
+    const status = await this.admin.rpc<{ remainingToday: number }>(RPC[this.kind].status, { p_user_id: userIdOf(identity) })
     return status.remainingToday
   }
 
   async reserve(identity: string): Promise<ReserveResult> {
     const result = await this.admin.rpc<{ ok: boolean; reason?: 'user_limit' | 'global_limit'; reservationId?: string; remainingToday: number }>(
-      'ai_quota_reserve',
+      RPC[this.kind].reserve,
       { p_user_id: userIdOf(identity), p_global_limit: this.globalLimit },
     )
     if (!result.ok || !result.reservationId) {
@@ -135,6 +143,11 @@ export class SupabaseQuota implements QuotaLike {
             // 記録できなくても提案は返す（チェックインが「一覧から」として記録されるだけ）
             log.warn('quota_commit_failed', { kind: errorKind(error) })
           })
+      },
+      markUsed: async () => {
+        await this.admin.rpc('ai_quota_commit', { p_reservation_id: reservationId }).catch((error: unknown) => {
+          log.warn('quota_commit_failed', { kind: errorKind(error) })
+        })
       },
     }
   }

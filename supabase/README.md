@@ -211,6 +211,8 @@ select public.admin_grant('XXXX-XXXX', false);  -- やめる
 | `tests/023_gacha_duplicate_mikan_test.sql` | 023 の動作確認（最後に ROLLBACK）。10 項目 | |
 | `migrations/024_ur_duplicate_100.sql` | ガチャでウルトラレア（SSR）が重複したときのコインを 50 → 100 にする（変換コインの上限も 50 → 100）。ほかのレア度とみかんポイントは変えない。023 のあとに実行する。値は `frontend/src/data/items.ts` の `GACHA_DUPLICATE_COINS` と同じ | 手で書いたもの |
 | `tests/024_ur_duplicate_100_test.sql` | 024 の動作確認（最後に ROLLBACK）。5 項目 | |
+| `migrations/025_ai_guide_quota.sql` | AI 観光ガイドの利用回数を、AI 散策クエストと別に数える（1 人 1 日 5 回。アプリ全体の上限も別）。予約の記録に `kind`（`quest` / `guide`）を足し、`ai_quota_reserve`・`ai_used_today` はクエストだけを数えるようにした。新しい関数：`ai_guide_quota_reserve`・`ai_guide_quota_status`（service_role 専用）。024 のあとに実行する。**Vercel の AI のサーバーを新しくする前に実行する**（ないと、ガイドだけが使えない） | 手で書いたもの |
+| `tests/025_ai_guide_quota_test.sql` | 025 の動作確認（最後に ROLLBACK）。17 項目 | |
 
 - 012（2026-12-04 に本番で実行済み）：実行するまでの歩数はコインでもらい済みなので、みかんポイントはさかのぼって付けない。いままでのコインと、持っている限定アイテムはそのまま。012 のあとに 011 を実行し直すと止まる（チェックインが限定アイテムを無料で配る形に戻るため）
 

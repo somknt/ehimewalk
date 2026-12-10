@@ -1,4 +1,4 @@
-// 公開版（Vercel Functions）の入り口。/api/ai/quests/* と /api/health を処理する。
+// 公開版（Vercel Functions）の入り口。/api/ai/quests/*・/api/ai/guides/*（AI 観光ガイド）と /api/health を処理する。
 // Bedrock への接続方法は 2 つ（上が優先）：
 // 1. OIDC：AWS_ROLE_ARN と AI_QUEST_QUOTA_TABLE があるとき。Vercel の OIDC トークンで IAM ロールを引き受け、
 //    一時的な認証情報で Bedrock と DynamoDB に接続する。回数は DynamoDB で正確に数える
@@ -75,11 +75,24 @@ export function setupVercelApp(deps: VercelDeps): Setup {
   const supabase = setupSupabase(deps)
   if (supabase === 'invalid') return { ok: false, reason: 'config_error' }
   // Supabase があれば、回数は Supabase で数える（1 人 1 日の上限は SQL 側、アプリ全体の上限はこの設定）
-  const quota: Pick<AppOptions, 'quota'> = supabase ? { quota: new SupabaseQuota({ admin: supabase, globalLimit: config.limits.globalDailyLimit }) } : {}
+  // AI 観光ガイドも、Supabase があれば Supabase で数える（クエストと別に。025）
+  const quota: Pick<AppOptions, 'quota' | 'guideQuota'> = supabase
+    ? {
+        quota: new SupabaseQuota({ admin: supabase, globalLimit: config.limits.globalDailyLimit }),
+        guideQuota: new SupabaseQuota({ admin: supabase, globalLimit: config.guideLimits.globalDailyLimit, kind: 'guide' }),
+      }
+    : {}
 
   if (config.provider === 'mock') {
     // モックは料金がかからないため、Supabase がなければ回数は実行環境ごとのメモリで数える（目安）
-    const app = createApp({ config, quotaCounter: new StoreQuotaCounter(new MemoryQuotaStore()), ...quota, now: deps.now, mockDelayMs: deps.mockDelayMs })
+    const app = createApp({
+      config,
+      quotaCounter: new StoreQuotaCounter(new MemoryQuotaStore()),
+      guideQuotaCounter: new StoreQuotaCounter(new MemoryQuotaStore()),
+      ...quota,
+      now: deps.now,
+      mockDelayMs: deps.mockDelayMs,
+    })
     return { ok: true, handle: app.handle, supabase }
   }
 
@@ -94,6 +107,7 @@ export function setupVercelApp(deps: VercelDeps): Setup {
       const app = createApp({
         config: { ...config, bedrock: { ...config.bedrock, roleArn: null } },
         quotaCounter: new StoreQuotaCounter(new MemoryQuotaStore()),
+        guideQuotaCounter: new StoreQuotaCounter(new MemoryQuotaStore()),
         ...quota,
         fetchImpl: deps.fetch,
         now: deps.now,
@@ -114,6 +128,8 @@ export function setupVercelApp(deps: VercelDeps): Setup {
     config,
     transport: new SdkConverseTransport(bedrock),
     quotaCounter: new DynamoQuotaCounter(dynamo, table),
+    // ガイドは同じテーブルに、別の目印（guide#）で数える
+    guideQuotaCounter: new DynamoQuotaCounter(dynamo, table, 'guide#'),
     ...quota,
     now: deps.now,
   })
