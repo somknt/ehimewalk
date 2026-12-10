@@ -22,8 +22,9 @@ EhimeWalk（Safari）            ショートカット「EhimeWalk歩数」     
 ```
 
 - サーバー：`supabase/migrations/014_iphone_step_import.sql`
-- 画面：`/steps/iphone`（設定の案内と取り込みのボタン）、ホームの「iPhone歩数」、歩数のグラフの画面のリンク
-- 画面のコード：`frontend/src/features/iphoneSteps/`、`frontend/src/pages/IphoneStepsPage.tsx`
+- 画面：「歩数計連携」（`/steps/connect?os=iphone`。iPhone・Android の説明を選べる。設定の案内と取り込みのボタン）、ホームの「歩数計連携」（設定が済んだ iPhone では「歩数を取り込む」で、押すとすぐ取り込む）、歩数のグラフの画面のリンク
+  - 前の場所 `/steps/iphone` は残してある（ショートカットが取り込みのあとここへ戻るため）。開くと `/steps/connect?os=iphone` に移る（`?result=` もそのまま渡す）
+- 画面のコード：`frontend/src/features/iphoneSteps/`、`frontend/src/features/stepConnect/`（`IphoneStepsGuide.tsx`）、`frontend/src/pages/StepsConnectPage.tsx`
 
 ## 準備（開発者が 1 回だけ）
 

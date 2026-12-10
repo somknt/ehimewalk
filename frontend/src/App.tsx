@@ -6,7 +6,7 @@ import { AdventurePage } from './pages/AdventurePage'
 import { GachaPage } from './pages/GachaPage'
 import { GlobalPage } from './pages/GlobalPage'
 import { HomePage } from './pages/HomePage'
-import { IphoneStepsPage } from './pages/IphoneStepsPage'
+import { IphoneStepsRedirect, StepsConnectPage } from './pages/StepsConnectPage'
 import { MyPage, MySettingsPage } from './pages/MyPage'
 import { QuestsPage } from './pages/QuestsPage'
 import { ZukanPage } from './pages/ZukanPage'
@@ -35,7 +35,9 @@ export default function App() {
         <Route element={<AppLayout />}>
           <Route index element={<HomePage />} />
           <Route path="steps" element={<StepsPage />} />
-          <Route path="steps/iphone" element={<IphoneStepsPage />} />
+          <Route path="steps/connect" element={<StepsConnectPage />} />
+          {/* iPhone のショートカットは取り込みのあと /steps/iphone に戻る（前の場所）。歩数計連携の iPhone の説明へ */}
+          <Route path="steps/iphone" element={<IphoneStepsRedirect />} />
           <Route path="adventure" element={<AdventurePage />} />
           <Route path="adventure/spots/:spotId" element={<SpotDetailPage />} />
           <Route path="gacha" element={<GachaPage />} />

@@ -3,7 +3,7 @@ import { Link } from 'react-router'
 import { ErrorMessage, LoadingCards } from '../components/ui'
 import { activityBasisLabel } from '../domain/health'
 import { useTodayActivity } from '../features/health/useTodayActivity'
-import { AndroidHealthChip, DemoStepsBar, IphoneStepsChip, LoginBonusChip, PedometerChip } from '../features/home/HomeControls'
+import { DemoStepsBar, LoginBonusChip, PedometerChip, StepConnectChip } from '../features/home/HomeControls'
 import { ClockIcon, FlameIcon, GraphIcon, MikanLinkButton, MikanStat, PinIcon } from '../features/steps/MikanButton'
 import { MikanMeter } from '../features/steps/MikanMeter'
 import { useHomeData } from '../hooks/useHomeData'
@@ -75,8 +75,7 @@ export function HomePage() {
       {/* 上の 1 行：計測の状態・ログインボーナス・歩数の更新 */}
       <div className="flex flex-wrap items-center gap-1.5">
         <PedometerChip onSynced={() => void refresh()} />
-        <IphoneStepsChip onImported={() => void refresh()} />
-        <AndroidHealthChip onGranted={() => void refresh()} />
+        <StepConnectChip onChanged={() => void refresh()} />
         <LoginBonusChip />
         <button
           type="button"
