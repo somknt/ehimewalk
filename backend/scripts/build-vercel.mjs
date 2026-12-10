@@ -14,7 +14,7 @@ const frontendDist = resolve(backendDir, '..', 'frontend', 'dist')
 const outDir = resolve(process.cwd(), '.vercel', 'output')
 
 /** 関数を置くパス。どれも同じ処理（中で URL ごとに振り分ける） */
-const FUNCTION_PATHS = ['api/health', 'api/ai/quests/quota', 'api/ai/quests/generate']
+const FUNCTION_PATHS = ['api/health', 'api/ai/quests/quota', 'api/ai/quests/generate', 'api/ai/guides/quota', 'api/ai/guides/generate']
 
 if (!existsSync(join(frontendDist, 'index.html'))) {
   console.error('frontend/dist がありません。先に frontend をビルドしてください（npm run build --prefix frontend）。')

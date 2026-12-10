@@ -1,7 +1,17 @@
 // 設定から、AI の呼び出し口・回数管理・HTTP の処理を組み立てる（ローカルサーバー・Vercel・テストで共通）。
 import { isBedrockConfigured, type ServerConfig } from './config'
 import { createHandler } from './http/handler'
-import { FileQuotaStore, MemoryQuotaStore, StoreQuotaCounter, type QuotaCounter, type QuotaLike, type QuotaStore } from './limits/quota'
+import { GuideService } from './guides/service'
+import {
+  FileQuotaStore,
+  MemoryQuotaStore,
+  QuotaManager,
+  StoreQuotaCounter,
+  type QuotaCounter,
+  type QuotaLike,
+  type QuotaStore,
+} from './limits/quota'
+import { toJstDateKey } from './shared'
 import { log, registerSecret } from './log'
 import { ApiKeyTransport, BedrockQuestProvider, type ConverseTransport, type FetchLike } from './quests/providers/bedrock'
 import { MockQuestProvider } from './quests/providers/mock'
@@ -15,6 +25,9 @@ export interface AppOptions {
   /** 回数の管理そのものを差し替える（Supabase で数えるとき） */
   quota?: QuotaLike
   quotaStore?: QuotaStore
+  /** AI 観光ガイドの回数を数える場所・回数の管理（省略時はクエストと別のファイルかメモリ） */
+  guideQuotaCounter?: QuotaCounter
+  guideQuota?: QuotaLike
   provider?: AiQuestProvider
   /** Bedrock への送信の方法。省略時は API キー（ローカル開発） */
   transport?: ConverseTransport
@@ -43,5 +56,24 @@ export function createApp(options: AppOptions) {
     options.quotaCounter ??
     new StoreQuotaCounter(options.quotaStore ?? (config.quotaFile ? new FileQuotaStore(config.quotaFile) : new MemoryQuotaStore()))
   const service = new QuestService({ config, provider, quotaCounter, quota: options.quota, now: options.now })
-  return { service, handle: createHandler({ config, service }) }
+
+  // AI 観光ガイドの回数は、クエストと別に数える（1 人の上限も、アプリ全体の上限も別）
+  const now = options.now ?? (() => new Date())
+  const guideQuota =
+    options.guideQuota ??
+    new QuotaManager({
+      counter:
+        options.guideQuotaCounter ??
+        new StoreQuotaCounter(config.quotaFile ? new FileQuotaStore(guideQuotaFile(config.quotaFile)) : new MemoryQuotaStore()),
+      userLimit: config.guideLimits.userDailyLimit,
+      globalLimit: config.guideLimits.globalDailyLimit,
+      today: () => toJstDateKey(now()),
+    })
+  const guideService = new GuideService({ config, provider, quota: guideQuota, now: options.now })
+  return { service, guideService, handle: createHandler({ config, service, guideService }) }
+}
+
+/** ガイドの回数のファイル（クエストのファイルの隣。例：.data/ai-quota.json → .data/ai-quota.guide.json） */
+export function guideQuotaFile(questFile: string): string {
+  return questFile.endsWith('.json') ? `${questFile.slice(0, -5)}.guide.json` : `${questFile}.guide`
 }

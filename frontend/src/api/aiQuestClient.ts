@@ -118,6 +118,39 @@ async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
   return data as T
 }
 
+// ---------- AI 観光ガイド（回数はクエストと別。1 日 5 回） ----------
+
+export interface AiGuide {
+  spotId: string
+  /** ひとことの紹介 */
+  intro: string
+  /** 登録情報が無い見出しは body が null（推測で埋めない） */
+  sections: { heading: string; body: string | null }[]
+  sources: { label: string; url: string }[]
+  generatedBy: 'mock' | 'bedrock'
+  model: string | null
+  createdAt: string
+}
+
+export interface AiGuideResult {
+  status: 'ok'
+  guide: AiGuide
+  /** 同じスポットの、少し前の回答を使い回した（回数は減らない） */
+  cached: boolean
+  remainingToday: number
+  dailyLimit: number
+}
+
+export const aiGuideClient = {
+  getStatus: () => request<AiQuestStatus>('/api/ai/guides/quota'),
+  generate: (spotId: string) =>
+    request<AiGuideResult>('/api/ai/guides/generate', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ spotId }),
+    }),
+}
+
 export const aiQuestClient = {
   getStatus: () => request<AiQuestStatus>('/api/ai/quests/quota'),
   generate: (body: AiQuestRequest) =>

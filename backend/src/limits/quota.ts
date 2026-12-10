@@ -110,6 +110,8 @@ export type ReserveResult =
       release: () => Promise<void>
       /** 提案ができたときに呼ぶ（Supabase では提案したクエストを記録する。チェックインの「AI 経由」の判定に使う） */
       commit?: (quest: { questId: string; title: string; spotIds: string[]; model: string | null; generatedBy: 'mock' | 'bedrock' }) => Promise<void>
+      /** クエスト以外（AI 観光ガイド）ができたときに呼ぶ（Supabase では予約を「使った」にする。呼ばなくても回数は数えられている） */
+      markUsed?: () => Promise<void>
     }
   | { ok: false; reason: 'user_limit' | 'global_limit'; remaining: number }
 

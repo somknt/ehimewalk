@@ -121,6 +121,7 @@ npm run dev
 - Bedrock に接続するときは、`backend/.env` の `AI_PROVIDER=bedrock` と `AWS_BEARER_TOKEN_BEDROCK` を設定する。`frontend` の `.env` や `VITE_` で始まる変数には絶対に書かない
 - モデルは `BEDROCK_MODEL_ID`（`jp.amazon.nova-2-lite-v1:0` / `jp.anthropic.claude-haiku-5-5`）で切り替える
 - 利用制限：1 人 1 日 5 回（`AI_QUEST_USER_DAILY_LIMIT`、最大 10。日本時間で日付が変わると戻る）、アプリ全体の 1 日の上限、同時実行数、タイムアウト、`maxTokens`、同じ条件の結果は 10 分キャッシュ
+- AI 観光ガイド（スポットの画面・地図の上の「AI観光ガイド」）：登録情報（情報源つき）だけを AI に渡して紹介文にする。回数はクエストと別に 1 人 1 日 5 回（`AI_GUIDE_USER_DAILY_LIMIT`。クエストとの合計は 10 回まで）。AI を使えないときは登録情報をそのまま出す
 - ローカル開発では利用者を接続元（このPC）で数えるため、全員で 5 回を共有する。公開版（Vercel）では、サーバーが発行した匿名の ID（Cookie）ごとに数える。API キーの方式（A）では回数を実行環境ごとのメモリで数えるため目安になり、OIDC の方式（B）では DynamoDB に保存して正確に数える
 - AI の API がない・未設定の環境（GitHub Pages、AI を設定していない Vercel のプロジェクトなど）では、従来のブラウザ内モックの画面を出す
 - テスト：`cd backend` → `npm test`（Bedrock には接続せず、偽の応答で確かめる）

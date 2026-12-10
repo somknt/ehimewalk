@@ -326,11 +326,14 @@ export function SpotMap({
   onSmallSpotDemo,
   focusPoint,
   fullScreen = false,
+  controlsBottom,
   onViewChange,
   onReach,
 }: {
-  /** 画面いっぱいに出す（冒険の画面）。上の「スポット一覧」「クエスト」のバーのぶん、吹き出しを下げる */
+  /** 画面いっぱいに出す（冒険の画面）。上の「AIにおまかせ」のバーのぶん、吹き出しを下げる */
   fullScreen?: boolean
+  /** 右下の「現在地へ」「全体を見る」の下の位置（CSS の長さ）。下にバーを置く画面で、その上に出す。省略時は出典のすぐ上 */
+  controlsBottom?: string
   /** この場所に地図を寄せる（値が変わるたびに動く） */
   focusPoint?: { latitude: number; longitude: number; at: number }
   visits: readonly Visit[]
@@ -713,7 +716,11 @@ export function SpotMap({
         </div>
       )}
       {/* 現在地へ・全体を見る（右下。出典の上） */}
-      <div hidden={mapFailed} className="pointer-events-none absolute right-2 bottom-8 z-[500] flex flex-col gap-2">
+      <div
+        hidden={mapFailed}
+        className="pointer-events-none absolute right-2 bottom-8 z-[500] flex flex-col gap-2"
+        style={controlsBottom ? { bottom: controlsBottom } : undefined}
+      >
         {hasPosition && (
           <button
             type="button"

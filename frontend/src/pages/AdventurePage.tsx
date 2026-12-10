@@ -48,6 +48,54 @@ const NO_SMALL_SPOTS: never[] = []
 const VIEW_SMALL_OPTIONS = { maxShown: 200, maxDistanceM: 2500 }
 const NO_VISITS: never[] = []
 
+/** 下のバー（スポット一覧・クエスト）より上に出すもの（右下のボタン・現在地の案内）の位置 */
+const BOTTOM_BAR_CLEARANCE = '5.5rem'
+
+/** 地図の上の、AI の入り口のボタン（「AI」の印つき） */
+function AiShortcut({
+  to,
+  onClick,
+  title,
+  detail,
+  tone,
+  icon,
+  tour,
+}: {
+  to?: string
+  onClick?: () => void
+  title: string
+  detail: string
+  tone: string
+  icon: 'quest' | 'zukan'
+  tour: string
+}) {
+  const className = `relative flex min-h-12 min-w-0 flex-1 items-center gap-1.5 rounded-xl border-[3px] border-ink px-2 py-1 text-left text-white shadow-[0_3px_0_0_var(--color-ink)] [text-shadow:1px_1px_0_var(--color-ink)] active:translate-y-0.5 active:shadow-none ${tone}`
+  const content = (
+    <>
+      <span
+        aria-hidden="true"
+        className="shrink-0 rounded-md border-2 border-ink bg-white px-1 font-pixel text-xs leading-tight text-ink [text-shadow:none]"
+      >
+        AI
+      </span>
+      <PixelArt width={8} height={8} layers={[NAV_ICONS[icon]]} className="hidden shrink-0 text-white min-[400px]:block" style={{ width: 20, height: 20 }} />
+      <span className="flex min-w-0 flex-col leading-tight">
+        <span className="font-pixel text-sm whitespace-nowrap min-[400px]:text-base">{title}</span>
+        <span className="truncate text-[0.65rem] font-bold">{detail}</span>
+      </span>
+    </>
+  )
+  return to ? (
+    <Link to={to} data-tour={tour} className={className}>
+      {content}
+    </Link>
+  ) : (
+    <button type="button" onClick={onClick} data-tour={tour} className={className}>
+      {content}
+    </button>
+  )
+}
+
 /** 一覧に一度に出す数（スマホで重くならないように。もっと見るで増やす） */
 const LIST_PAGE = 20
 /** みかん 1 個（近くのお店）だけを見るときに出す、近くのお店の数 */
@@ -58,11 +106,14 @@ function SpotList({
   visits,
   position,
   onShowOnMap,
+  guideMode = false,
 }: {
   spots: readonly TouristSpot[]
   visits: readonly Visit[]
   position: MapPosition | null
   onShowOnMap: (spotId: string) => void
+  /** 上の「AI観光ガイド」から開いたとき：「AIガイドに聞く」を大きく出す */
+  guideMode?: boolean
 }) {
   const [shown, setShown] = useState(LIST_PAGE)
   const visited = new Set(visits.map((v) => v.spotId))
@@ -107,19 +158,29 @@ function SpotList({
             </div>
             {/* 大スポットはくわしい説明、中スポットは軽い説明（最初の 1 文） */}
             <p className="mt-2 flex-1 text-sm">{spot.tier === 'large' ? spot.description : shortDescription(spot)}</p>
-            <div className="mt-3 grid grid-cols-2 gap-2">
-              <button type="button" onClick={() => onShowOnMap(spot.spotId)} className="rpg-button bg-white px-2 text-base">
-                地図で見る
-              </button>
+            {guideMode ? (
               <Link
-                to={`/adventure/spots/${spot.spotId}`}
-                className="rpg-button bg-mikan-100 px-2 text-base"
-                data-tour={index === 0 ? 'spot-detail' : undefined}
+                to={`/adventure/spots/${spot.spotId}?guide=1`}
+                className="rpg-button mt-3 w-full bg-leaf-500 text-base text-white [text-shadow:1px_1px_0_var(--color-ink)]"
+                data-tour={index === 0 ? 'spot-ai-guide' : undefined}
               >
-                くわしく・チェックイン
+                AIガイドに聞く
               </Link>
-              <DirectionsLink destination={spot} name={spot.name} className="col-span-2 bg-seto-50 px-2 text-base" />
-            </div>
+            ) : (
+              <div className="mt-3 grid grid-cols-2 gap-2">
+                <button type="button" onClick={() => onShowOnMap(spot.spotId)} className="rpg-button bg-white px-2 text-base">
+                  地図で見る
+                </button>
+                <Link
+                  to={`/adventure/spots/${spot.spotId}`}
+                  className="rpg-button bg-mikan-100 px-2 text-base"
+                  data-tour={index === 0 ? 'spot-detail' : undefined}
+                >
+                  くわしく・チェックイン
+                </Link>
+                <DirectionsLink destination={spot} name={spot.name} className="col-span-2 bg-seto-50 px-2 text-base" />
+              </div>
+            )}
           </Card>
         </li>
       ))}
@@ -229,6 +290,8 @@ export function AdventurePage() {
   const [params, setParams] = useSearchParams()
   const legacy = params.get('tab')
   const sheetOpen = params.get('sheet') === 'spots'
+  // 上の「AI観光ガイド」から開いた一覧（聞きたいスポットを選ぶ。お店＝小スポットにはガイドがないので出さない）
+  const guideMode = sheetOpen && params.get('for') === 'guide'
   const setSheetOpen = (open: boolean) => setParams(open ? { sheet: 'spots' } : {}, { replace: true })
   const { session } = useSession()
   const { state, reload, refresh } = useAsyncData(loadVisits)
@@ -357,6 +420,7 @@ export function AdventurePage() {
             focusPoint={focusPoint}
             onViewChange={setMapView}
             onReach={onReach}
+            controlsBottom={BOTTOM_BAR_CLEARANCE}
           />
         </Suspense>
       ) : (
@@ -364,9 +428,31 @@ export function AdventurePage() {
       )}
       <LocationPrompt permission={location.permission} onAllow={location.allow} onDecline={location.decline} />
 
-      {/* 上のバー：スポット一覧（画面いっぱいの一覧を開く）とクエスト（クエストの画面へ） */}
+      {/* 上のバー：AI の入り口（AI 散策プラン・AI 観光ガイド）。初めての人にも、どこで AI を使えるかが分かるように */}
       {!sheetOpen && (
-        <div className="absolute inset-x-0 top-0 z-[600] flex gap-2 p-2">
+        <nav aria-label="AIにおまかせ" className="absolute inset-x-0 top-0 z-[600] flex gap-2 p-2" data-tour="adventure-ai">
+          <AiShortcut
+            to="/adventure/quests?tab=ai"
+            title="AI散策プラン"
+            detail="時間と興味から提案"
+            tone="bg-seto-500"
+            icon="quest"
+            tour="adventure-ai-quest"
+          />
+          <AiShortcut
+            onClick={() => setParams({ sheet: 'spots', for: 'guide' }, { replace: true })}
+            title="AI観光ガイド"
+            detail="スポットを選んで質問"
+            tone="bg-leaf-500"
+            icon="zukan"
+            tour="adventure-ai-guide"
+          />
+        </nav>
+      )}
+
+      {/* 下のバー：スポット一覧（画面いっぱいの一覧を開く）とクエスト（クエストの画面へ）。地図の出典の上に置く */}
+      {!sheetOpen && !arrival && (
+        <div className="absolute inset-x-2 bottom-6 z-[600] flex gap-2">
           <button
             type="button"
             onClick={() => setSheetOpen(true)}
@@ -429,7 +515,10 @@ export function AdventurePage() {
 
       {/* 現在地を使っていないときの案内 */}
       {note && !sheetOpen && (
-        <p className="absolute bottom-8 left-2 z-[550] flex max-w-[60%] flex-wrap items-center gap-x-2 rounded-xl border-2 border-ink/30 bg-white/95 px-2 py-1 text-xs text-ink-soft">
+        <p
+          className="absolute left-2 z-[550] flex max-w-[60%] flex-wrap items-center gap-x-2 rounded-xl border-2 border-ink/30 bg-white/95 px-2 py-1 text-xs text-ink-soft"
+          style={{ bottom: BOTTOM_BAR_CLEARANCE }}
+        >
           {note}
           {location.permission === 'declined' && (
             <button type="button" onClick={location.allow} className="font-bold text-seto-700 underline">
@@ -457,9 +546,15 @@ export function AdventurePage() {
               <SpotSearchField value={listQuery} onChange={setListQuery} />
             </div>
             <TierButtons value={listTier} onChange={setListTier} />
+            {guideMode && (
+              <p role="status" className="rounded-xl border-2 border-leaf-600 bg-leaf-50 px-3 py-2 text-sm">
+                <span className="mr-1 rounded-md border-2 border-ink bg-white px-1 font-pixel text-xs">AI</span>
+                <b>AI観光ガイド</b>：聞きたいスポットの「AIガイドに聞く」を押してください（1日5回まで）。
+              </p>
+            )}
           </div>
           <div className="min-h-0 flex-1 space-y-4 overflow-y-auto overscroll-contain px-3 py-3">
-            {listTier !== 'large' && listTier !== 'medium' && (
+            {!guideMode && listTier !== 'large' && listTier !== 'medium' && (
               <SmallSpotList
                 state={listSmallSpots}
                 usingDemoCenter={!position && demoMode}
@@ -492,6 +587,7 @@ export function AdventurePage() {
                     visits={state.data}
                     position={position}
                     onShowOnMap={showSpotOnMap}
+                    guideMode={guideMode}
                   />
                 )}
               </>

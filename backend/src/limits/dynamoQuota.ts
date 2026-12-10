@@ -26,18 +26,21 @@ export function expiresAtFor(date: string): number {
 export class DynamoQuotaCounter implements QuotaCounter {
   private readonly client: DynamoClientLike
   private readonly table: string
+  /** 数える種類の目印（クエストは ''、AI 観光ガイドは 'guide#'）。同じテーブルで、別々に数える */
+  private readonly namespace: string
 
-  constructor(client: DynamoClientLike, table: string) {
+  constructor(client: DynamoClientLike, table: string, namespace = '') {
     this.client = client
     this.table = table
+    this.namespace = namespace
   }
 
   private userPk(date: string, userKey: string) {
-    return `${date}#user#${userKey}`
+    return `${date}#${this.namespace}user#${userKey}`
   }
 
   private globalPk(date: string) {
-    return `${date}#global`
+    return `${date}#${this.namespace}global`
   }
 
   async used(date: string, userKey: string): Promise<number> {

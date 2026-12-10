@@ -1,5 +1,6 @@
 // Bedrock を呼ばないモック。Bedrock と同じ形（ツールの入力と同じ JSON）を返すので、
 // 検証・キャッシュ・回数制限などの処理を、料金をかけずに一通り確かめられる。
+import { GUIDE_HEADINGS, type AiGuidePrompt } from '../../guides/types'
 import type { AiQuestPrompt, AiUsage } from '../types'
 import type { AiQuestProvider } from './types'
 
@@ -31,6 +32,18 @@ export class MockQuestProvider implements AiQuestProvider {
         estimatedMinutes: prompt.minutes,
         spotIds: picked.map((c) => c.spotId),
         steps: picked.map((c) => ({ spotId: c.spotId, description: c.description })),
+      },
+      usage: { inputTokens: null, outputTokens: null },
+    }
+  }
+
+  /** ガイドのモック：登録情報をそのまま返す（Bedrock と同じ形） */
+  async generateGuide(prompt: AiGuidePrompt): Promise<{ raw: unknown; usage: AiUsage }> {
+    if (this.delayMs > 0) await new Promise((resolve) => setTimeout(resolve, this.delayMs))
+    return {
+      raw: {
+        intro: `${prompt.municipality}の${prompt.name}を紹介します（モックのガイド）。`,
+        sections: GUIDE_HEADINGS.map((heading) => ({ heading, body: prompt.facts[heading] ?? '' })),
       },
       usage: { inputTokens: null, outputTokens: null },
     }

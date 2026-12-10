@@ -1,3 +1,4 @@
+import type { AiGuidePrompt } from '../../guides/types'
 import type { AiQuestPrompt, AiUsage } from '../types'
 
 /** AI の呼び出し口。Bedrock とモックを同じ形で扱う（HTTP の処理とは分けておく） */
@@ -8,6 +9,8 @@ export interface AiQuestProvider {
   isConfigured(): boolean
   /** 回答（検証前）を返す。検証は呼び出し側で行う */
   generate(prompt: AiQuestPrompt): Promise<{ raw: unknown; usage: AiUsage }>
+  /** AI 観光ガイドの回答（検証前） */
+  generateGuide(prompt: AiGuidePrompt): Promise<{ raw: unknown; usage: AiUsage }>
 }
 
 /**
