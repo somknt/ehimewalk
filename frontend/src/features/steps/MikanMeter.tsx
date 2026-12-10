@@ -1,8 +1,8 @@
-import { useId, useMemo } from 'react'
+import { useId } from 'react'
 import { PixelArt } from '../../components/PixelArt'
 import { getItem } from '../../data/items'
 import type { Character } from '../../domain/types'
-import { buildCharacterLayers } from '../character/characterLayers'
+import { CharacterSprite } from '../character/CharacterSprite'
 import { CHARACTER_HEIGHT, CHARACTER_WIDTH } from '../character/sprites'
 
 // メーターの座標（SVG の viewBox）。下が開いた C の形の輪（270 度）を、みかんのシルエットの形にする
@@ -52,15 +52,12 @@ const pct = (value: number, total: number) => `${(value / total) * 100}%`
 
 /** メーターの中に立つキャラクター（背景なし）。ペットを連れていれば横に出す */
 function MeterCharacter({ character }: { character: Character }) {
-  const layers = useMemo(() => buildCharacterLayers(character), [character])
   const pet = getItem(character.equipped.pet)
   const petSize = 8 * DOT * 0.65
   return (
     <>
-      <PixelArt
-        width={CHARACTER_WIDTH}
-        height={CHARACTER_HEIGHT}
-        layers={layers}
+      <CharacterSprite
+        character={character}
         label={`${character.name}`}
         className="absolute motion-safe:animate-bob"
         style={{ width: pct(CHAR_WIDTH, W), height: pct(CHAR_HEIGHT, H), left: pct(CX - CHAR_WIDTH / 2, W), top: pct(CHAR_BOTTOM - CHAR_HEIGHT, H) }}

@@ -1,8 +1,7 @@
-import { useMemo } from 'react'
 import { PixelArt } from '../../components/PixelArt'
 import { getItem } from '../../data/items'
 import type { Character } from '../../domain/types'
-import { buildCharacterLayers } from './characterLayers'
+import { CharacterSprite } from './CharacterSprite'
 import { CHARACTER_HEIGHT, CHARACTER_WIDTH } from './sprites'
 
 interface CharacterAvatarProps {
@@ -23,7 +22,6 @@ export function CharacterAvatar({
   animated = false,
   className = '',
 }: CharacterAvatarProps) {
-  const layers = useMemo(() => buildCharacterLayers(character), [character])
   const background = getItem(character.equipped.background)
   const pet = getItem(character.equipped.pet)
 
@@ -41,10 +39,8 @@ export function CharacterAvatar({
       className={`relative flex items-end justify-center overflow-hidden ${className}`}
       style={showBackground && background?.visual.kind === 'background' ? { background: background.visual.css } : undefined}
     >
-      <PixelArt
-        width={CHARACTER_WIDTH}
-        height={CHARACTER_HEIGHT}
-        layers={layers}
+      <CharacterSprite
+        character={character}
         label={label}
         className={`relative z-10 ${animated ? 'animate-bob' : ''}`}
         // SVG はサイズ指定が無いと親いっぱいに広がるため、ドット数 × 倍率で固定する

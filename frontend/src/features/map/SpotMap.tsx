@@ -30,8 +30,7 @@ import { categoryLabel, spotCategory } from '../../domain/spotCategories'
 import { distanceMeters } from '../../domain/geo'
 import { REACH_RADIUS_M, shortDescription, TIER_MIKANS, TIER_STYLES, tierRewardText } from '../../domain/spotTiers'
 import type { Character, SpotTier, TouristSpot, Visit } from '../../domain/types'
-import { buildCharacterLayers } from '../character/characterLayers'
-import { CHARACTER_HEIGHT, CHARACTER_WIDTH } from '../character/sprites'
+import { characterSvgString } from '../character/characterScene'
 import type { ArrivalTarget } from '../smallSpots/arrival'
 import { playSound } from '../sound/sound'
 import { japaneseLabels, MAP_STYLE_URL } from './mapStyle'
@@ -151,7 +150,7 @@ const REACH_COLOR = '#f08c00'
 
 /** 現在地を表す、自分のキャラクター（歩いているように揺れる） */
 function walkerIcon(character: Character): PinIcon {
-  const art = pixelSvgString(CHARACTER_WIDTH, CHARACTER_HEIGHT, buildCharacterLayers(character), { width: 36, height: 50 })
+  const art = characterSvgString(character, { width: 36, height: 50 })
   return {
     width: 36,
     height: 58,
