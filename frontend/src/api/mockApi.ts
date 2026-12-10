@@ -114,7 +114,7 @@ const SYNC_WINDOW_DAYS = 7
 const MAX_ACCEPTED_DAILY_STEPS = 100_000
 const MAX_CHARACTER_NAME_LENGTH = 12
 
-const EQUIP_SLOTS: readonly EquipSlot[] = ['head', 'hair', 'top', 'bottom', 'shoes', 'accessory', 'background', 'pet']
+const EQUIP_SLOTS: readonly EquipSlot[] = ['head', 'hair', 'top', 'bottom', 'shoes', 'accessory', 'food', 'background', 'pet']
 const STEP_SOURCES: readonly StepSource[] = ['device_motion', 'demo', 'healthkit', 'health_connect']
 /** デモ操作で歩数を足せる取得元（端末内で完結するもの。OS の健康データには混ぜない） */
 const DEMO_BOOSTABLE_SOURCES: readonly StepSource[] = ['device_motion', 'demo']

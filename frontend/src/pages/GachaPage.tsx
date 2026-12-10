@@ -3,12 +3,13 @@ import { Link } from 'react-router'
 import { api, ApiError, type GachaDrawResult } from '../api'
 import { playSound, type SoundName } from '../features/sound/sound'
 import { CoinIcon } from '../components/CoinBadge'
-import { ActionError, Card, CardTitle, ComingSoon, ErrorMessage, LoadingCards, PageTitle, RarityBadge } from '../components/ui'
+import { ActionError, Card, CardTitle, ErrorMessage, LoadingCards, PageTitle, RarityBadge } from '../components/ui'
 import { GACHA_DUPLICATE_COINS, getItem, NORMAL_GACHA_POOL, NORMAL_GACHA_RATES, RARITY_LABELS } from '../data/items'
 import { RARITY_ORDER } from '../domain/gacha'
 import { GACHA_COST, pointsShortForGacha } from '../domain/points'
 import type { Character, Rarity } from '../domain/types'
 import { GachaResultCard, GachaReveal } from '../features/gacha/GachaResultView'
+import { GachaLineup } from '../features/gacha/GachaLineup'
 import { GachaTabs } from '../features/gacha/GachaTabs'
 import { useAsyncData } from '../hooks/useAsyncData'
 import { balanceStore, useBalance } from '../hooks/useBalance'
@@ -16,8 +17,9 @@ import { useSession } from '../session/sessionContext'
 
 const RARITY_SOUNDS: Record<Rarity, SoundName> = { N: 'gachaN', R: 'gachaR', SR: 'gachaSR', SSR: 'gachaSSR' }
 
-async function loadGachaPage(): Promise<{ character: Character }> {
-  return { character: await api.getCharacter() }
+async function loadGachaPage(): Promise<{ character: Character; owned: ReadonlySet<string> }> {
+  const [character, inventory] = await Promise.all([api.getCharacter(), api.getInventory()])
+  return { character, owned: new Set(inventory.map((i) => i.itemId)) }
 }
 
 type Phase =
@@ -82,6 +84,8 @@ export function GachaPage() {
     try {
       // 抽選結果は保存まで終わってから返ってくる。演出の途中で画面を閉じても結果は失われない
       const result = await api.drawGacha()
+      // 排出アイテムの一覧の「持っている」に、すぐ入れる
+      update((data) => ({ ...data, owned: new Set([...data.owned, result.itemId]) }))
       setPhase(reduceGachaEffects || prefersReducedMotion() ? { kind: 'result', result } : { kind: 'revealing', result })
     } catch (e) {
       setError(toMessage(e, 'ガチャを引けませんでした。もう一度お試しください。'))
@@ -222,9 +226,13 @@ export function GachaPage() {
             </ul>
           </Card>
 
-          <ComingSoon items={[{ label: 'アイテム図鑑（未所持アイテムの一覧）', task: 'タスク 1.10' }]} />
         </div>
       </div>
+
+      <Card tour="gacha-lineup">
+        <CardTitle>排出アイテム</CardTitle>
+        <GachaLineup owned={state.data.owned} />
+      </Card>
     </Shell>
   )
 }
@@ -232,7 +240,7 @@ export function GachaPage() {
 function Shell({ children }: { children: ReactNode }) {
   return (
     <div className="space-y-4">
-      <PageTitle lead="観光スポットやログインボーナスでもらったコインで、衣装やペットを手に入れよう。">ガチャ・着せ替え</PageTitle>
+      <PageTitle lead="観光スポットやログインボーナスでもらったコインで、衣装・食べ物・ペットを手に入れよう。食べ物は右手に持てます。">ガチャ・着せ替え</PageTitle>
       <GachaTabs />
       {children}
     </div>

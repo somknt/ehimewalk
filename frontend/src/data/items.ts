@@ -15,6 +15,7 @@ import {
   TOP_SHIRT_ROWS,
   outfitLayer,
 } from '../features/character/sprites'
+import { EHIME_GACHA_ITEMS } from './ehimeGachaItems'
 import { SPOT_ITEM_SEEDS, type SpotItemSeed } from './generated/spotItems'
 
 export type ItemVisual =
@@ -24,6 +25,8 @@ export type ItemVisual =
   | { kind: 'background'; css: string }
   /** キャラクターの横に描くペット（8 × 8） */
   | { kind: 'pet'; sprite: PixelLayer }
+  /** 右手に持つ食べ物（8 × 8。体より小さく縮めて手の位置に描く） */
+  | { kind: 'food'; sprite: PixelLayer }
 
 export interface ItemMaster {
   itemId: string
@@ -355,6 +358,9 @@ const items: ItemMaster[] = [
       ),
     },
   },
+
+  // ---- ガチャ：愛媛のアイテム（2026-12-10 追加。食べ物はここから） ----
+  ...EHIME_GACHA_ITEMS,
 
   // ---- 地域限定（スポットのチェックインで獲得） ----
   {
