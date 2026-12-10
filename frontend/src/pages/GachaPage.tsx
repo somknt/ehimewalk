@@ -9,7 +9,6 @@ import { RARITY_ORDER } from '../domain/gacha'
 import { GACHA_COST, pointsShortForGacha } from '../domain/points'
 import type { Character, Rarity } from '../domain/types'
 import { GachaResultCard, GachaReveal } from '../features/gacha/GachaResultView'
-import { GachaLineup } from '../features/gacha/GachaLineup'
 import { GachaTabs } from '../features/gacha/GachaTabs'
 import { useAsyncData } from '../hooks/useAsyncData'
 import { balanceStore, useBalance } from '../hooks/useBalance'
@@ -17,9 +16,8 @@ import { useSession } from '../session/sessionContext'
 
 const RARITY_SOUNDS: Record<Rarity, SoundName> = { N: 'gachaN', R: 'gachaR', SR: 'gachaSR', SSR: 'gachaSSR' }
 
-async function loadGachaPage(): Promise<{ character: Character; owned: ReadonlySet<string> }> {
-  const [character, inventory] = await Promise.all([api.getCharacter(), api.getInventory()])
-  return { character, owned: new Set(inventory.map((i) => i.itemId)) }
+async function loadGachaPage(): Promise<{ character: Character }> {
+  return { character: await api.getCharacter() }
 }
 
 type Phase =
@@ -84,8 +82,6 @@ export function GachaPage() {
     try {
       // 抽選結果は保存まで終わってから返ってくる。演出の途中で画面を閉じても結果は失われない
       const result = await api.drawGacha()
-      // 排出アイテムの一覧の「持っている」に、すぐ入れる
-      update((data) => ({ ...data, owned: new Set([...data.owned, result.itemId]) }))
       setPhase(reduceGachaEffects || prefersReducedMotion() ? { kind: 'result', result } : { kind: 'revealing', result })
     } catch (e) {
       setError(toMessage(e, 'ガチャを引けませんでした。もう一度お試しください。'))
@@ -224,15 +220,13 @@ export function GachaPage() {
               <li>持っているアイテムが出たときは、アイテムは増えず、レア度に応じたコイン（表の「重複時」）に自動で変換します。</li>
               <li>実際のお金は使いません。</li>
             </ul>
+            <Link to="/gacha/lineup" className="rpg-button mt-3 w-full bg-white" data-tour="gacha-lineup-link">
+              排出アイテムを見る（{NORMAL_GACHA_POOL.length}種）
+            </Link>
           </Card>
 
         </div>
       </div>
-
-      <Card tour="gacha-lineup">
-        <CardTitle>排出アイテム</CardTitle>
-        <GachaLineup owned={state.data.owned} />
-      </Card>
     </Shell>
   )
 }

@@ -14,6 +14,7 @@ import { NotFoundPage } from './pages/NotFoundPage'
 import { SpotDetailPage } from './pages/SpotDetailPage'
 import { StepsPage } from './pages/StepsPage'
 import { WardrobePage } from './pages/WardrobePage'
+import { GachaLineupPage } from './pages/GachaLineupPage'
 import { WelcomePage } from './pages/WelcomePage'
 import { SessionProvider } from './session/SessionProvider'
 
@@ -39,6 +40,7 @@ export default function App() {
           <Route path="adventure/spots/:spotId" element={<SpotDetailPage />} />
           <Route path="gacha" element={<GachaPage />} />
           <Route path="gacha/wardrobe" element={<WardrobePage />} />
+          <Route path="gacha/lineup" element={<GachaLineupPage />} />
           <Route path="adventure/quests" element={<QuestsPage />} />
           <Route path="global" element={<GlobalPage />} />
           {/* 前の場所（ブックマークなど）は新しい場所へ */}
