@@ -190,7 +190,7 @@ select public.admin_grant('XXXX-XXXX', false);  -- やめる
 | `tests/008_spot_system_v2_test.sql` | 008 の動作確認（最後に ROLLBACK）。011 のあとは通らない | |
 | `tests/011_spot_rewards_v3_test.sql` | 011 の動作確認（最後に ROLLBACK）。012 のあとは通らない | |
 | `migrations/012_mikan_points.sql` | みかんポイント。歩数は 10 歩 = 1 みかんポイント（コインは付かない）。中・大スポットの限定アイテムは、訪れたあとにみかんポイントで交換（R 300・SR 600・SSR 1,000。`public.exchange_spot_item`） | 手で書いたもの |
-| `tests/012_mikan_points_test.sql` | 012 の動作確認（最後に ROLLBACK） | |
+| `tests/012_mikan_points_test.sql` | 012 の動作確認（最後に ROLLBACK）。015 のあとは通らない（交換のポイントを 10 分の 1 にしたため。015 のあとは `tests/015_mikan_points_per_100_steps_test.sql` で確かめる） | |
 | `migrations/013_close_stale_small_spots.sql` | なくなったお店（サークルK・サンクス 22 件）と、お店の出入口・駐車場入口の点 3 件を、小スポットから外す（`is_active = false`。記録は消さない）。何回実行してもよい | 手で書いたもの |
 | `migrations/014_iphone_step_import.sql` | iPhone のヘルスケアの歩数を「ショートカット」で取り込む（10 分だけ使える 1 回限りの合言葉 `create_step_import_token`、合言葉で受け取る `import_steps_with_token`、`get_step_import_status`）。`sync_steps` の中身を `private.sync_steps_core` に移した。説明は `docs/iphone-shortcut.md` | 手で書いたもの |
 | `migrations/015_mikan_points_per_100_steps.sql` | みかんポイントを 100 歩 = 1 にする（前は 10 歩 = 1）。交換のポイントも 10 分の 1（N 20・R 30・SR 60・SSR 100）。持っているポイントと付与済みの数は、はじめて実行したときだけ 10 で割る。数える歩数は、登録した日から後の、アプリを開いた日とその次の日だけ（デモ用アカウントは除く）。015 のあとに 012・014 を実行し直すと止まる。002〜006 などを実行し直したら、最後に 015 を実行し直す | 手で書いたもの |
