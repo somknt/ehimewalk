@@ -1,9 +1,10 @@
 import { useEffect, useState } from 'react'
 import { testTools } from '../features/admin/testMode'
 import { TierBadge } from '../components/TierMikans'
-import { Link, useParams, useSearchParams } from 'react-router'
+import { Link, useLocation, useParams, useSearchParams } from 'react-router'
 import { api, type CheckInResult, type SpotStatus } from '../api'
 import { DirectionsLink } from '../components/DirectionsLink'
+import { Tabs } from '../components/Tabs'
 import { Badge, Card, CardTitle, ErrorMessage, LoadingCards } from '../components/ui'
 import { getItem } from '../data/items'
 import { exchangePrice } from '../domain/mikanPoints'
@@ -172,12 +173,33 @@ function CheckInCard({
 
 const loadVisits = () => api.getVisits()
 
+/** 戻る先（ほかの画面から state で渡す。AI 散策プラン・AI 観光ガイドの一覧から来たときは、そこへ戻る） */
+export interface SpotBackLink {
+  to: string
+  label: string
+}
+const DEFAULT_BACK: SpotBackLink = { to: '/adventure', label: '冒険へもどる' }
+const isBackLink = (v: unknown): v is SpotBackLink =>
+  typeof v === 'object' && v !== null && typeof (v as SpotBackLink).to === 'string' && (v as SpotBackLink).to.startsWith('/') && typeof (v as SpotBackLink).label === 'string'
+
+/** スポットの画面の 3 つのページ（タブ。左右のスワイプでも切り替え）。はじめは AI ガイド */
+const SPOT_TABS = [
+  { id: 'guide', label: 'AIガイド' },
+  { id: 'checkin', label: 'チェックイン' },
+  { id: 'info', label: 'くわしく' },
+] as const
+type SpotTab = (typeof SPOT_TABS)[number]['id']
+const toSpotTab = (value: string | null): SpotTab => SPOT_TABS.find((t) => t.id === value)?.id ?? 'guide'
+
 export function SpotDetailPage() {
   const { spotId = '' } = useParams()
   const spot = getSpot(spotId)
+  const [search, setSearch] = useSearchParams()
   // 地図の「AI観光ガイド」から来たとき（?guide=1）は、AI ガイドにすぐ聞く
-  const [search] = useSearchParams()
   const autoGuide = search.get('guide') === '1'
+  const tab = toSpotTab(search.get('tab'))
+  const location = useLocation()
+  const back = isBackLink((location.state as { back?: unknown } | null)?.back) ? (location.state as { back: SpotBackLink }).back : DEFAULT_BACK
   const { state, reload } = useAsyncData(loadVisits)
   // チェックイン直後の訪問記録。再読み込みせずに表示へ反映する（結果メッセージを消さないため）
   const [justVisited, setJustVisited] = useState<Visit | null>(null)
@@ -189,90 +211,98 @@ export function SpotDetailPage() {
     (state.status === 'ready' ? state.data.find((v) => v.spotId === spot.spotId) : undefined)
   const nearby = spot.nearbySpotIds.map(getSpot).filter((s): s is TouristSpot => Boolean(s))
   const mapUrl = `https://www.google.com/maps/search/?${new URLSearchParams({ api: '1', query: `${spot.latitude},${spot.longitude}` })}`
+  // タブを変えても、AI クエストから来た目印（via・questId）は残す。戻る先（state）も残す
+  const changeTab = (next: SpotTab) => {
+    const params = new URLSearchParams(search)
+    params.delete('guide')
+    if (next === 'guide') params.delete('tab')
+    else params.set('tab', next)
+    setSearch(params, { replace: true, state: location.state })
+  }
 
   return (
-    <div className="space-y-4">
-      <Link to="/adventure" className="inline-block font-bold text-seto-700 underline">
-        ← 冒険へもどる
+    <div className="space-y-3">
+      <Link to={back.to} className="inline-block font-bold text-seto-700 underline">
+        ← {back.label}
       </Link>
 
-      <div className="grid gap-4 md:grid-cols-2 md:items-start">
-        <div className="space-y-4">
-          <Card className="overflow-hidden p-0">
-            <div
-              className="flex h-40 items-end justify-center bg-gradient-to-b from-seto-100 to-seto-300"
-              role="img"
-              aria-label="写真は権利確認後に掲載します"
-            >
-              <p className="mb-3 rounded-lg bg-white/80 px-3 py-1 text-sm text-ink-soft">写真は権利を確認してから掲載します</p>
-            </div>
-            <div className="p-4">
-              <p className="flex items-center gap-2 text-sm text-ink-soft">
-                <TierBadge tier={spot.tier} />
-                {categoryLabel(spotCategory(spot))}・{spot.municipality}
-                {spot.region && `（${spot.region}）`}
-              </p>
-              <h1 className="font-pixel text-2xl">{spot.name}</h1>
-              <div className="mt-2 flex flex-wrap gap-1.5">
+      {/* いつも見える小さな見出し（名前・位・訪問）と道案内 */}
+      <Card className="p-3">
+        <div className="flex items-start justify-between gap-2">
+          <div className="min-w-0">
+            <p className="flex flex-wrap items-center gap-x-2 text-xs text-ink-soft">
+              <TierBadge tier={spot.tier} />
+              {categoryLabel(spotCategory(spot))}・{spot.municipality}
+            </p>
+            <h1 className="font-pixel text-xl leading-tight break-all">{spot.name}</h1>
+          </div>
+          {visit ? <Badge tone="leaf">訪問済み</Badge> : <Badge tone="gray">未訪問</Badge>}
+        </div>
+        <DirectionsLink destination={spot} name={spot.name} className="mt-2 w-full bg-seto-500 text-base text-white [text-shadow:1px_1px_0_var(--color-ink)]" />
+        <p className="mt-1 text-[0.7rem] leading-snug text-ink-soft">Googleマップ（外部のアプリ）で開きます。送るのは行き先の位置だけで、現在地は送りません。</p>
+      </Card>
+
+      <Tabs label="スポットの切り替え" tabs={SPOT_TABS} active={tab} onChange={changeTab} tour="spot-tab" swipeable>
+        {tab === 'guide' && <AiGuideCard spotId={spot.spotId} autoAsk={autoGuide} />}
+        {tab === 'checkin' && (
+          <>
+            {state.status === 'loading' && <LoadingCards count={1} />}
+            {state.status === 'error' && <ErrorMessage message={state.message} onRetry={reload} />}
+            {state.status === 'ready' && <CheckInCard key={spot.spotId} spot={spot} visit={visit} onVisited={setJustVisited} />}
+          </>
+        )}
+        {tab === 'info' && (
+          <div className="grid gap-3 md:grid-cols-2 md:items-start">
+            <Card>
+              <div className="flex flex-wrap gap-1.5">
                 {spot.tags.map((tag) => (
                   <Badge key={tag} tone="seto">
                     {tag}
                   </Badge>
                 ))}
               </div>
-              <p className="mt-3">{spot.description}</p>
+              <p className="mt-2">{spot.description}</p>
               <p className="mt-2 text-sm text-ink-soft">所在地：{spot.address}</p>
-              <div className="mt-3 grid gap-2 sm:grid-cols-2">
-                <DirectionsLink destination={spot} name={spot.name} className="bg-seto-500 text-base text-white [text-shadow:1px_1px_0_var(--color-ink)]" />
-                <a href={mapUrl} target="_blank" rel="noopener noreferrer" className="rpg-button bg-white text-base">
-                  地図で場所を見る
-                </a>
-              </div>
-              <p className="mt-2 text-xs text-ink-soft">
-                道案内と地図は Googleマップ（外部のアプリ）で開きます。アプリから送るのは行き先の位置だけで、現在地は送りません。
+              <a href={mapUrl} target="_blank" rel="noopener noreferrer" className="rpg-button mt-3 w-full bg-white text-base">
+                地図で場所を見る
+              </a>
+
+            </Card>
+            <div className="space-y-3">
+              {nearby.length > 0 && (
+                <Card>
+                  <CardTitle>周辺のスポット</CardTitle>
+                  <ul className="space-y-2">
+                    {nearby.map((s) => (
+                      <li key={s.spotId}>
+                        <Link to={`/adventure/spots/${s.spotId}`} state={location.state} className="font-bold text-seto-700 underline">
+                          {s.name}
+                        </Link>
+                        <span className="ml-2 text-sm text-ink-soft">{s.municipality}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </Card>
+              )}
+              <Card>
+                <CardTitle>情報源</CardTitle>
+                <ul className="space-y-1 text-sm">
+                  {spot.sources.map((source) => (
+                    <li key={source.url}>
+                      <a href={source.url} target="_blank" rel="noopener noreferrer" className="text-seto-700 underline">
+                        {source.label}
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              </Card>
+              <p className="text-sm text-ink-soft">
+                歩きスマホはやめましょう。立入禁止の場所には入らず、施設の開館時間やルールを守って楽しんでください。写真は権利を確認してから掲載します。
               </p>
             </div>
-          </Card>
-
-          {nearby.length > 0 && (
-            <Card>
-              <CardTitle>周辺のスポット</CardTitle>
-              <ul className="space-y-2">
-                {nearby.map((s) => (
-                  <li key={s.spotId}>
-                    <Link to={`/adventure/spots/${s.spotId}`} className="font-bold text-seto-700 underline">
-                      {s.name}
-                    </Link>
-                    <span className="ml-2 text-sm text-ink-soft">{s.municipality}</span>
-                  </li>
-                ))}
-              </ul>
-            </Card>
-          )}
-        </div>
-
-        <div className="space-y-4">
-          {state.status === 'loading' && <LoadingCards count={1} />}
-          {state.status === 'error' && <ErrorMessage message={state.message} onRetry={reload} />}
-          {state.status === 'ready' && <CheckInCard key={spot.spotId} spot={spot} visit={visit} onVisited={setJustVisited} />}
-          <AiGuideCard spotId={spot.spotId} autoAsk={autoGuide} />
-          <Card>
-            <CardTitle>情報源</CardTitle>
-            <ul className="space-y-1 text-sm">
-              {spot.sources.map((source) => (
-                <li key={source.url}>
-                  <a href={source.url} target="_blank" rel="noopener noreferrer" className="text-seto-700 underline">
-                    {source.label}
-                  </a>
-                </li>
-              ))}
-            </ul>
-          </Card>
-          <p className="text-sm text-ink-soft">
-            歩きスマホはやめましょう。立入禁止の場所には入らず、施設の開館時間やルールを守って楽しんでください。
-          </p>
-        </div>
-      </div>
+          </div>
+        )}
+      </Tabs>
     </div>
   )
 }

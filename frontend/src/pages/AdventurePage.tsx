@@ -1,4 +1,4 @@
-import { lazy, Suspense, useCallback, useEffect, useMemo, useState } from 'react'
+import { lazy, Suspense, useCallback, useEffect, useMemo, useState, useSyncExternalStore } from 'react'
 import { testTools } from '../features/admin/testMode'
 import { TierBadge, TierMikans } from '../components/TierMikans'
 import { Link, Navigate, useSearchParams } from 'react-router'
@@ -20,6 +20,8 @@ import { SMALL_SPOT_MIN_ZOOM, SPOT_OBJECT_SIZE, spotObject } from '../features/m
 import { arrivalKey, type ArrivalTarget } from '../features/smallSpots/arrival'
 import { ArrivalBanner } from '../features/smallSpots/ArrivalBanner'
 import { SmallSpotList } from '../features/smallSpots/SmallSpotList'
+import { aiGuideHistory } from '../features/spots/aiGuideHistory'
+import { SavedGuideList } from '../features/spots/SavedGuideList'
 import { useSmallSpots, type SmallSpotsState } from '../features/smallSpots/useSmallSpots'
 import { useAsyncData } from '../hooks/useAsyncData'
 import { useSession } from '../session/sessionContext'
@@ -161,6 +163,7 @@ function SpotList({
             {guideMode ? (
               <Link
                 to={`/adventure/spots/${spot.spotId}?guide=1`}
+                state={{ back: { to: '/adventure?sheet=spots&for=guide', label: 'AI観光ガイドの一覧へもどる' } }}
                 className="rpg-button mt-3 w-full bg-leaf-500 text-base text-white [text-shadow:1px_1px_0_var(--color-ink)]"
                 data-tour={index === 0 ? 'spot-ai-guide' : undefined}
               >
@@ -173,6 +176,7 @@ function SpotList({
                 </button>
                 <Link
                   to={`/adventure/spots/${spot.spotId}`}
+                  state={{ back: { to: '/adventure?sheet=spots', label: 'スポット一覧へもどる' } }}
                   className="rpg-button bg-mikan-100 px-2 text-base"
                   data-tour={index === 0 ? 'spot-detail' : undefined}
                 >
@@ -292,6 +296,10 @@ export function AdventurePage() {
   const sheetOpen = params.get('sheet') === 'spots'
   // 上の「AI観光ガイド」から開いた一覧（聞きたいスポットを選ぶ。お店＝小スポットにはガイドがないので出さない）
   const guideMode = sheetOpen && params.get('for') === 'guide'
+  // AI 観光ガイドの「保存したガイド」（最近・お気に入り）
+  const guideSaved = guideMode && params.get('view') === 'saved'
+  const guideHistory = useSyncExternalStore(aiGuideHistory.subscribe, aiGuideHistory.getSnapshot)
+  const savedGuideCount = new Set([...guideHistory.recent, ...guideHistory.favorites].map((g) => g.spotId)).size
   const setSheetOpen = (open: boolean) => setParams(open ? { sheet: 'spots' } : {}, { replace: true })
   const { session } = useSession()
   const { state, reload, refresh } = useAsyncData(loadVisits)
@@ -543,10 +551,40 @@ export function AdventurePage() {
               >
                 ◀ 地図
               </button>
-              <SpotSearchField value={listQuery} onChange={setListQuery} />
+              {!guideSaved && <SpotSearchField value={listQuery} onChange={setListQuery} />}
+              {guideSaved && (
+                <p className="flex min-h-12 min-w-0 flex-1 items-center gap-1.5 font-pixel">
+                  <span className="rounded-md border-2 border-ink bg-white px-1 text-xs">AI</span>
+                  AI観光ガイド
+                </p>
+              )}
             </div>
-            <TierButtons value={listTier} onChange={setListTier} />
+            {/* AI 観光ガイド：スポットを選ぶ ⇄ 保存したガイド（最近・お気に入り） */}
             {guideMode && (
+              <div role="group" aria-label="AI観光ガイド" className="grid grid-cols-2 gap-2">
+                {(
+                  [
+                    ['pick', 'スポットを選ぶ'],
+                    ['saved', `保存したガイド（${savedGuideCount}）`],
+                  ] as const
+                ).map(([id, label]) => {
+                  const active = (id === 'saved') === guideSaved
+                  return (
+                    <button
+                      key={id}
+                      type="button"
+                      aria-pressed={active}
+                      onClick={() => setParams(id === 'saved' ? { sheet: 'spots', for: 'guide', view: 'saved' } : { sheet: 'spots', for: 'guide' }, { replace: true })}
+                      className={`min-h-11 rounded-xl border-[3px] border-ink px-1 text-sm font-bold ${active ? 'bg-leaf-500 text-white [text-shadow:1px_1px_0_var(--color-ink)]' : 'bg-white text-ink-soft'}`}
+                    >
+                      {label}
+                    </button>
+                  )
+                })}
+              </div>
+            )}
+            {!guideSaved && <TierButtons value={listTier} onChange={setListTier} />}
+            {guideMode && !guideSaved && (
               <p role="status" className="rounded-xl border-2 border-leaf-600 bg-leaf-50 px-3 py-2 text-sm">
                 <span className="mr-1 rounded-md border-2 border-ink bg-white px-1 font-pixel text-xs">AI</span>
                 <b>AI観光ガイド</b>：聞きたいスポットの「AIガイドに聞く」を押してください（1日5回まで）。
@@ -554,6 +592,7 @@ export function AdventurePage() {
             )}
           </div>
           <div className="min-h-0 flex-1 space-y-4 overflow-y-auto overscroll-contain px-3 py-3">
+            {guideSaved && <SavedGuideList />}
             {!guideMode && listTier !== 'large' && listTier !== 'medium' && (
               <SmallSpotList
                 state={listSmallSpots}
@@ -570,7 +609,7 @@ export function AdventurePage() {
                 onDemoArrive={demoMode ? demoArrive : undefined}
               />
             )}
-            {listTier !== 'small' && (
+            {!guideSaved && listTier !== 'small' && (
               <>
                 {filterCount > 0 && (
                   <p className="rounded-xl bg-mikan-50 px-3 py-2 text-sm">

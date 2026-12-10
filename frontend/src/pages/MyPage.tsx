@@ -19,6 +19,7 @@ import { AppearanceFields } from '../features/character/AppearanceFields'
 import { CharacterAvatar } from '../features/character/CharacterAvatar'
 import { CharacterStage } from '../features/character/CharacterStage'
 import { LoginBonusCard } from '../features/loginBonus/LoginBonusCard'
+import { aiGuideHistory } from '../features/spots/aiGuideHistory'
 import { StepCounterCard } from '../features/pedometer/StepCounterCard'
 import { pedometer } from '../features/pedometer/pedometer'
 import { aiQuestHistory } from '../features/quests/aiQuestHistory'
@@ -454,8 +455,9 @@ function DangerZone() {
     pedometer.resetForNewUser()
     // からだの情報（身長・体重・歩幅）も消す
     bodySettings.clear()
-    // AI が提案したコース（最近の提案・お気に入り）も消す
+    // AI が提案したコース・AI 観光ガイド（最近・お気に入り）も消す
     aiQuestHistory.clear()
+    aiGuideHistory.clear()
     // 保存データを消したので、最初の画面から読み込み直す
     window.location.assign(import.meta.env.BASE_URL)
   })

@@ -54,6 +54,7 @@ function QuestRow({ status, onClaim, claiming }: { status: CommonQuestStatus; on
               <li key={spotId}>
                 <Link
                   to={`/adventure/spots/${spotId}`}
+                  state={{ back: { to: '/adventure/quests?tab=common', label: 'クエストへもどる' } }}
                   className={`inline-flex min-h-9 items-center gap-1 rounded-full border-2 px-2.5 text-sm ${visited ? 'border-leaf-600 bg-leaf-100 font-bold' : 'border-ink/30 bg-white'}`}
                 >
                   {visited ? '✓' : '・'} {getSpot(spotId)?.name}
