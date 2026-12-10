@@ -39,7 +39,8 @@ describe('歩数のみかんポイント', () => {
   it('ガチャの不足コインと、重複時のレア度別の変換コイン（初期設定）', () => {
     expect(pointsShortForGacha(49)).toBe(1)
     expect(pointsShortForGacha(50)).toBe(0)
-    expect(GACHA_DUPLICATE_COINS).toEqual({ N: 5, R: 15, SR: 30, SSR: 50 })
+    // ウルトラレアは 2026-12-10 に 50 → 100（024）
+    expect(GACHA_DUPLICATE_COINS).toEqual({ N: 5, R: 15, SR: 30, SSR: 100 })
     // 重複のときは、コインに足してみかんポイントも（2026-12-10 決定）
     expect(GACHA_DUPLICATE_MIKAN).toEqual({ N: 2, R: 5, SR: 15, SSR: 50 })
   })

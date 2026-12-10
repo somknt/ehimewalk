@@ -27,9 +27,10 @@ grant insert, select on ewq_test23.results to authenticated;
 select ewq_test23.ok(
   (select jsonb_object_agg(rarity, duplicate_mikan_points) from public.gacha_rates) = '{"N": 2, "R": 5, "SR": 15, "SSR": 50}'::jsonb,
   '重複のみかんポイントは N 2・R 5・SR 15・SSR 50');
+-- SSR のコインは 024 で 100 に変えるので、ここでは N・R・SR だけ確かめる
 select ewq_test23.ok(
-  (select jsonb_object_agg(rarity, duplicate_coins) from public.gacha_rates) = '{"N": 5, "R": 15, "SR": 30, "SSR": 50}'::jsonb,
-  'コインの変換は変えない（N 5・R 15・SR 30・SSR 50）');
+  (select jsonb_object_agg(rarity, duplicate_coins) from public.gacha_rates where rarity <> 'SSR') = '{"N": 5, "R": 15, "SR": 30}'::jsonb,
+  'コインの変換は変えない（N 5・R 15・SR 30）');
 
 insert into ewq_test23.vals values ('fresh', gen_random_uuid()::text), ('full', gen_random_uuid()::text);
 insert into auth.users (id, aud, role, email) select val::uuid, 'authenticated', 'authenticated', name || '@ewq23.example' from ewq_test23.vals;
