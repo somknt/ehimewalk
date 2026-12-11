@@ -19,6 +19,10 @@ import { AppearanceFields } from '../features/character/AppearanceFields'
 import { CharacterAvatar } from '../features/character/CharacterAvatar'
 import { CharacterStage } from '../features/character/CharacterStage'
 import { LoginBonusCard } from '../features/loginBonus/LoginBonusCard'
+import { clearLocationChoice } from '../features/geo/locationChoice'
+import { LocationSettingsCard } from '../features/permissions/LocationSettingsCard'
+import { resetFirstPermissionPrompt } from '../features/permissions/firstPromptStore'
+import { SETTINGS_PATH } from '../features/settings/settingsPath'
 import { aiGuideHistory } from '../features/spots/aiGuideHistory'
 import { StepCounterCard } from '../features/pedometer/StepCounterCard'
 import { pedometer } from '../features/pedometer/pedometer'
@@ -458,6 +462,9 @@ function DangerZone() {
     // AI が提案したコース・AI 観光ガイド（最近・お気に入り）も消す
     aiQuestHistory.clear()
     aiGuideHistory.clear()
+    // 現在地を使うかの選択と、はじめての確認も、最初の状態に戻す
+    clearLocationChoice()
+    resetFirstPermissionPrompt()
     // 保存データを消したので、最初の画面から読み込み直す
     window.location.assign(import.meta.env.BASE_URL)
   })
@@ -508,39 +515,22 @@ export function MyPage() {
 
   return (
     <div className="space-y-4">
-      <div className="flex items-start justify-between gap-3">
+      {/* 見出しの行：図鑑・設定（設定はアプリに 1 つ。ここが唯一の入り口）・管理者 */}
+      <div className="flex items-center justify-between gap-2">
         <PageTitle>マイページ</PageTitle>
-        <Link
-          to="/mypage/settings"
-          aria-label="設定"
-          title="設定"
-          data-tour="mypage-settings"
-          className="rpg-button size-12 shrink-0 bg-white p-0 text-ink"
-        >
-          <PixelArt width={8} height={8} layers={[NAV_ICONS.settings]} style={{ width: 26, height: 26 }} />
-        </Link>
-      </div>
-
-      {/* メニュー */}
-      <nav aria-label="マイページのメニュー">
-        <ul className="grid grid-cols-3 gap-2 sm:gap-3">
-          <MenuItem
+        <nav aria-label="マイページのメニュー" className="flex shrink-0 items-center gap-1.5">
+          <HeaderButton
             to="/mypage/zukan"
             icon="zukan"
             label="図鑑"
-            detail={visitedCount === null ? '訪れたスポット' : `${visitedCount} / ${SPOTS.length} か所`}
+            detail={visitedCount === null ? undefined : `${visitedCount}/${SPOTS.length}`}
             tour="mypage-menu-zukan"
-            tone="bg-mikan-50"
           />
-          <MenuItem to="/mypage/settings" icon="settings" label="設定" detail="音・ランキング・データ" tone="bg-seto-50" />
           {/* 管理者のアカウントだけ。テスト用のアカウントには、テスト用の操作だけ */}
-          {api.admin ? (
-            <MenuItem to="/admin" icon="globe" label="管理者ツール" detail="集計・利用者・デモ" tone="bg-red-50" />
-          ) : api.demo ? (
-            <MenuItem to="/admin" icon="globe" label="デモモード" detail="歩数・コインの追加・ガイド" tone="bg-red-50" />
-          ) : null}
-        </ul>
-      </nav>
+          {(api.admin || api.demo) && <HeaderButton to="/admin" icon="globe" label={api.admin ? '管理' : 'デモ'} />}
+          <HeaderButton to={SETTINGS_PATH} icon="settings" label="設定" tour="mypage-settings" />
+        </nav>
+      </div>
 
       {/* ログインボーナス（1 行。ホームから移した） */}
       <LoginBonusCard />
@@ -613,48 +603,47 @@ function DemoModeCard() {
   )
 }
 
-/** マイページのメニューの 1 つ（アイコン・名前・説明） */
-function MenuItem({
-  to,
-  icon,
-  label,
-  detail,
-  tour,
-  tone,
-}: {
-  to: string
-  icon: NavIconName
-  label: string
-  detail: string
-  tour?: string
-  tone: string
-}) {
+/** マイページの見出しの横の小さなボタン（アイコンと名前。図鑑は訪れた数も） */
+function HeaderButton({ to, icon, label, detail, tour }: { to: string; icon: NavIconName; label: string; detail?: string; tour?: string }) {
   return (
-    <li>
-      {/* スマホでは縦に小さく（3 つを 1 行に並べる）。広い画面では横に並べる */}
-      <Link
-        to={to}
-        data-tour={tour}
-        className={`rpg-card flex h-full flex-col items-center gap-1 p-2 text-center hover:-translate-y-0.5 sm:flex-row sm:gap-3 sm:p-3 sm:text-left ${tone}`}
-      >
-        <span className="flex size-10 shrink-0 items-center justify-center rounded-xl border-2 border-ink bg-white text-mikan-700 sm:size-12">
-          <PixelArt width={8} height={8} layers={[NAV_ICONS[icon]]} style={{ width: 26, height: 26 }} />
-        </span>
-        <span className="min-w-0">
-          <span className="block font-pixel text-[0.8rem] leading-tight whitespace-nowrap min-[380px]:text-sm sm:text-lg">{label}</span>
-          <span className="hidden text-xs text-ink-soft sm:block">{detail}</span>
-        </span>
-      </Link>
-    </li>
+    <Link
+      to={to}
+      data-tour={tour}
+      aria-label={detail ? `${label}（${detail} か所）` : label}
+      className="flex min-h-12 min-w-12 flex-col items-center justify-center rounded-xl border-[3px] border-ink bg-white px-1.5 leading-tight shadow-[0_3px_0_0_var(--color-ink)] active:translate-y-0.5 active:shadow-none"
+    >
+      <PixelArt width={8} height={8} layers={[NAV_ICONS[icon]]} className="text-mikan-700" style={{ width: 20, height: 20 }} />
+      <span className="text-[0.65rem] font-bold whitespace-nowrap">{detail ? `${label} ${detail}` : label}</span>
+    </Link>
   )
 }
 
-/** 設定（マイページの歯車から開く） */
+/** 設定の画面の 3 つのページ（タブ。スワイプでも切り替え） */
+const SETTINGS_TABS = [
+  { id: 'device', label: '歩数・位置' },
+  { id: 'app', label: 'アプリ' },
+  { id: 'data', label: 'データ' },
+] as const
+type SettingsTab = (typeof SETTINGS_TABS)[number]['id']
+const toSettingsTab = (value: string | null): SettingsTab => SETTINGS_TABS.find((t) => t.id === value)?.id ?? 'device'
+
+/**
+ * 設定（アプリに 1 つだけ。ホームの「設定」・マイページの歯車から開く。SETTINGS_PATH）。
+ * 戻る先は、開いた画面（state.back）。無ければマイページ
+ */
 export function MySettingsPage() {
+  const location = useLocation()
+  const [params, setParams] = useSearchParams()
+  const tab = toSettingsTab(params.get('tab'))
+  const backState = (location.state as { back?: { to?: unknown; label?: unknown } } | null)?.back
+  const back =
+    typeof backState?.to === 'string' && backState.to.startsWith('/') && typeof backState.label === 'string'
+      ? { to: backState.to, label: backState.label }
+      : { to: '/mypage', label: 'マイページへもどる' }
   return (
     <div className="space-y-4">
-      <Link to="/mypage" className="inline-block font-bold text-seto-700 underline">
-        ← マイページへもどる
+      <Link to={back.to} className="inline-block font-bold text-seto-700 underline">
+        ← {back.label}
       </Link>
       <div className="flex items-center gap-3">
         <span className="flex size-12 shrink-0 items-center justify-center rounded-xl border-2 border-ink bg-white">
@@ -662,17 +651,29 @@ export function MySettingsPage() {
         </span>
         <PageTitle>設定</PageTitle>
       </div>
-      <div className="grid gap-4 md:grid-cols-2 md:items-start">
-        <div className="space-y-4">
-          {/* 歩数の計測（止める・はじめる）。以前はホームにあった */}
-          <StepCounterCard />
-          <SoundSettingsCard />
-          <SettingsCard />
-        </div>
-        <div className="space-y-4">
-          <DangerZone />
-        </div>
-      </div>
+      <Tabs
+        label="設定の切り替え"
+        tabs={SETTINGS_TABS}
+        active={tab}
+        onChange={(id) => setParams(id === 'device' ? {} : { tab: id }, { replace: true, state: location.state })}
+        tour="settings-tab"
+        swipeable
+      >
+        {tab === 'device' && (
+          <div className="grid gap-4 md:grid-cols-2 md:items-start">
+            {/* 歩数の計測（はじめる・止める。センサーの許可） */}
+            <StepCounterCard />
+            <LocationSettingsCard />
+          </div>
+        )}
+        {tab === 'app' && (
+          <div className="grid gap-4 md:grid-cols-2 md:items-start">
+            <SoundSettingsCard />
+            <SettingsCard />
+          </div>
+        )}
+        {tab === 'data' && <DangerZone />}
+      </Tabs>
     </div>
   )
 }

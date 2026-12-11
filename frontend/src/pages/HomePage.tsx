@@ -2,7 +2,8 @@ import { Link } from 'react-router'
 import { ErrorMessage, LoadingCards } from '../components/ui'
 import { activityBasisLabel } from '../domain/health'
 import { useTodayActivity } from '../features/health/useTodayActivity'
-import { DemoStepsBar, PedometerChip, StepConnectChip } from '../features/home/HomeControls'
+import { DemoStepsBar, PedometerChip, SettingsChip, StepConnectChip } from '../features/home/HomeControls'
+import { FirstPermissionPrompt } from '../features/permissions/FirstPermissionPrompt'
 import { ClockIcon, FlameIcon, GraphIcon, MikanLinkButton, MikanStat, PinIcon } from '../features/steps/MikanButton'
 import { MikanMeter } from '../features/steps/MikanMeter'
 import { useHomeData } from '../hooks/useHomeData'
@@ -60,15 +61,20 @@ export function HomePage() {
   return (
     <div className="mx-auto flex h-full min-h-0 max-w-md flex-col gap-2 [@media(max-height:700px)]:gap-1">
       <h1 className="sr-only">ホーム</h1>
+      {/* はじめての確認（歩数のセンサー・地図の現在地をまとめて）。決めたあとは「設定」で変えられる */}
+      <FirstPermissionPrompt />
 
-      {/* 上の 1 行：計測の状態・歩数計連携・最後に歩数を同期した時刻（更新は、画面の一番上で下に引っぱる） */}
+      {/* 上の 1 行：計測の状態・歩数計連携・設定（更新は、画面の一番上で下に引っぱる） */}
       <div className="flex flex-wrap items-center gap-1.5">
         <PedometerChip onSynced={() => void refresh()} />
         <StepConnectChip onChanged={() => void refresh()} />
-        <span className="ml-auto text-xs text-ink-soft" title="画面の一番上で下に引っぱると、歩数を同期し直します">
-          {formatTime(lastSync.syncedAt)} 更新
+        <span className="ml-auto">
+          <SettingsChip />
         </span>
       </div>
+      <p className="-mt-1 text-right text-[0.65rem] text-ink-soft" title="画面の一番上で下に引っぱると、歩数を同期し直します">
+        {formatTime(lastSync.syncedAt)} 更新
+      </p>
 
       {/* みかんのメーター（残りの高さいっぱい） */}
       <section aria-label="今日の歩数" data-tour="today-steps" className="min-h-[8rem] flex-1">
