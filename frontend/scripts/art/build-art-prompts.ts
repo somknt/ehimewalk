@@ -12,6 +12,7 @@ import { mkdirSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import type { PixelLayer } from '../../src/components/PixelArt'
+import { EHIME_GACHA_ITEMS } from '../../src/data/ehimeGachaItems'
 import { ITEMS, STARTER_EQUIPMENT, type ItemMaster } from '../../src/data/items'
 import { getSpot } from '../../src/data/spots'
 import type { Appearance, Character, EquipSlot, GenderId, Rarity } from '../../src/domain/types'
@@ -55,6 +56,7 @@ const SLOT_WORD: Partial<Record<EquipSlot, string>> = {
   bottom: '下半身の服',
   shoes: '靴',
   accessory: 'アクセサリー',
+  food: '食べ物',
 }
 const SLOT_DRAW: Partial<Record<EquipSlot, string>> = {
   head: '頭の上にかぶる部分だけ（どの髪型にも合う形）',
@@ -71,8 +73,22 @@ const RARITY_STYLE: Record<Rarity, string> = {
 }
 
 // ---- マスに描くもの ----
-type Kind = 'character' | 'part' | 'pet' | 'background'
-type DocId = 'character' | 'hair' | 'equip' | 'spot-top' | 'spot-head' | 'spot-other' | 'pet-bg'
+type Kind = 'character' | 'part' | 'pet' | 'background' | 'food'
+type DocId =
+  | 'character'
+  | 'hair'
+  | 'equip'
+  | 'spot-top'
+  | 'spot-head'
+  | 'spot-other'
+  | 'pet-bg'
+  // あとから足したアイテム（1〜7 のシートの番号を変えないよう、別のファイル・続きの番号にする）
+  | 'add-equip'
+  | 'add-food'
+  | 'add-pet-bg'
+/** あとから足したアイテム（2026-12-10 のガチャの愛媛のアイテム） */
+const ADDED = new Set(EHIME_GACHA_ITEMS.map((item) => item.itemId))
+const isAddedDoc = (doc: DocId) => doc.startsWith('add-')
 interface Asset {
   /** 切り抜いたあとのファイル（frontend/public/art/ から） */
   file: string
@@ -160,14 +176,16 @@ for (const gender of GENDER_LIST) {
 function itemColors(item: ItemMaster): string[] {
   if (item.artStatus === 'placeholder') return []
   const v = item.visual
-  const palettes = v.kind === 'outfit' ? [v.front.palette, v.back?.palette ?? {}] : v.kind === 'pet' ? [v.sprite.palette] : []
+  const palettes =
+    v.kind === 'outfit' ? [v.front.palette, v.back?.palette ?? {}] : v.kind === 'pet' || v.kind === 'food' ? [v.sprite.palette] : []
   const colors = new Set<string>()
   for (const p of palettes) for (const [key, c] of Object.entries(p)) if (key !== 'O' && key !== 'E' && c !== OUTLINE) colors.add(c)
   return [...colors]
 }
 function itemDesc(item: ItemMaster): string {
   const colors = itemColors(item)
-  let about = item.description
+  // あとから足したアイテムは、説明の最後の「。」を取る（「。。」にならないように。1〜7 のファイルは変えない）
+  let about = ADDED.has(item.itemId) ? item.description.replace(/。$/, '') : item.description
   if (item.acquisitionType === 'spot') {
     const spot = item.spotId ? getSpot(item.spotId) : undefined
     const [, feature] = item.description.split('：')
@@ -176,6 +194,7 @@ function itemDesc(item: ItemMaster): string {
   return `${about}。${colors.length ? `色 ${colors.join('・')}。` : ''}${item.rarity}（${RARITY_STYLE[item.rarity]}）`
 }
 function docOf(item: ItemMaster): DocId {
+  if (ADDED.has(item.itemId)) return item.visual.kind === 'outfit' ? 'add-equip' : item.visual.kind === 'food' ? 'add-food' : 'add-pet-bg'
   if (item.visual.kind !== 'outfit') return 'pet-bg'
   if (item.acquisitionType !== 'spot') return 'equip'
   if (item.category === 'top') return 'spot-top'
@@ -186,6 +205,18 @@ const SOURCE_ORDER = ['starter', 'gacha', 'spot', 'login_bonus']
 const sortedItems = [...ITEMS.values()].sort((a, b) => SOURCE_ORDER.indexOf(a.acquisitionType) - SOURCE_ORDER.indexOf(b.acquisitionType))
 for (const item of sortedItems) {
   const doc = docOf(item)
+  if (item.visual.kind === 'food') {
+    assets.push({
+      file: `items/${item.itemId}.png`,
+      doc,
+      kind: 'food',
+      layer: 'food',
+      slot: item.category,
+      itemId: item.itemId,
+      desc: `食べ物「${item.name}」：${itemDesc(item)}`,
+    })
+    continue
+  }
   if (item.visual.kind === 'pet' || item.visual.kind === 'background') {
     const pet = item.visual.kind === 'pet'
     assets.push({
@@ -246,6 +277,9 @@ const DOCS: Record<DocId, { file: string; title: string }> = {
   'spot-head': { file: '5-spot-heads.md', title: '現地の限定装備：頭にかぶるもの' },
   'spot-other': { file: '6-spot-accessories.md', title: '現地の限定装備：アクセサリー・マント・靴' },
   'pet-bg': { file: '7-pets-backgrounds.md', title: 'ペットと背景' },
+  'add-equip': { file: '8-ehime-equipment.md', title: '追加：愛媛のガチャ装備（服・靴・頭・アクセサリー）' },
+  'add-food': { file: '9-ehime-food.md', title: '追加：食べ物（右手に持つ）' },
+  'add-pet-bg': { file: '10-ehime-pets-backgrounds.md', title: '追加：愛媛のペットと背景' },
 }
 const docIds = Object.keys(DOCS) as DocId[]
 const sheets: Sheet[] = []
@@ -262,7 +296,7 @@ for (const doc of docIds) {
     for (let i = 0; i < rest.length; i += PER_SHEET) pushSheet(doc, rest.slice(i, i + PER_SHEET))
     continue
   }
-  if (doc === 'pet-bg') {
+  if (doc === 'pet-bg' || doc === 'add-pet-bg') {
     // ペットと背景は分ける（背景はマスいっぱいに描くため）
     for (const kind of ['pet', 'background'] as const) {
       const group = list.filter((a) => a.kind === kind)
@@ -359,12 +393,19 @@ function sheetPrompt(sheet: Sheet, index: number): { prompt: string; attach: str
   const kinds = new Set(sheet.cells.map((a) => a.kind))
   const slots = [...new Set(sheet.cells.map((a) => a.slot).filter((s): s is EquipSlot => !!s && !!SLOT_DRAW[s]))]
   const first = index === 0
-  const attach = [`guides/${sheet.id}.png`, ...(first ? ['reference/ref_boy.png', 'reference/ref_girl.png'] : ['sheets/sheet_01.png'])]
+  // あとから足したシートは、いまアプリで使っている基準のキャラの絵（docs/art/sources）を見本にする
+  const added = isAddedDoc(sheet.doc)
+  const attach = [
+    `guides/${sheet.id}.png`,
+    ...(first ? ['reference/ref_boy.png', 'reference/ref_girl.png'] : added ? ['sources/base_boy.png', 'sources/base_girl.png'] : ['sheets/sheet_01.png']),
+  ]
   const lines = [
     ...HEAD,
     first
       ? '添付 2・3 枚目は、いまのキャラ（男の子・女の子）。頭身・体形・ポーズ・雰囲気はこのままで、点を細かくして質を上げる（髪の束・服のしわ・ハイライト）。'
-      : '添付 2 枚目は、最初に描いた基準のキャラのシート。画風・ドットの大きさ・色合いをこれにそろえる。',
+      : added
+        ? '添付 2・3 枚目は、いまアプリで使っているキャラの絵（男の子・女の子）。画風・ふちどり・色合い・影の付け方をこれにそろえ、このキャラが身につけて（持って）違和感のないデザインにする。'
+        : '添付 2 枚目は、最初に描いた基準のキャラのシート。画風・ドットの大きさ・色合いをこれにそろえる。',
     (kinds.has('character') || sheet.cells.some((a) => a.layer === 'face') || kinds.has('pet')) && FACE,
     '',
     'シートの決まり：',
@@ -372,6 +413,9 @@ function sheetPrompt(sheet: Sheet, index: number): { prompt: string; attach: str
     kinds.has('part') && `- ${PART_RULE}`,
     kinds.has('character') && '- 基準のキャラのマスは、型紙のキャラと同じ位置・大きさで、全身を描く（背景はマゼンタ）。',
     kinds.has('pet') && '- ペットはマスの下の真ん中に、マスの幅の 3 分の 1 くらいの大きさで。ななめ前を向いて、ちょこんと座る。',
+    kinds.has('food') &&
+      '- 食べ物はマスの真ん中に、マスの幅の 3 分の 1 くらいの大きさで、少し上から見た形に。キャラの右手に小さく持たせるので、小さくしても何かわかる、はっきりした形と色にする（串・コップ・器・葉っぱも一緒に）。手・人物・机・お皿の下の影は描かない。',
+    added && '- 実在のブランド名・商品名・ロゴ・文字は描かない。見ただけで何かわかる形と色で表す。',
     kinds.has('background') && '- 背景：人物・動物・文字は描かない。下の真ん中はキャラが立てる地面や道。空や海もグラデーションにせず、色の帯やドットの模様で。',
     slots.length > 0 && `- 描く範囲：${slots.map((s) => `${SLOT_WORD[s]}＝${SLOT_DRAW[s]}`).join('／')}。`,
     sheet.cells.some((a) => a.doc.startsWith('spot')) &&

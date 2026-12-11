@@ -2324,6 +2324,311 @@
      "itemId": "bg_seto_sunset"
     }
    ]
+  },
+  {
+   "id": "sheet_41",
+   "cells": [
+    {
+     "index": 1,
+     "file": "items/top_iyo_kasuri_happi_boy.png",
+     "layer": "item_front",
+     "keyOut": true,
+     "itemId": "top_iyo_kasuri_happi",
+     "gender": "boy"
+    },
+    {
+     "index": 2,
+     "file": "items/top_iyo_kasuri_happi_girl.png",
+     "layer": "item_front",
+     "keyOut": true,
+     "itemId": "top_iyo_kasuri_happi",
+     "gender": "girl"
+    },
+    {
+     "index": 3,
+     "file": "items/top_uwakai_fisher_boy.png",
+     "layer": "item_front",
+     "keyOut": true,
+     "itemId": "top_uwakai_fisher",
+     "gender": "boy"
+    },
+    {
+     "index": 4,
+     "file": "items/top_uwakai_fisher_girl.png",
+     "layer": "item_front",
+     "keyOut": true,
+     "itemId": "top_uwakai_fisher",
+     "gender": "girl"
+    },
+    {
+     "index": 5,
+     "file": "items/top_shimanami_jersey_boy.png",
+     "layer": "item_front",
+     "keyOut": true,
+     "itemId": "top_shimanami_jersey",
+     "gender": "boy"
+    },
+    {
+     "index": 6,
+     "file": "items/top_shimanami_jersey_girl.png",
+     "layer": "item_front",
+     "keyOut": true,
+     "itemId": "top_shimanami_jersey",
+     "gender": "girl"
+    },
+    {
+     "index": 7,
+     "file": "items/top_henro_byakue_boy.png",
+     "layer": "item_front",
+     "keyOut": true,
+     "itemId": "top_henro_byakue",
+     "gender": "boy"
+    },
+    {
+     "index": 8,
+     "file": "items/top_henro_byakue_girl.png",
+     "layer": "item_front",
+     "keyOut": true,
+     "itemId": "top_henro_byakue",
+     "gender": "girl"
+    }
+   ]
+  },
+  {
+   "id": "sheet_42",
+   "cells": [
+    {
+     "index": 1,
+     "file": "items/top_iyo_kacchu_boy.png",
+     "layer": "item_front",
+     "keyOut": true,
+     "itemId": "top_iyo_kacchu",
+     "gender": "boy"
+    },
+    {
+     "index": 2,
+     "file": "items/top_iyo_kacchu_girl.png",
+     "layer": "item_front",
+     "keyOut": true,
+     "itemId": "top_iyo_kacchu",
+     "gender": "girl"
+    },
+    {
+     "index": 3,
+     "file": "items/top_ushioni_boy.png",
+     "layer": "item_front",
+     "keyOut": true,
+     "itemId": "top_ushioni",
+     "gender": "boy"
+    },
+    {
+     "index": 4,
+     "file": "items/top_ushioni_girl.png",
+     "layer": "item_front",
+     "keyOut": true,
+     "itemId": "top_ushioni",
+     "gender": "girl"
+    },
+    {
+     "index": 5,
+     "file": "items/top_ushioni_back.png",
+     "layer": "item_back",
+     "keyOut": true,
+     "itemId": "top_ushioni"
+    },
+    {
+     "index": 6,
+     "file": "items/bottom_iyo_kasuri_monpe_boy.png",
+     "layer": "item_front",
+     "keyOut": true,
+     "itemId": "bottom_iyo_kasuri_monpe",
+     "gender": "boy"
+    },
+    {
+     "index": 7,
+     "file": "items/bottom_iyo_kasuri_monpe_girl.png",
+     "layer": "item_front",
+     "keyOut": true,
+     "itemId": "bottom_iyo_kasuri_monpe",
+     "gender": "girl"
+    },
+    {
+     "index": 8,
+     "file": "items/bottom_cycle_pants_boy.png",
+     "layer": "item_front",
+     "keyOut": true,
+     "itemId": "bottom_cycle_pants",
+     "gender": "boy"
+    }
+   ]
+  },
+  {
+   "id": "sheet_43",
+   "cells": [
+    {
+     "index": 1,
+     "file": "items/bottom_cycle_pants_girl.png",
+     "layer": "item_front",
+     "keyOut": true,
+     "itemId": "bottom_cycle_pants",
+     "gender": "girl"
+    },
+    {
+     "index": 2,
+     "file": "items/shoes_henro_waraji.png",
+     "layer": "item_front",
+     "keyOut": true,
+     "itemId": "shoes_henro_waraji"
+    },
+    {
+     "index": 3,
+     "file": "items/shoes_ishizuchi_boots.png",
+     "layer": "item_front",
+     "keyOut": true,
+     "itemId": "shoes_ishizuchi_boots"
+    },
+    {
+     "index": 4,
+     "file": "items/head_henro_sugegasa.png",
+     "layer": "item_front",
+     "keyOut": true,
+     "itemId": "head_henro_sugegasa"
+    },
+    {
+     "index": 5,
+     "file": "items/head_cycle_helmet.png",
+     "layer": "item_front",
+     "keyOut": true,
+     "itemId": "head_cycle_helmet"
+    },
+    {
+     "index": 6,
+     "file": "items/accessory_tobe_pendant.png",
+     "layer": "item_front",
+     "keyOut": true,
+     "itemId": "accessory_tobe_pendant"
+    },
+    {
+     "index": 7,
+     "file": "items/accessory_mizuhiki_brooch.png",
+     "layer": "item_front",
+     "keyOut": true,
+     "itemId": "accessory_mizuhiki_brooch"
+    },
+    {
+     "index": 8,
+     "file": "items/accessory_uwakai_pearl.png",
+     "layer": "item_front",
+     "keyOut": true,
+     "itemId": "accessory_uwakai_pearl"
+    }
+   ]
+  },
+  {
+   "id": "sheet_44",
+   "cells": [
+    {
+     "index": 1,
+     "file": "items/food_mikan.png",
+     "layer": "food",
+     "keyOut": true,
+     "itemId": "food_mikan"
+    },
+    {
+     "index": 2,
+     "file": "items/food_jakoten.png",
+     "layer": "food",
+     "keyOut": true,
+     "itemId": "food_jakoten"
+    },
+    {
+     "index": 3,
+     "file": "items/food_imabari_yakitori.png",
+     "layer": "food",
+     "keyOut": true,
+     "itemId": "food_imabari_yakitori"
+    },
+    {
+     "index": 4,
+     "file": "items/food_bocchan_dango.png",
+     "layer": "food",
+     "keyOut": true,
+     "itemId": "food_bocchan_dango"
+    },
+    {
+     "index": 5,
+     "file": "items/food_iyo_tart.png",
+     "layer": "food",
+     "keyOut": true,
+     "itemId": "food_iyo_tart"
+    },
+    {
+     "index": 6,
+     "file": "items/food_mikan_juice.png",
+     "layer": "food",
+     "keyOut": true,
+     "itemId": "food_mikan_juice"
+    },
+    {
+     "index": 7,
+     "file": "items/food_uwajima_taimeshi.png",
+     "layer": "food",
+     "keyOut": true,
+     "itemId": "food_uwajima_taimeshi"
+    },
+    {
+     "index": 8,
+     "file": "items/food_golden_mikan.png",
+     "layer": "food",
+     "keyOut": true,
+     "itemId": "food_golden_mikan"
+    }
+   ]
+  },
+  {
+   "id": "sheet_45",
+   "cells": [
+    {
+     "index": 1,
+     "file": "items/pet_aoshima_cat.png",
+     "layer": "pet",
+     "keyOut": true,
+     "itemId": "pet_aoshima_cat"
+    },
+    {
+     "index": 2,
+     "file": "items/pet_uwajima_madai.png",
+     "layer": "pet",
+     "keyOut": true,
+     "itemId": "pet_uwajima_madai"
+    }
+   ]
+  },
+  {
+   "id": "sheet_46",
+   "cells": [
+    {
+     "index": 1,
+     "file": "items/bg_uchiko_street.png",
+     "layer": "background",
+     "keyOut": false,
+     "itemId": "bg_uchiko_street"
+    },
+    {
+     "index": 2,
+     "file": "items/bg_kurushima_bridge.png",
+     "layer": "background",
+     "keyOut": false,
+     "itemId": "bg_kurushima_bridge"
+    },
+    {
+     "index": 3,
+     "file": "items/bg_ishizuchi_unkai.png",
+     "layer": "background",
+     "keyOut": false,
+     "itemId": "bg_ishizuchi_unkai"
+    }
+   ]
   }
  ]
 }
