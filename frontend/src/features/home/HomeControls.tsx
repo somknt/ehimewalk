@@ -9,6 +9,9 @@ import {
   requestHealthConnectPermission,
   type HealthConnectState,
 } from '../../api/stepProviders/healthConnectStepProvider'
+import { NAV_ICONS } from '../../components/icons'
+import { PixelArt } from '../../components/PixelArt'
+import { SETTINGS_PATH } from '../settings/settingsPath'
 import { IphoneImportButton } from '../iphoneSteps/IphoneImportButton'
 import { isIosDevice, isShortcutSetupDone } from '../iphoneSteps/shortcut'
 import { STEP_CONNECT_PATH, type PhoneOs } from '../stepConnect/stepConnect'
@@ -64,6 +67,16 @@ export function PedometerChip({ onSynced }: { onSynced: () => void }) {
 
 const LINK_CHIP = `${CHIP} border-ink bg-white text-ink shadow-[0_2px_0_0_var(--color-ink)]`
 
+/** 設定の画面へ（アプリに 1 つの設定の画面。歩数・位置情報の許可も、ここで変えられる） */
+export function SettingsChip() {
+  return (
+    <Link to={SETTINGS_PATH} state={{ back: { to: '/', label: 'ホームへもどる' } }} className={LINK_CHIP} data-tour="home-settings">
+      <PixelArt width={8} height={8} layers={[NAV_ICONS.settings]} style={{ width: 14, height: 14 }} />
+      設定
+    </Link>
+  )
+}
+
 /** 歩数計連携の画面へ（iPhone・Android の説明を選べる） */
 function StepConnectLink({ os }: { os?: PhoneOs }) {
   return (
@@ -75,23 +88,14 @@ function StepConnectLink({ os }: { os?: PhoneOs }) {
 
 /**
  * 歩数計連携（アプリを閉じていた間の歩数の取り込み）。
- * - iPhone で設定が済んでいる：押すとすぐ取り込む（毎日の操作を 1 回にする）。横の「連携の設定」から説明の画面へ
+ * - iPhone で設定が済んでいる：押すとすぐ取り込む（毎日の操作を 1 回にする）。説明は設定の画面から
  * - Android アプリ：ヘルスコネクトの許可（AndroidHealthChip）
  * - それ以外（はじめての iPhone・Android のブラウザ・パソコン）：歩数計連携の画面へ
  * 取り込んだ・許可したら onChanged でホームを読み直す
  */
 export function StepConnectChip({ onChanged }: { onChanged: () => void }) {
-  if (isIosDevice() && isShortcutSetupDone()) {
-    return (
-      <span className="inline-flex items-center gap-1">
-        <IphoneImportButton variant="chip" label="歩数を取り込む" onReturned={onChanged} />
-        {/* 歯車のアイコンでは分かりにくいので、文字で出す */}
-        <Link to={`${STEP_CONNECT_PATH}?os=iphone`} aria-label="歩数計連携の設定・説明" className={LINK_CHIP}>
-          連携の設定
-        </Link>
-      </span>
-    )
-  }
+  // 連携の設定・説明は、設定の画面（ホームの「設定」）の「歩数計連携」から開く（設定へのボタンを 1 つにする）
+  if (isIosDevice() && isShortcutSetupDone()) return <IphoneImportButton variant="chip" label="歩数を取り込む" onReturned={onChanged} />
   if (isAndroidApp()) return <AndroidHealthChip onGranted={onChanged} />
   return <StepConnectLink />
 }

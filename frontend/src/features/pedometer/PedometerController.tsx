@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef } from 'react'
 import { api } from '../../api'
 import { pedometer, STEPS_SYNCED_EVENT } from './pedometer'
 import { usePedometer } from './usePedometer'
@@ -10,13 +10,12 @@ const SYNC_INTERVAL_MS = 10_000
  * アプリ全体の歩数計の管理（共通レイアウトに 1 つだけ置く）。
  * - アプリを開いたら自動で計測を始める
  * - どの画面を開いていても、計測中は一定間隔で歩数を同期する。画面を離れるときにも同期する
- * - iPhone などで許可が必要なときは、許可を求めるお知らせを出す
+ * - iPhone などで許可が必要なときの確認は、ホームの「はじめての確認」と設定の画面で出す
  */
 export function PedometerController() {
   const state = usePedometer()
   const counting = state.status === 'counting'
   const lastSynced = useRef<number | null>(null)
-  const [dismissed, setDismissed] = useState(false)
 
   useEffect(() => {
     pedometer.autoStart()
@@ -51,33 +50,6 @@ export function PedometerController() {
     }
   }, [counting])
 
-  if (state.status !== 'needs_permission' || dismissed) return null
-  return (
-    <div
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="pedometer-permission-title"
-      className="fixed inset-0 z-50 flex items-end justify-center bg-ink/60 p-4 sm:items-center"
-    >
-      <div className="w-full max-w-sm rounded-2xl border-[4px] border-ink bg-white p-5 shadow-[0_6px_0_0_var(--color-ink)]">
-        <h2 id="pedometer-permission-title" className="font-pixel text-xl">
-          歩数を数えてもいいですか？
-        </h2>
-        <p className="mt-2">
-          スマートフォンの動きのセンサーを使って、歩いた歩数を数えます。このあと表示される確認で「許可」を選んでください。
-        </p>
-        <p className="mt-2 text-sm text-ink-soft">センサーの値は歩数を数えるためだけに使い、外部には送りません。</p>
-        <button
-          type="button"
-          onClick={() => void pedometer.start()}
-          className="rpg-button mt-4 w-full bg-leaf-500 text-white [text-shadow:1px_1px_0_var(--color-ink)]"
-        >
-          許可して計測をはじめる
-        </button>
-        <button type="button" onClick={() => setDismissed(true)} className="rpg-button mt-2 w-full bg-white">
-          あとで
-        </button>
-      </div>
-    </div>
-  )
+  // 許可の確認は、ホームの「はじめての確認」（FirstPermissionPrompt）と設定の画面で出す
+  return null
 }
