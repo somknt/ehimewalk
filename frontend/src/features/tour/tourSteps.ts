@@ -7,6 +7,8 @@ export interface TourStep {
   path: string
   /** 今いる画面が説明の画面か（省略時：path と同じ画面。path に ?tab= があればタブも比べる） */
   match?: (location: { pathname: string; search: string }) => boolean
+  /** 今いる画面から、説明の画面への行き先を決める（省略時・undefined のとき：path）。今のスポットのままタブだけ変えるときに使う */
+  pathFrom?: (location: { pathname: string; search: string }) => string | undefined
   title: string
   body: string | (() => string)
   /** 光らせる場所（data-tour の値） */
@@ -17,6 +19,19 @@ export interface TourStep {
 }
 
 const firstSpot = SPOTS[0]
+
+const SPOT_PAGE = '/adventure/spots/'
+/** スポットの画面の「チェックイン」のタブにいるか */
+const onSpotCheckinTab = ({ pathname, search }: { pathname: string; search: string }) =>
+  pathname.startsWith(SPOT_PAGE) && new URLSearchParams(search).get('tab') === 'checkin'
+/** スポットの画面にいれば、そのスポットのチェックインのタブへ（ほかの画面なら undefined＝path へ） */
+function spotCheckinTabPath({ pathname, search }: { pathname: string; search: string }): string | undefined {
+  if (!pathname.startsWith(SPOT_PAGE)) return undefined
+  const params = new URLSearchParams(search)
+  params.delete('guide')
+  params.set('tab', 'checkin')
+  return `${pathname}?${params}`
+}
 
 /** 操作ガイド（管理者ツールから始める）で、アプリをひととおり見せる順番 */
 export const TOUR_STEPS: readonly TourStep[] = [
@@ -115,9 +130,11 @@ export const TOUR_STEPS: readonly TourStep[] = [
     body: 'スポット一覧から、スポットのくわしい説明とチェックインの画面を開きます。',
   },
   {
+    // スポットの画面ははじめ「AIガイド」のタブなので、チェックインのタブを開く（一覧で選んだスポットのまま）
     id: 'checkin',
-    path: `/adventure/spots/${firstSpot.spotId}`,
-    match: ({ pathname }) => pathname.startsWith('/adventure/spots/'),
+    path: `/adventure/spots/${firstSpot.spotId}?tab=checkin`,
+    match: onSpotCheckinTab,
+    pathFrom: spotCheckinTabPath,
     target: 'demo-checkin',
     tap: 'テスト用のチェックインをタップ',
     advance: 'next',
@@ -125,9 +142,11 @@ export const TOUR_STEPS: readonly TourStep[] = [
     body: '本来は現地（地図のオレンジの円・半径80mの中）で、スポットをタップしてチェックインします。テストでは「現地にいるもの」としてチェックインでき、コインがもらえます。結果を見たら「次へ」。',
   },
   {
+    // 交換のボタンも、チェックインのタブにある
     id: 'exchange',
-    path: `/adventure/spots/${firstSpot.spotId}`,
-    match: ({ pathname }) => pathname.startsWith('/adventure/spots/'),
+    path: `/adventure/spots/${firstSpot.spotId}?tab=checkin`,
+    match: onSpotCheckinTab,
+    pathFrom: spotCheckinTabPath,
     target: 'exchange-item',
     tap: '「みかんポイントで交換する」をタップ',
     advance: 'next',
@@ -317,6 +336,11 @@ export const TOUR_STEPS: readonly TourStep[] = [
     body: 'これで EhimeWalk をひととおり体験しました。歩いてみかんポイントをためる → 観光スポットでコインと限定アイテム → ガチャ・着せ替え → 図鑑・ランキング、の流れで、健康と愛媛の観光を一緒に楽しめます。',
   },
 ]
+
+/** 今いる画面から、そのステップの画面へ移るときの行き先 */
+export function stepPathFrom(step: TourStep, location: { pathname: string; search: string }): string {
+  return step.pathFrom?.(location) ?? step.path
+}
 
 /** 今いる画面が、そのステップの画面か */
 export function isOnStepPage(step: TourStep, location: { pathname: string; search: string }): boolean {

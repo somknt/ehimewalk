@@ -1,8 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { testTools } from '../admin/testMode'
-import { useLocation, useNavigate } from 'react-router'
+import { useLocation, useNavigate, type NavigateFunction } from 'react-router'
 import { playSound } from '../sound/sound'
-import { isOnStepPage, TOUR_STEPS, type TourStep } from './tourSteps'
+import { isOnStepPage, stepPathFrom, TOUR_STEPS, type TourStep } from './tourSteps'
 import { tourStore, useTour } from './tourStore'
 
 interface Box {
@@ -20,6 +20,14 @@ function currentLocation() {
   let pathname = window.location.pathname
   if (base && pathname.startsWith(base)) pathname = pathname.slice(base.length) || '/'
   return { pathname, search: window.location.search }
+}
+
+/** ステップの画面へ移る。同じ画面でタブだけ変えるときは、履歴を増やさず、戻る先（state）も残す */
+function goToStepPage(navigate: NavigateFunction, step: TourStep, here: { pathname: string; search: string }) {
+  const to = stepPathFrom(step, here)
+  const samePage = new URL(to, 'https://example.invalid').pathname === here.pathname
+  if (samePage) navigate(to, { replace: true, state: (window.history.state as { usr?: unknown } | null)?.usr })
+  else navigate(to)
 }
 
 /** 見えている要素だけを探す（ホームの見えていないページ・幅で隠れたメニューは除く） */
@@ -95,7 +103,8 @@ function TourPanel({ index, step }: { index: number; step: TourStep }) {
       }
       tourStore.goTo(next)
       const target = TOUR_STEPS[next]
-      if (!isOnStepPage(target, currentLocation())) navigate(target.path)
+      const here = currentLocation()
+      if (!isOnStepPage(target, here)) goToStepPage(navigate, target, here)
     },
     [navigate],
   )
@@ -233,7 +242,11 @@ function TourPanel({ index, step }: { index: number; step: TourStep }) {
             </h2>
             <p className="mt-1 text-sm leading-relaxed">{body}</p>
             {!onPage && (
-              <button type="button" onClick={() => navigate(step.path)} className="mt-2 text-sm font-bold text-seto-700 underline">
+              <button
+                type="button"
+                onClick={() => goToStepPage(navigate, step, currentLocation())}
+                className="mt-2 text-sm font-bold text-seto-700 underline"
+              >
                 ガイドの画面へ戻る
               </button>
             )}
