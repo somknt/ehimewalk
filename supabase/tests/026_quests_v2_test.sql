@@ -3,6 +3,13 @@
 -- 失敗すると「NG: …」で止まる。最後まで通れば成功。本番ではなく、ステージング用のプロジェクトで実行すること
 -- =============================================================================
 begin;
+-- 026 をまだ実行していないときは、ここで止める（このファイルはテスト。026 の本体は migrations/026_quests_v2.sql）
+do $$
+begin
+  if to_regclass('public.daily_missions') is null or to_regclass('public.main_quests') is null then
+    raise exception '先に supabase/migrations/026_quests_v2.sql を実行してください（このファイルは動作確認のテストです）';
+  end if;
+end $$;
 create schema ewq_test26;
 create table ewq_test26.vals (name text primary key, val text);
 grant usage on schema ewq_test26 to authenticated;
