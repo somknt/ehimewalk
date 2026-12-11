@@ -122,10 +122,10 @@ export const ITEM_ART: Readonly<Record<string, { x: number; y: number; w: number
   "h": 99
  },
  "head_straw_hat": {
-  "x": 107,
-  "y": 75,
-  "w": 230,
-  "h": 135
+  "x": 87,
+  "y": 41,
+  "w": 270,
+  "h": 158
  },
  "shoes_mikan_sneakers": {
   "x": 124,
@@ -134,10 +134,10 @@ export const ITEM_ART: Readonly<Record<string, { x: number; y: number; w: number
   "h": 98
  },
  "head_mikan_hat": {
-  "x": 107,
-  "y": 42,
-  "w": 230,
-  "h": 152
+  "x": 87,
+  "y": 3,
+  "w": 270,
+  "h": 178
  },
  "accessory_mikan_pendant": {
   "x": 185,
@@ -686,16 +686,16 @@ export const ITEM_ART: Readonly<Record<string, { x: number; y: number; w: number
   "h": 198
  },
  "head_pirate_hat": {
-  "x": 107,
-  "y": 36,
-  "w": 235,
-  "h": 220
+  "x": 87,
+  "y": -5,
+  "w": 275,
+  "h": 258
  },
  "head_ehime_38201_03": {
-  "x": 107,
-  "y": 71,
-  "w": 230,
-  "h": 137
+  "x": 87,
+  "y": 37,
+  "w": 270,
+  "h": 161
  },
  "head_ehime_38201_04": {
   "x": 97,
@@ -704,16 +704,16 @@ export const ITEM_ART: Readonly<Record<string, { x: number; y: number; w: number
   "h": 218
  },
  "head_ehime_38201_07": {
-  "x": 107,
-  "y": -33,
-  "w": 230,
-  "h": 228
+  "x": 87,
+  "y": -86,
+  "w": 270,
+  "h": 267
  },
  "head_ehime_38201_09": {
-  "x": 107,
-  "y": 48,
-  "w": 230,
-  "h": 146
+  "x": 87,
+  "y": 9,
+  "w": 270,
+  "h": 172
  },
  "head_ehime_38201_15": {
   "x": 112,
@@ -722,10 +722,10 @@ export const ITEM_ART: Readonly<Record<string, { x: number; y: number; w: number
   "h": 179
  },
  "head_ehime_38201_16": {
-  "x": 107,
-  "y": 70,
-  "w": 230,
-  "h": 141
+  "x": 87,
+  "y": 36,
+  "w": 270,
+  "h": 166
  },
  "head_ehime_38402_02": {
   "x": 147,
@@ -734,16 +734,16 @@ export const ITEM_ART: Readonly<Record<string, { x: number; y: number; w: number
   "h": 121
  },
  "head_ehime_38402_07": {
-  "x": 107,
-  "y": 77,
-  "w": 230,
-  "h": 134
+  "x": 87,
+  "y": 20,
+  "w": 277,
+  "h": 180
  },
  "head_ehime_38386_11": {
-  "x": 107,
-  "y": 37,
-  "w": 230,
-  "h": 171
+  "x": 87,
+  "y": -3,
+  "w": 270,
+  "h": 201
  },
  "head_ehime_38442_07": {
   "x": 115,
@@ -758,16 +758,16 @@ export const ITEM_ART: Readonly<Record<string, { x: number; y: number; w: number
   "h": 220
  },
  "head_ehime_38506_05": {
-  "x": 107,
-  "y": 37,
-  "w": 230,
-  "h": 162
+  "x": 87,
+  "y": -3,
+  "w": 270,
+  "h": 191
  },
  "head_ehime_38506_12": {
   "x": 115,
-  "y": 56,
+  "y": 46,
   "w": 215,
-  "h": 118
+  "h": 128
  },
  "head_ehime_38203_02": {
   "x": 97,
@@ -776,40 +776,40 @@ export const ITEM_ART: Readonly<Record<string, { x: number; y: number; w: number
   "h": 200
  },
  "head_ehime_38214_04": {
-  "x": 107,
-  "y": 40,
-  "w": 230,
-  "h": 169
+  "x": 87,
+  "y": 0,
+  "w": 270,
+  "h": 199
  },
  "head_ehime_38203_11": {
-  "x": 107,
-  "y": 57,
-  "w": 230,
-  "h": 195
+  "x": 87,
+  "y": 21,
+  "w": 270,
+  "h": 229
  },
  "head_ehime_38207_09": {
-  "x": 107,
-  "y": 41,
-  "w": 230,
-  "h": 166
+  "x": 87,
+  "y": 1,
+  "w": 270,
+  "h": 194
  },
  "head_ehime_38207_12": {
-  "x": 107,
-  "y": 24,
-  "w": 230,
-  "h": 188
+  "x": 87,
+  "y": -18,
+  "w": 270,
+  "h": 220
  },
  "head_ehime_38214_10": {
-  "x": 107,
-  "y": 32,
-  "w": 230,
-  "h": 188
+  "x": 87,
+  "y": -9,
+  "w": 270,
+  "h": 221
  },
  "head_ehime_38214_12": {
-  "x": 107,
-  "y": 44,
-  "w": 230,
-  "h": 156
+  "x": 87,
+  "y": 5,
+  "w": 270,
+  "h": 183
  },
  "head_ehime_38202_06": {
   "x": 115,
@@ -818,58 +818,58 @@ export const ITEM_ART: Readonly<Record<string, { x: number; y: number; w: number
   "h": 125
  },
  "head_ehime_38202_07": {
-  "x": 107,
-  "y": 58,
-  "w": 235,
-  "h": 173
+  "x": 87,
+  "y": 22,
+  "w": 275,
+  "h": 203
  },
  "head_itoyama_park": {
-  "x": 107,
-  "y": 54,
-  "w": 230,
-  "h": 162
+  "x": 87,
+  "y": 17,
+  "w": 270,
+  "h": 191
  },
  "head_ehime_38202_10": {
-  "x": 107,
-  "y": 38,
-  "w": 230,
-  "h": 184
+  "x": 87,
+  "y": -2,
+  "w": 270,
+  "h": 216
  },
  "head_ehime_38202_11": {
-  "x": 107,
-  "y": 60,
-  "w": 230,
-  "h": 138
+  "x": 87,
+  "y": 24,
+  "w": 270,
+  "h": 162
  },
  "head_ehime_38202_13": {
-  "x": 107,
-  "y": 48,
-  "w": 230,
-  "h": 153
+  "x": 87,
+  "y": 9,
+  "w": 270,
+  "h": 180
  },
  "head_ehime_38205_05": {
-  "x": 107,
-  "y": 61,
-  "w": 230,
-  "h": 146
+  "x": 87,
+  "y": 25,
+  "w": 270,
+  "h": 172
  },
  "head_ehime_38205_07": {
-  "x": 107,
-  "y": 63,
-  "w": 230,
-  "h": 154
+  "x": 87,
+  "y": 27,
+  "w": 270,
+  "h": 181
  },
  "head_ehime_38205_09": {
-  "x": 107,
-  "y": 50,
-  "w": 230,
-  "h": 148
+  "x": 87,
+  "y": 12,
+  "w": 270,
+  "h": 174
  },
  "head_ehime_38213_05": {
-  "x": 107,
-  "y": 57,
-  "w": 230,
-  "h": 140
+  "x": 87,
+  "y": 20,
+  "w": 270,
+  "h": 165
  },
  "head_ehime_38213_07": {
   "x": 115,
@@ -878,10 +878,10 @@ export const ITEM_ART: Readonly<Record<string, { x: number; y: number; w: number
   "h": 119
  },
  "head_ehime_38213_09": {
-  "x": 107,
-  "y": 69,
-  "w": 230,
-  "h": 184
+  "x": 87,
+  "y": 35,
+  "w": 270,
+  "h": 216
  },
  "accessory_sunset_mantle": {
   "x": 101,
@@ -1334,16 +1334,16 @@ export const ITEM_ART: Readonly<Record<string, { x: number; y: number; w: number
   "h": 56
  },
  "head_henro_sugegasa": {
-  "x": 67,
-  "y": 94,
-  "w": 310,
-  "h": 118
+  "x": 57,
+  "y": 54,
+  "w": 330,
+  "h": 126
  },
  "head_cycle_helmet": {
-  "x": 87,
-  "y": 112,
-  "w": 270,
-  "h": 115
+  "x": 77,
+  "y": 61,
+  "w": 290,
+  "h": 123
  },
  "accessory_tobe_pendant": {
   "x": 185,

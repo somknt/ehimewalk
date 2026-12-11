@@ -115,7 +115,8 @@ function artNames(character: Character) {
   return ready ? names : null
 }
 
-const FRONT_ORDER: readonly EquipSlot[] = ['bottom', 'shoes', 'top']
+/** 靴は下の服の後ろ（ブーツの上のはしが、ズボンやスカートのすその中に入る） */
+const FRONT_ORDER: readonly EquipSlot[] = ['shoes', 'bottom', 'top']
 const OVER_HAIR_ORDER: readonly EquipSlot[] = ['head', 'accessory']
 
 /** 食べ物の 1 ドットの大きさ（viewBox の単位。8 ドットで 3.6） */
@@ -136,7 +137,7 @@ function foodLayer(character: Character, hand: { x: number; y: number }, useArt 
 }
 
 /**
- * 描く順（下から）：装備の後ろ → 後ろ髪 → 体 → 顔 → 下半身 → 靴 → 上半身 → 前髪 → 頭 → アクセサリー → 右手の食べ物。
+ * 描く順（下から）：装備の後ろ → 後ろ髪 → 体 → 顔 → 靴 → 下半身 → 上半身 → 前髪 → 頭 → アクセサリー → 右手の食べ物。
  * 背景とペットは、ここでは描かない（CharacterAvatar が描く）
  */
 export function buildCharacterScene(character: Character): SceneLayer[] {

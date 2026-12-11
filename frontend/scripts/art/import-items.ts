@@ -72,7 +72,11 @@ const gap = (a: Box, b: Box) => Math.max(0, a.x0 - b.x1, b.x0 - a.x1, a.y0 - b.y
 
 /** 絵の本体（いちばん大きい塊と、その近くの塊。はなれた小さな点＝となりのマスのはみ出しなどは入れない） */
 function mainBox(img: Image): Box | null {
-  const comps = components(img)
+  // マスのふちにかかる小さな塊は、となりのマスの絵のはみ出し（いちばん大きい塊は残す）
+  const touches = (b: Box) => b.x0 <= 1 || b.y0 <= 1 || b.x1 >= img.width - 2 || b.y1 >= img.height - 2
+  // 細長いかけら（となりの絵の切れはし。sheet_28 など）も入れない。きらきら（ほぼ正方形）は残す
+  const sliver = (b: Box) => b.x1 - b.x0 + 1 <= 10 && b.y1 - b.y0 + 1 >= 2.5 * (b.x1 - b.x0 + 1)
+  const comps = components(img).filter((b, i) => i === 0 || (!touches(b) && !sliver(b)))
   if (comps.length === 0) return null
   let box = comps[0]
   const rest = comps.slice(1)
@@ -145,7 +149,11 @@ type Place =
 const TOP: Place = { kind: 'widthAt', from: 0, to: 0.4, target: 340, top: 800 }
 const TOP_BACK: Place = { kind: 'widthAt', from: 0, to: 0.3, target: 400, top: 796 }
 const BOTTOM: Place = { kind: 'widthAt', from: 0, to: 0.25, target: 286, top: 1034 }
-const HAT: Place = { kind: 'brim', target: 460, y: 566 }
+/**
+ * 帽子：つばを髪の幅（つばの高さで 500〜520px）より少し広くして、前髪の上（額の上のほう）にのせる。
+ * 髪より狭いと、横から髪がはみ出して、頭にちょこんとのっているように見える
+ */
+const HAT: Place = { kind: 'brim', target: 540, y: 540 }
 
 const HEAD: Record<string, Place> = {
   // 冠：頭のてっぺんにのせる
@@ -159,9 +167,9 @@ const HEAD: Record<string, Place> = {
   // ハチマキ：額に巻く
   head_ehime_38442_07: { kind: 'brim', target: 430, y: 586 },
   // 菅笠：頭より広い笠を、頭の上に（あごひもが顔にかからないように）
-  head_henro_sugegasa: { kind: 'brim', target: 620, y: 520 },
+  head_henro_sugegasa: { kind: 'brim', target: 660, y: 450 },
   // サイクルヘルメット：頭の上半分をおおう
-  head_cycle_helmet: { kind: 'brim', target: 540, y: 560 },
+  head_cycle_helmet: { kind: 'brim', target: 580, y: 470 },
   // 兜：横に広がるので少し大きく
   head_castle_kabuto: { kind: 'brim', target: 500, y: 566 },
   head_ehime_38201_04: { kind: 'brim', target: 500, y: 566 },
@@ -268,7 +276,6 @@ export interface ArtPos { x: number; y: number; w: number; h: number }
 const itemArt: Record<string, ArtPos> = {}
 const petArt: Record<string, { w: number; h: number }> = {}
 const bgArt: string[] = []
-const pieces: { name: string; img: Image; pos: ArtPos }[] = []
 
 /** 元の体の座標（x, y・拡大率 s）に置いた絵を、キャラの絵の縮尺で書き出す */
 function saveItem(name: string, src: Image, box: Box, s: number, x: number, y: number) {
@@ -279,7 +286,6 @@ function saveItem(name: string, src: Image, box: Box, s: number, x: number, y: n
   mkdirSync(dirname(file), { recursive: true })
   writeFileSync(file, encodePng(img))
   itemArt[name] = pos
-  pieces.push({ name, img, pos })
 }
 
 /** 置き方に合わせて、拡大率と位置を決めて書き出す */
@@ -339,7 +345,6 @@ function placeItem(name: string, cellImg: Image, place: Place) {
       mkdirSync(dirname(file), { recursive: true })
       writeFileSync(file, encodePng(out))
       itemArt[name] = pos
-      pieces.push({ name, img: out, pos })
       return
     }
     console.warn(`  靴が 1 つしか見つからない：${name}`)
@@ -505,13 +510,23 @@ writeFileSync(
 )
 console.log(`装備 ${Object.keys(itemArt).length}・ペット ${Object.keys(petArt).length}・背景 ${bgArt.length}。まだないシート ${missing}`)
 
-// ---- 見本（--preview <フォルダ>）：基準の体と髪に、1 つずつ着せた絵を並べる ----
+// ---- 見本（--preview <フォルダ>）：基準の体と髪に着せた絵を並べる ----
+//   --only head,shoes        その部分だけ（1 つずつ着せた見本：p_<部分>_<性別>.png）
+//   --hair boy_bob girl_long  髪形を変える（男の子の髪・女の子の髪）
+//   --legs                   下の服 × 靴の組み合わせ（足もとだけ：legs_<性別>.png）
+//   --outfits                全部の部分を着せた組み合わせ（outfits_<性別>.png）
 const previewAt = process.argv.indexOf('--preview')
 if (previewAt > 0) {
   const outDir = process.argv[previewAt + 1]
   mkdirSync(outDir, { recursive: true })
   const charDir = join(publicDir, 'char')
-  const load = (name: string) => decodePng(readFileSync(join(charDir, `${name}.png`)))
+  const cache = new Map<string, Image>()
+  const loadFile = (file: string) => {
+    let img = cache.get(file)
+    if (!img) cache.set(file, (img = decodePng(readFileSync(file))))
+    return img
+  }
+  const char = (name: string) => loadFile(join(charDir, `${name}.png`))
   const draw = (dst: Image, src: Image, ox: number, oy: number) => {
     for (let y = 0; y < src.height; y++)
       for (let x = 0; x < src.width; x++) {
@@ -522,43 +537,88 @@ if (previewAt > 0) {
         if (dx >= 0 && dy >= 0 && dx < dst.width && dy < dst.height) dst.rgba.set(src.rgba.subarray(si, si + 4), (dy * dst.width + dx) * 4)
       }
   }
+  const argAfter = (flag: string, k = 1) => {
+    const at = process.argv.indexOf(flag)
+    return at > 0 ? process.argv[at + k] : undefined
+  }
+  const onlyGroups = argAfter('--only')?.split(',')
+  const hairOf = (gender: 'boy' | 'girl') => `hair_${argAfter('--hair', gender === 'boy' ? 1 : 2) ?? (gender === 'boy' ? 'boy_short' : 'girl_bob')}_brown`
+  /** 装備の名前（男女で別の絵があればそれ） */
+  const nameFor = (id: string, gender: 'boy' | 'girl') => (`${id}_${gender}` in itemArt ? `${id}_${gender}` : id in itemArt ? id : undefined)
+  /** アプリ（characterScene.ts）と同じ順で着せる：後ろ → 後ろ髪 → 体 → 顔 → 靴 → 下 → 上 → 前髪 → 頭 → アクセサリー → 食べ物 */
+  const ORDER = ['shoes', 'bottom', 'top', '|hair', 'head', 'accessory', 'food']
+  function dress(dst: Image, ox: number, oy: number, gender: 'boy' | 'girl', ids: string[]) {
+    const hair = hairOf(gender)
+    const piece = (name: string) => {
+      const pos = itemArt[name]
+      draw(dst, loadFile(join(publicDir, 'item', `${name}.png`)), ox + pos.x, oy + pos.y)
+    }
+    for (const id of ids) if (`${id}_back` in itemArt) piece(`${id}_back`)
+    if (existsSync(join(charDir, `${hair}_back.png`))) draw(dst, char(`${hair}_back`), ox, oy)
+    draw(dst, char('body_light'), ox, oy)
+    draw(dst, char(`face_${gender}_brown`), ox, oy)
+    for (const slot of ORDER) {
+      if (slot === '|hair') {
+        draw(dst, char(`${hair}_front`), ox, oy)
+        continue
+      }
+      for (const id of ids) {
+        if (id.split('_')[0] !== slot) continue
+        const name = nameFor(id, gender)
+        if (name) piece(name)
+      }
+    }
+  }
   const W = 444
   const H = 610
   const COLS = 8
-  const byGroup = new Map<string, string[]>()
-  for (const name of Object.keys(itemArt)) {
-    if (name.endsWith('_back')) continue
-    const group = name.split('_')[0]
-    byGroup.set(group, [...(byGroup.get(group) ?? []), name])
+  const blank = (w: number, h: number): Image => ({ width: w, height: h, rgba: new Uint8Array(w * h * 4).fill(236) })
+  const ids = [...new Set(Object.keys(itemArt).filter((n) => !n.endsWith('_back')).map((n) => n.replace(/_(boy|girl)$/, '')))]
+  const groupIds = (g: string) => ids.filter((id) => id.split('_')[0] === g)
+  const genders = ['boy', 'girl'] as const
+
+  if (!process.argv.includes('--legs') && !process.argv.includes('--outfits')) {
+    for (const group of [...new Set(ids.map((id) => id.split('_')[0]))]) {
+      if (onlyGroups && !onlyGroups.includes(group)) continue
+      for (const gender of genders) {
+        const list = groupIds(group)
+        const sheet = blank(COLS * W, Math.ceil(list.length / COLS) * H)
+        list.forEach((id, i) => dress(sheet, (i % COLS) * W, Math.floor(i / COLS) * H, gender, [id]))
+        writeFileSync(join(outDir, `p_${group}_${gender}.png`), encodePng(sheet))
+      }
+    }
   }
-  for (const [group, names] of byGroup) {
-    for (const gender of ['boy', 'girl'] as const) {
-      const list = names.filter((n) => !n.endsWith(gender === 'boy' ? '_girl' : '_boy'))
-      const rows = Math.ceil(list.length / COLS)
-      const sheet: Image = { width: COLS * W, height: rows * H, rgba: new Uint8Array(COLS * W * rows * H * 4).fill(236) }
-      // --hair <boy の髪> <girl の髪>（例：boy_bob girl_long）で、ほかの髪形でも確かめられる
-      const hairAt = process.argv.indexOf('--hair')
-      const style = hairAt > 0 ? process.argv[hairAt + (gender === 'boy' ? 1 : 2)] : gender === 'boy' ? 'boy_short' : 'girl_bob'
-      const hair = `hair_${style}_brown`
-      list.forEach((name, i) => {
-        const ox = (i % COLS) * W
-        const oy = Math.floor(i / COLS) * H
-        const base = name.replace(/_(boy|girl)$/, '')
-        const back = itemArt[`${base}_back`]
-        if (back) draw(sheet, decodePng(readFileSync(join(publicDir, 'item', `${base}_back.png`))), ox + back.x, oy + back.y)
-        if (existsSync(join(charDir, `${hair}_back.png`))) draw(sheet, load(`${hair}_back`), ox, oy)
-        draw(sheet, load('body_light'), ox, oy)
-        draw(sheet, load(`face_${gender}_brown`), ox, oy)
-        const pos = itemArt[name]
-        const piece = decodePng(readFileSync(join(publicDir, 'item', `${name}.png`)))
-        const over = group === 'head' || group === 'accessory'
-        if (!over) draw(sheet, piece, ox + pos.x, oy + pos.y)
-        draw(sheet, load(`${hair}_front`), ox, oy)
-        if (over) draw(sheet, piece, ox + pos.x, oy + pos.y)
-      })
-      writeFileSync(join(outDir, `p_${group}_${gender}.png`), encodePng(sheet))
+  if (process.argv.includes('--legs')) {
+    // 足もと（体の y 900〜1400）だけを、下の服（なし＋全部）× 靴（全部）で
+    const top = Math.round((900 - CROP.y) * OUT_SCALE)
+    const LH = Math.round((1400 - 900) * OUT_SCALE)
+    const bottoms = ['', ...groupIds('bottom')]
+    const shoes = groupIds('shoes')
+    for (const gender of genders) {
+      const sheet = blank(shoes.length * W, bottoms.length * LH)
+      bottoms.forEach((b, r) =>
+        shoes.forEach((s, c) => {
+          const tile = blank(W, H)
+          dress(tile, 0, 0, gender, ['top_adventure_tee', ...(b ? [b] : []), s])
+          for (let y = 0; y < LH; y++) sheet.rgba.set(tile.rgba.subarray((top + y) * W * 4, (top + y + 1) * W * 4), ((r * LH + y) * sheet.width + c * W) * 4)
+        }),
+      )
+      writeFileSync(join(outDir, `legs_${gender}.png`), encodePng(sheet))
+    }
+  }
+  if (process.argv.includes('--outfits')) {
+    // 全部の部分を着せる（決まった順で選ぶので、毎回同じ組み合わせ）
+    const pick = (g: string, i: number) => {
+      const list = groupIds(g)
+      return list[(i * 7 + g.length * 3) % list.length]
+    }
+    const N = 24
+    for (const gender of genders) {
+      const sheet = blank(COLS * W, Math.ceil(N / COLS) * H)
+      for (let i = 0; i < N; i++)
+        dress(sheet, (i % COLS) * W, Math.floor(i / COLS) * H, gender, ['top', 'bottom', 'shoes', 'head', 'accessory', 'food'].map((g) => pick(g, i)))
+      writeFileSync(join(outDir, `outfits_${gender}.png`), encodePng(sheet))
     }
   }
   console.log(`見本：${outDir}`)
 }
-void pieces
