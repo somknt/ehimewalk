@@ -1,12 +1,15 @@
 // キャラクターの絵の組み立て。体・顔・髪は GPT で作ったドット絵の画像（public/art/char/）、
-// 服・帽子などの装備は、いままでのドット絵（16 × 22 の座標）を、新しい体のその部分に合わせて引きのばして重ねる。
+// 服・帽子などの装備も、新しい絵（public/art/item/。import-items.ts が体に合わせて置いたもの）を重ねる。
+// 新しい絵のない装備は、いままでのドット絵（16 × 22 の座標）を、新しい体のその部分に合わせて引きのばして重ねる。
+// 兜の角など、viewBox の上にはみ出す絵もあるので、SVG は overflow を visible にする
 // 座標は、これまでと同じ 16 × 22（viewBox）。画面の大きさや置き方は変えずに、絵だけが新しくなる
 import type { PixelLayer } from '../../components/PixelArt'
 import { toRuns } from '../../components/pixelSvg'
 import { CHAR_ART, CHAR_ART_ALIAS, CHAR_ART_CROP } from '../../data/generated/charArt'
 import { getItem, type ItemMaster } from '../../data/items'
-import type { Character, EquipSlot } from '../../domain/types'
+import type { Character, EquipSlot, GenderId } from '../../domain/types'
 import { buildCharacterLayers } from './characterLayers'
+import { itemArtBox, itemArtName, itemArtUrl } from './itemArt'
 import { CHARACTER_HEIGHT, CHARACTER_WIDTH } from './sprites'
 
 /** 元の画像（1024×1536）の 1 単位（viewBox の 1）＝ 50px。足もと（y=1368）を viewBox の下、真ん中（x=512）を横の真ん中に */
@@ -79,9 +82,23 @@ function fitted(layer: PixelLayer, fit: Fit): SceneLayer {
   }
 }
 
-/** 装備の前・後ろのドット絵（後ろはマントなど。上半身の式で引きのばす） */
-function itemLayers(item: ItemMaster | undefined, part: 'front' | 'back'): SceneLayer[] {
+/** 新しい装備の絵（キャラの絵の左上からの px）を、viewBox の単位に */
+function itemImage(name: string): SceneLayer {
+  const box = itemArtBox(name)
+  const k = 1 / CHAR_ART_CROP.scale / UNIT
+  return { kind: 'image', href: itemArtUrl(name), x: IMAGE_BOX.x + box.x * k, y: IMAGE_BOX.y + box.y * k, width: box.w * k, height: box.h * k }
+}
+
+/**
+ * 装備の前・後ろ。新しい絵があればそれ（男女で別の絵があれば、その性別の絵）、
+ * なければ、いままでのドット絵（後ろはマントなど。上半身の式で引きのばす）
+ */
+function itemLayers(item: ItemMaster | undefined, part: 'front' | 'back', gender: GenderId): SceneLayer[] {
   if (item?.visual.kind !== 'outfit') return []
+  const art = itemArtName(item.itemId, gender, part)
+  if (art) return [itemImage(art)]
+  // 新しい前の絵がある装備に、古い後ろの絵は重ねない（絵がちぐはぐになる）
+  if (part === 'back' && itemArtName(item.itemId, gender, 'front')) return []
   const layer = part === 'front' ? item.visual.front : item.visual.back
   if (!layer) return []
   const fit = part === 'back' ? FITS.cape : FITS[FIT_OF[item.category] ?? 'torso']
@@ -109,10 +126,12 @@ const FOOD_SCALE = 0.45
  */
 const RIGHT_HAND = { art: { x: 4.0, y: 15.7 }, pixels: { x: 3.5, y: 17.2 } } as const
 
-/** 右手に持つ食べ物。手が絵の下の方に重なるように、少し上にずらす */
-function foodLayer(character: Character, hand: { x: number; y: number }): SceneLayer[] {
+/** 右手に持つ食べ物。手が絵の下の方に重なるように、少し上にずらす（新しい絵があれば、新しい体の右手に） */
+function foodLayer(character: Character, hand: { x: number; y: number }, useArt = false): SceneLayer[] {
   const food = getItem(character.equipped.food)
   if (food?.visual.kind !== 'food') return []
+  const art = useArt ? itemArtName(food.itemId, character.appearance.gender ?? 'boy', 'front') : undefined
+  if (art) return [itemImage(art)]
   return [{ kind: 'pixels', layer: food.visual.sprite, a: FOOD_SCALE, d: FOOD_SCALE, e: hand.x - 4 * FOOD_SCALE, f: hand.y - 5 * FOOD_SCALE }]
 }
 
@@ -131,15 +150,16 @@ export function buildCharacterScene(character: Character): SceneLayer[] {
   }
   const item = (slot: EquipSlot) => getItem(character.equipped[slot])
   const slots = Object.keys(character.equipped) as EquipSlot[]
+  const gender = character.appearance.gender ?? 'boy'
   return [
-    ...slots.flatMap((slot) => itemLayers(item(slot), 'back')),
+    ...slots.flatMap((slot) => itemLayers(item(slot), 'back', gender)),
     ...(CHAR_ART.has(names.hairBack) ? [image(names.hairBack)] : []),
     image(names.body),
     image(names.face),
-    ...FRONT_ORDER.flatMap((slot) => itemLayers(item(slot), 'front')),
+    ...FRONT_ORDER.flatMap((slot) => itemLayers(item(slot), 'front', gender)),
     image(names.hairFront),
-    ...OVER_HAIR_ORDER.flatMap((slot) => itemLayers(item(slot), 'front')),
-    ...foodLayer(character, RIGHT_HAND.art),
+    ...OVER_HAIR_ORDER.flatMap((slot) => itemLayers(item(slot), 'front', gender)),
+    ...foodLayer(character, RIGHT_HAND.art, true),
   ]
 }
 
@@ -160,5 +180,5 @@ export function characterSvgString(character: Character, size: { width: number; 
       return `<g transform="matrix(${num(l.a)} 0 0 ${num(l.d)} ${num(l.e)} ${num(l.f)})">${rects}</g>`
     })
     .join('')
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${CHARACTER_WIDTH} ${CHARACTER_HEIGHT}" width="${size.width}" height="${size.height}" shape-rendering="crispEdges" aria-hidden="true">${body}</svg>`
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${CHARACTER_WIDTH} ${CHARACTER_HEIGHT}" width="${size.width}" height="${size.height}" overflow="visible" shape-rendering="crispEdges" aria-hidden="true">${body}</svg>`
 }

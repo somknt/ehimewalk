@@ -155,7 +155,7 @@ export function WardrobePage() {
                         isEquipped ? 'border-ink bg-mikan-100' : 'border-ink/25 bg-white'
                       }`}
                     >
-                      <ItemThumbnail item={item} size={64} />
+                      <ItemThumbnail item={item} size={64} gender={character.appearance.gender} />
                       <span className="flex items-center gap-1">
                         <RarityBadge rarity={item.rarity} />
                         {isEquipped && <Badge tone="leaf">装備中</Badge>}

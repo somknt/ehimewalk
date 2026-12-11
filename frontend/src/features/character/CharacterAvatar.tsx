@@ -1,7 +1,8 @@
-import { PixelArt } from '../../components/PixelArt'
 import { getItem } from '../../data/items'
 import type { Character } from '../../domain/types'
 import { CharacterSprite } from './CharacterSprite'
+import { backgroundStyle } from './itemArt'
+import { PetSprite } from './PetSprite'
 import { CHARACTER_HEIGHT, CHARACTER_WIDTH } from './sprites'
 
 interface CharacterAvatarProps {
@@ -37,7 +38,7 @@ export function CharacterAvatar({
   return (
     <div
       className={`relative flex items-end justify-center overflow-hidden ${className}`}
-      style={showBackground && background?.visual.kind === 'background' ? { background: background.visual.css } : undefined}
+      style={showBackground ? backgroundStyle(background) : undefined}
     >
       <CharacterSprite
         character={character}
@@ -47,10 +48,8 @@ export function CharacterAvatar({
         style={{ width, height }}
       />
       {showPet && pet?.visual.kind === 'pet' && (
-        <PixelArt
-          width={8}
-          height={8}
-          layers={[pet.visual.sprite]}
+        <PetSprite
+          pet={pet}
           label={`ペット：${pet.name}`}
           className={`absolute bottom-1 z-20 ${animated ? 'animate-bob' : ''}`}
           style={{ width: 8 * scale * 0.6, height: 8 * scale * 0.6, left: `calc(50% + ${width / 2}px - ${scale}px)` }}

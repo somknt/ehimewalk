@@ -1,8 +1,8 @@
 import { useId } from 'react'
-import { PixelArt } from '../../components/PixelArt'
 import { getItem } from '../../data/items'
 import type { Character } from '../../domain/types'
 import { CharacterSprite } from '../character/CharacterSprite'
+import { PetSprite } from '../character/PetSprite'
 import { CHARACTER_HEIGHT, CHARACTER_WIDTH } from '../character/sprites'
 
 // メーターの座標（SVG の viewBox）。下が開いた C の形の輪（270 度）を、みかんのシルエットの形にする
@@ -63,10 +63,8 @@ function MeterCharacter({ character }: { character: Character }) {
         style={{ width: pct(CHAR_WIDTH, W), height: pct(CHAR_HEIGHT, H), left: pct(CX - CHAR_WIDTH / 2, W), top: pct(CHAR_BOTTOM - CHAR_HEIGHT, H) }}
       />
       {pet?.visual.kind === 'pet' && (
-        <PixelArt
-          width={8}
-          height={8}
-          layers={[pet.visual.sprite]}
+        <PetSprite
+          pet={pet}
           label={`ペット：${pet.name}`}
           className="absolute motion-safe:animate-bob"
           style={{

@@ -25,6 +25,10 @@
 2. できたシートを `docs/art/sheets/sheet_NN.png` に保存する。
 3. 最初は `sheet_01`（基準のキャラ 2 体）。気に入るまで作り直してから次へ（2 枚目以降は、これを添付して画風をそろえます）。
 4. 切り抜き：`frontend` で `npx jiti scripts/art/cut-sprite-sheets.ts` を実行すると、マゼンタを透明にして `frontend/public/art/` に 1 枚ずつ書き出します（保存したシートだけ）。
+5. アプリに入れる（装備・ペット・背景。sheet_12〜46）：`frontend` で `npx jiti scripts/art/import-items.ts` を実行すると、マスの絵のはしを測って、体のその部分（袖の幅を肩に、腰の幅を腰に、靴は左右の足に、帽子のつばを額に、など）に合わせて置き、`frontend/public/art/item/`・`pet/`・`bg/` と `src/data/generated/itemArt.ts` を作り直します。絵のある装備は新しい絵で、まだない装備はいままでのドット絵で描きます。
+   - `--preview <フォルダ>` をつけると、基準の体に 1 つずつ着せた見本（`p_<部分>_<性別>.png`）も書き出します。`--hair boy_bob girl_long` で髪形も変えられます。
+   - 置き方が合わないアイテムは、`import-items.ts` の `HEAD`・`ACCESSORY` に、アイテムごとの置き方を足します。
+   - いま入っていないシート：01〜11（キャラは `import-art.ts`）、44（食べ物。保存すれば右手に持つ絵として入ります）。
 
 ドット絵にならなかったら、同じ会話でこれを送る：
 

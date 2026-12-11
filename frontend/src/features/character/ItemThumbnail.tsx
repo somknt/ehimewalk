@@ -1,6 +1,9 @@
 import { useMemo } from 'react'
 import { PixelArt, type PixelLayer } from '../../components/PixelArt'
 import type { ItemMaster } from '../../data/items'
+import type { GenderId } from '../../domain/types'
+import { backgroundStyle, itemArtBox, itemArtName, itemArtUrl, petArt } from './itemArt'
+import { PetSprite } from './PetSprite'
 import { BODY_OFFSET_Y, BODY_ROWS, CHARACTER_HEIGHT, CHARACTER_WIDTH } from './sprites'
 
 /** 衣装を着せて見せるための、色のない体 */
@@ -40,8 +43,47 @@ function focusViewBox(layers: PixelLayer[]) {
   return { x: cx - size / 2, y: Math.min(Math.max(0, cy - size / 2), CHARACTER_HEIGHT - size), width: size, height: size }
 }
 
-/** アイテム単体の絵（衣装はマネキンに着せ、その部分を拡大する） */
-export function ItemThumbnail({ item, size = 64 }: { item: ItemMaster; size?: number }) {
+/** 新しい装備の絵（後ろの絵があれば後ろに重ねて）を、正方形の中に収める */
+function NewItemArt({ names, size }: { names: string[]; size: number }) {
+  const boxes = names.map(itemArtBox)
+  const x0 = Math.min(...boxes.map((b) => b.x))
+  const y0 = Math.min(...boxes.map((b) => b.y))
+  const x1 = Math.max(...boxes.map((b) => b.x + b.w))
+  const y1 = Math.max(...boxes.map((b) => b.y + b.h))
+  const side = Math.max(x1 - x0, y1 - y0) * 1.08
+  const vx = (x0 + x1) / 2 - side / 2
+  const vy = (y0 + y1) / 2 - side / 2
+  return (
+    <svg viewBox={`${vx} ${vy} ${side} ${side}`} style={{ width: size, height: size }} aria-hidden="true" focusable="false">
+      {names.map((name, i) => (
+        <image
+          key={name}
+          href={itemArtUrl(name)}
+          x={boxes[i].x}
+          y={boxes[i].y}
+          width={boxes[i].w}
+          height={boxes[i].h}
+          preserveAspectRatio="none"
+          style={{ imageRendering: 'pixelated' }}
+        />
+      ))}
+    </svg>
+  )
+}
+
+/**
+ * アイテム単体の絵。新しい絵があればそれを（男女で別の絵がある服は gender の絵）、
+ * なければ、いままでのドット絵（衣装はマネキンに着せ、その部分を拡大する）
+ */
+export function ItemThumbnail({ item, size = 64, gender = 'boy' }: { item: ItemMaster; size?: number; gender?: GenderId }) {
+  const newArt = useMemo(() => {
+    const { visual } = item
+    if (visual.kind !== 'outfit' && visual.kind !== 'food') return null
+    const front = itemArtName(item.itemId, gender, 'front')
+    if (!front) return null
+    const back = visual.kind === 'outfit' ? itemArtName(item.itemId, gender, 'back') : undefined
+    return back ? [back, front] : [front]
+  }, [item, gender])
   const art = useMemo(() => {
     const { visual } = item
     if (visual.kind === 'outfit') {
@@ -53,10 +95,11 @@ export function ItemThumbnail({ item, size = 64 }: { item: ItemMaster; size?: nu
     return null
   }, [item])
 
+  if (newArt) return <NewItemArt names={newArt} size={size} />
+  if (item.visual.kind === 'pet' && petArt(item.itemId)) return <PetSprite pet={item} style={{ width: size, height: size, objectPosition: 'center' }} />
   if (!art) {
-    // 背景は色見本として表示する
-    const css = item.visual.kind === 'background' ? item.visual.css : undefined
-    return <div aria-hidden="true" className="rounded-lg border-2 border-ink/30" style={{ width: size, height: size, background: css }} />
+    // 背景は絵（なければ色見本）を表示する
+    return <div aria-hidden="true" className="rounded-lg border-2 border-ink/30" style={{ width: size, height: size, ...backgroundStyle(item) }} />
   }
   return (
     <PixelArt width={art.width} height={art.height} layers={art.layers} viewBox={art.viewBox} style={{ width: size, height: size }} />

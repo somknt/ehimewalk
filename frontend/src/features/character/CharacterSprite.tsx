@@ -22,6 +22,8 @@ export function CharacterSprite({
     <svg
       viewBox={`0 0 ${CHARACTER_WIDTH} ${CHARACTER_HEIGHT}`}
       shapeRendering="crispEdges"
+      // 兜の角など、上にはみ出す装備の絵も見せる
+      overflow="visible"
       className={className}
       style={style}
       role={label ? 'img' : undefined}
