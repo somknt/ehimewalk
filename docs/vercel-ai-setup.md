@@ -45,6 +45,7 @@ B の設定（AWS_ROLE_ARN と AI_QUEST_QUOTA_TABLE）があれば B を使い�
 - B の設定があるときは、`AWS_BEARER_TOKEN_BEDROCK`（API キー）が Vercel に設定されていても使いません。
 - 回数は、サーバーが発行した匿名の ID（HttpOnly の Cookie）ごとに 1 日 5 回（`AI_QUEST_USER_DAILY_LIMIT`、最大 10）、アプリ全体で 1 日 200 回（`AI_QUEST_GLOBAL_DAILY_LIMIT`）まで数えます。ログインがないため、Cookie を消すと 1 人の 5 回はやり直せます。料金はアプリ全体の上限で抑えます。
 - **AI 観光ガイド（2026-12-10 追加）**は、クエストと別に 1 人 1 日 5 回（`AI_GUIDE_USER_DAILY_LIMIT`）、アプリ全体で 1 日 200 回（`AI_GUIDE_GLOBAL_DAILY_LIMIT`）です。関数は `/api/ai/guides/quota`・`/api/ai/guides/generate`（同じ関数の中で振り分ける）。
+- **今週の健康ミッション（2026-12-12 追加）**は `/api/ai/missions/weekly`。回数は AI 散策クエストと同じ（1 人 1 日 5 回を共有。学校の指定の 10 回を超えない）。「AIおすすめクエスト」は `/api/ai/quests/generate` を使う。追加の環境変数・SQL はいらない。
   - クエストとガイドの合計は 1 人 1 日 10 回まで（学校の指定）。**`AI_QUEST_USER_DAILY_LIMIT` を 10 にしていると、ガイドは 0 回（使えない。登録情報をそのまま出す）になります。** ガイドを使うときは 5 以下にしてください。
   - 同じスポットのガイドは、6 時間（`AI_GUIDE_CACHE_TTL_SECONDS`）は利用者に関係なく使い回し、回数も減らしません。
   - DynamoDB では、同じテーブルに `guide#` の目印を付けて数えます（テーブルの追加は不要）。Supabase で数えるときは `supabase/migrations/025_ai_guide_quota.sql` が必要です。

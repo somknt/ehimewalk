@@ -5,6 +5,7 @@ import {
   AI_QUEST_MINUTES,
   AiQuestError,
   aiQuestClient,
+  onAiQuestQuota,
   type AiQuest,
   type AiQuestRequest,
   type AiQuestResult,
@@ -69,6 +70,9 @@ export function AiQuestPlanner() {
   const history = useSyncExternalStore(aiQuestHistory.subscribe, aiQuestHistory.getSnapshot)
   const [status, setStatus] = useState<AiQuestStatus | null>(null)
   const [remaining, setRemaining] = useState<number | null>(null)
+
+  // おすすめクエスト・健康ミッションを AI で作ったときも、同じ回数が減る
+  useEffect(() => onAiQuestQuota(setRemaining), [])
 
   // 残り回数はサーバーが数えた値を表示する
   useEffect(() => {

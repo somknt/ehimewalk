@@ -9,12 +9,17 @@
 import type { ServerConfig } from '../../config'
 import { buildGuideMessage, GUIDE_SYSTEM_PROMPT, GUIDE_TOOL_NAME, guideToolSchema } from '../../guides/prompt'
 import type { AiGuidePrompt } from '../../guides/types'
+import { buildMissionMessage, MISSION_SYSTEM_PROMPT, MISSION_TOOL_NAME, missionToolSchema } from '../../missions/prompt'
+import type { AiMissionPrompt } from '../../missions/types'
 import { buildUserMessage, QUEST_TOOL_NAME, questToolSchema, SYSTEM_PROMPT } from '../prompt'
 import { extractJson } from '../parseResponse'
 import type { AiQuestPrompt, AiUsage } from '../types'
 import { ProviderError, type AiQuestProvider } from './types'
 
 export type FetchLike = (input: string, init: RequestInit) => Promise<Response>
+
+/** 健康ミッションの回答の上限（ひとこと 30 文字・コツ 80 文字なので小さくてよい） */
+export const MISSION_MAX_TOKENS = 300
 
 /** temperature を指定できるモデルか（2026-11-13 の実接続で確認） */
 export function supportsTemperature(modelId: string): boolean {
@@ -26,7 +31,10 @@ export interface ConverseResponse {
   usage?: { inputTokens?: number; outputTokens?: number }
 }
 
-export type ConverseBody = ReturnType<BedrockQuestProvider['requestBody']> | ReturnType<BedrockQuestProvider['guideRequestBody']>
+export type ConverseBody =
+  | ReturnType<BedrockQuestProvider['requestBody']>
+  | ReturnType<BedrockQuestProvider['guideRequestBody']>
+  | ReturnType<BedrockQuestProvider['missionRequestBody']>
 
 /**
  * Converse API への送信（認証の方法ごとに実装する）。
@@ -137,8 +145,21 @@ export class BedrockQuestProvider implements AiQuestProvider {
     })
   }
 
+  /** 今週の健康ミッションの本文（短い文だけなので、maxTokens は小さく） */
+  missionRequestBody(prompt: AiMissionPrompt) {
+    return this.toolBody(MISSION_SYSTEM_PROMPT, buildMissionMessage(prompt), MISSION_MAX_TOKENS, {
+      name: MISSION_TOOL_NAME,
+      description: '今週の健康ミッションのひとことと、歩き方のコツを返す',
+      schema: missionToolSchema(),
+    })
+  }
+
   async generate(prompt: AiQuestPrompt): Promise<{ raw: unknown; usage: AiUsage }> {
     return this.send(this.requestBody(prompt), QUEST_TOOL_NAME)
+  }
+
+  async generateMission(prompt: AiMissionPrompt): Promise<{ raw: unknown; usage: AiUsage }> {
+    return this.send(this.missionRequestBody(prompt), MISSION_TOOL_NAME)
   }
 
   async generateGuide(prompt: AiGuidePrompt): Promise<{ raw: unknown; usage: AiUsage }> {

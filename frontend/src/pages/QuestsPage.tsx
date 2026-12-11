@@ -1,11 +1,12 @@
 import { useCallback, useEffect, useState } from 'react'
 import { Link, useSearchParams } from 'react-router'
-import { api } from '../api'
+import { api, type QuestSuggestion, type WeeklyMission } from '../api'
 import { checkAiQuestApi } from '../api/aiQuestClient'
 import { Tabs } from '../components/Tabs'
 import { ErrorMessage, LoadingCards, PageTitle } from '../components/ui'
 import { toJstDateKey } from '../domain/date'
 import { AiQuestPlanner } from '../features/quests/AiQuestPlanner'
+import { withAiMission, withAiRecommended } from '../features/quests/aiSuggestions'
 import { CommonQuests } from '../features/quests/CommonQuests'
 import { DailyMissions } from '../features/quests/DailyMissions'
 import { MainQuests } from '../features/quests/MainQuests'
@@ -65,14 +66,38 @@ function SuggestionCards() {
     return { mission, quest, todaySteps: records[0]?.steps ?? 0, visitedSpotIds: visits.map((v) => v.spotId) }
   }, [])
   const { state, reload } = useAsyncData(loader)
+  // 規則の提案を先に出し、AI（Bedrock）の答えが来たら差し替える（for：どの読み込みに対する答えか）
+  const base = state.status === 'ready' ? state.data : null
+  const [ai, setAi] = useState<{ for: typeof base; mission?: WeeklyMission; quest?: QuestSuggestion; done: boolean }>({ for: null, done: false })
+  useEffect(() => {
+    if (!base) return
+    let ignore = false
+    void (async () => {
+      if (!(await checkAiQuestApi())) return
+      // 1 人が同時に 2 つ頼むと断られるので、順番に頼む
+      const mission = await withAiMission(base.mission)
+      if (ignore) return
+      setAi({ for: base, mission, done: false })
+      const quest = await withAiRecommended(base.quest, base.mission.average7Days)
+      if (!ignore) setAi({ for: base, mission, quest, done: true })
+    })().finally(() => {
+      if (!ignore) setAi((prev) => (prev.for === base ? { ...prev, done: true } : { for: base, done: true }))
+    })
+    return () => {
+      ignore = true
+    }
+  }, [base])
   if (state.status === 'loading') return <LoadingCards count={2} />
   if (state.status === 'error') return <ErrorMessage message={state.message} onRetry={reload} />
-  const { mission, quest, todaySteps, visitedSpotIds } = state.data
+  const { todaySteps, visitedSpotIds } = state.data
+  const current = ai.for === base ? ai : { done: false, mission: undefined, quest: undefined }
+  const mission = current.mission ?? state.data.mission
+  const quest = current.quest ?? state.data.quest
   return (
     <div className="grid gap-4 md:grid-cols-2 md:items-start">
       {/* 目標を変えたら、提案を読み直す */}
-      <MissionCard mission={mission} onAccepted={reload} />
-      <RecommendedQuestCard quest={quest} todaySteps={todaySteps} visitedSpotIds={visitedSpotIds} />
+      <MissionCard mission={mission} onAccepted={reload} aiPending={!current.done && !current.mission} />
+      <RecommendedQuestCard quest={quest} todaySteps={todaySteps} visitedSpotIds={visitedSpotIds} aiPending={!current.done && !current.quest} />
     </div>
   )
 }

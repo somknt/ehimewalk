@@ -446,6 +446,8 @@ export interface WeeklyMission {
   kind: MissionKind
   targetSteps: number
   message: string
+  /** 今週の歩き方のコツ（AI が書いたときだけ） */
+  advice?: string
   average7Days: number
   currentGoal: number
   generatedBy: 'mock' | 'bedrock'

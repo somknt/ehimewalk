@@ -2,6 +2,7 @@
 import { isBedrockConfigured, type ServerConfig } from './config'
 import { createHandler } from './http/handler'
 import { GuideService } from './guides/service'
+import { MissionService } from './missions/service'
 import {
   FileQuotaStore,
   MemoryQuotaStore,
@@ -55,10 +56,20 @@ export function createApp(options: AppOptions) {
   const quotaCounter =
     options.quotaCounter ??
     new StoreQuotaCounter(options.quotaStore ?? (config.quotaFile ? new FileQuotaStore(config.quotaFile) : new MemoryQuotaStore()))
-  const service = new QuestService({ config, provider, quotaCounter, quota: options.quota, now: options.now })
+  const now = options.now ?? (() => new Date())
+  // AI 散策プランと健康ミッションは、同じ回数を使う（1 人 1 日 10 回の学校の指定を、ガイドと合わせて超えないため）
+  const questQuota =
+    options.quota ??
+    new QuotaManager({
+      counter: quotaCounter,
+      userLimit: config.limits.userDailyLimit,
+      globalLimit: config.limits.globalDailyLimit,
+      today: () => toJstDateKey(now()),
+    })
+  const service = new QuestService({ config, provider, quotaCounter, quota: questQuota, now: options.now })
+  const missionService = new MissionService({ config, provider, quota: questQuota, now: options.now })
 
   // AI 観光ガイドの回数は、クエストと別に数える（1 人の上限も、アプリ全体の上限も別）
-  const now = options.now ?? (() => new Date())
   const guideQuota =
     options.guideQuota ??
     new QuotaManager({
@@ -70,7 +81,7 @@ export function createApp(options: AppOptions) {
       today: () => toJstDateKey(now()),
     })
   const guideService = new GuideService({ config, provider, quota: guideQuota, now: options.now })
-  return { service, guideService, handle: createHandler({ config, service, guideService }) }
+  return { service, guideService, missionService, handle: createHandler({ config, service, guideService, missionService }) }
 }
 
 /** ガイドの回数のファイル（クエストのファイルの隣。例：.data/ai-quota.json → .data/ai-quota.guide.json） */

@@ -4,6 +4,7 @@ import { Badge, Card, CardTitle, ProgressBar } from '../../components/ui'
 import { getItem } from '../../data/items'
 import { getSpot } from '../../data/spots'
 import { spotRewardLabel } from '../../domain/spotTiers'
+import { questSpotLink } from './links'
 
 /** クエストの進行状況（今日の歩数と、クエストの目安歩数の比較） */
 function QuestProgress({
@@ -43,18 +44,25 @@ export function RecommendedQuestCard({
   quest,
   todaySteps,
   visitedSpotIds = [],
+  aiPending = false,
 }: {
   quest: QuestSuggestion
   todaySteps?: number
   /** 訪問済みのスポット（進行状況の表示に使う） */
   visitedSpotIds?: readonly string[]
+  /** AI が提案を作っている途中（いまは規則の提案を出している） */
+  aiPending?: boolean
 }) {
   const { estimate } = quest
+  // AI の提案（Bedrock）は、スポットから AI 経由の訪問として記録できる
+  const fromAi = quest.generatedBy === 'bedrock'
   return (
     <Card className="bg-seto-50">
       <CardTitle
         aside={
-          quest.generatedBy === 'mock' ? (
+          aiPending ? (
+            <Badge tone="gray">AIが作成中…</Badge>
+          ) : quest.generatedBy === 'mock' ? (
             <Badge tone="gray">
               モック<span className="sr-only">（Bedrock 未接続の仮の提案です）</span>
             </Badge>
@@ -65,7 +73,7 @@ export function RecommendedQuestCard({
       >
         AIおすすめクエスト
       </CardTitle>
-      {quest.generatedBy === 'mock' && (
+      {quest.generatedBy === 'mock' && !aiPending && (
         <p className="-mt-2 mb-2 text-xs text-ink-soft">AI未接続のため、登録スポットから仮の提案を表示しています。</p>
       )}
 
@@ -73,20 +81,37 @@ export function RecommendedQuestCard({
       <p className="mt-1 text-sm text-ink-soft">{quest.reason}</p>
 
       <ol className="mt-3 space-y-2">
-        {quest.spots.map((spot, index) => (
-          <li key={spot.spotId} className="flex items-center gap-3 rounded-xl border-2 border-ink/20 bg-white p-2.5">
-            <span className="flex size-8 shrink-0 items-center justify-center rounded-full border-2 border-ink bg-mikan-500 font-pixel text-white">
-              {index + 1}
-            </span>
-            <div className="min-w-0">
-              <p className="font-bold">
-                {spot.name}
-                <span className="ml-2 text-sm font-normal text-ink-soft">{spot.municipality}</span>
-              </p>
-              <p className="text-sm text-mikan-800">{spotRewardLabel(getSpot(spot.spotId)?.tier ?? 'large', getItem(spot.rewardItemId))}</p>
-            </div>
-          </li>
-        ))}
+        {quest.spots.map((spot, index) => {
+          const body = (
+            <>
+              <span className="flex size-8 shrink-0 items-center justify-center rounded-full border-2 border-ink bg-mikan-500 font-pixel text-white">
+                {index + 1}
+              </span>
+              <div className="min-w-0">
+                <p className="font-bold">
+                  {spot.name}
+                  <span className="ml-2 text-sm font-normal text-ink-soft">{spot.municipality}</span>
+                </p>
+                <p className="text-sm text-mikan-800">{spotRewardLabel(getSpot(spot.spotId)?.tier ?? 'large', getItem(spot.rewardItemId))}</p>
+              </div>
+            </>
+          )
+          return (
+            <li key={spot.spotId}>
+              {fromAi ? (
+                <Link
+                  to={questSpotLink(quest.questId, spot.spotId)}
+                  state={{ back: { to: '/adventure/quests?tab=ai', label: 'AIクエストへもどる' } }}
+                  className="flex items-center gap-3 rounded-xl border-2 border-ink/20 bg-white p-2.5 hover:border-ink"
+                >
+                  {body}
+                </Link>
+              ) : (
+                <div className="flex items-center gap-3 rounded-xl border-2 border-ink/20 bg-white p-2.5">{body}</div>
+              )}
+            </li>
+          )
+        })}
       </ol>
 
       {estimate ? (

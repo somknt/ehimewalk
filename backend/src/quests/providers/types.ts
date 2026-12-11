@@ -1,4 +1,5 @@
 import type { AiGuidePrompt } from '../../guides/types'
+import type { AiMissionPrompt } from '../../missions/types'
 import type { AiQuestPrompt, AiUsage } from '../types'
 
 /** AI の呼び出し口。Bedrock とモックを同じ形で扱う（HTTP の処理とは分けておく） */
@@ -11,6 +12,8 @@ export interface AiQuestProvider {
   generate(prompt: AiQuestPrompt): Promise<{ raw: unknown; usage: AiUsage }>
   /** AI 観光ガイドの回答（検証前） */
   generateGuide(prompt: AiGuidePrompt): Promise<{ raw: unknown; usage: AiUsage }>
+  /** 今週の健康ミッションのひとこと（検証前） */
+  generateMission(prompt: AiMissionPrompt): Promise<{ raw: unknown; usage: AiUsage }>
 }
 
 /**

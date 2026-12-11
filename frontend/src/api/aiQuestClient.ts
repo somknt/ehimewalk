@@ -151,6 +151,55 @@ export const aiGuideClient = {
     }),
 }
 
+// ---------- AI 散策プランの残り回数の知らせ（おすすめ・ミッションが同じ回数を使ったとき、表示を合わせる） ----------
+
+const quotaListeners = new Set<(remainingToday: number) => void>()
+
+export function onAiQuestQuota(listener: (remainingToday: number) => void): () => void {
+  quotaListeners.add(listener)
+  return () => {
+    quotaListeners.delete(listener)
+  }
+}
+
+export function notifyAiQuestQuota(remainingToday: number): void {
+  for (const listener of quotaListeners) listener(remainingToday)
+}
+
+// ---------- 今週の健康ミッション（回数は AI 散策プランと同じ） ----------
+
+export interface AiMission {
+  kind: 'start' | 'increase' | 'maintain'
+  /** 目標の歩数（サーバーの規則で決めた値。AI は決めない） */
+  targetSteps: number
+  average7Days: number
+  /** AI が書いたひとこと（数字は入らない） */
+  message: string
+  /** AI が書いた、今週の歩き方のコツ */
+  advice: string
+  generatedBy: 'mock' | 'bedrock'
+  model: string | null
+  createdAt: string
+}
+
+export interface AiMissionResult {
+  status: 'ok'
+  mission: AiMission
+  cached: boolean
+  remainingToday: number
+  dailyLimit: number
+}
+
+export const aiMissionClient = {
+  /** 送るのは歩数の数字 2 つだけ */
+  generate: (body: { average7Days: number; currentGoal: number }) =>
+    request<AiMissionResult>('/api/ai/missions/weekly', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body),
+    }),
+}
+
 export const aiQuestClient = {
   getStatus: () => request<AiQuestStatus>('/api/ai/quests/quota'),
   generate: (body: AiQuestRequest) =>

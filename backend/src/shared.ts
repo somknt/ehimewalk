@@ -5,6 +5,7 @@ export { getQuestGenre, getSpot, QUEST_GENRES, SPOT_DATA_VERSION, SPOTS, type Qu
 export { toJstDateKey } from '../../frontend/src/domain/date'
 export { isValidLatLng } from '../../frontend/src/domain/checkin'
 export { distanceMeters, type LatLng } from '../../frontend/src/domain/geo'
+export { proposeWeeklyGoal, type MissionKind } from '../../frontend/src/domain/mission'
 export {
   buildRouteFromSpotIds,
   MAX_QUEST_SPOTS,

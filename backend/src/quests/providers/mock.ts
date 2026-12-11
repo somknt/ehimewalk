@@ -1,6 +1,7 @@
 // Bedrock を呼ばないモック。Bedrock と同じ形（ツールの入力と同じ JSON）を返すので、
 // 検証・キャッシュ・回数制限などの処理を、料金をかけずに一通り確かめられる。
 import { GUIDE_HEADINGS, type AiGuidePrompt } from '../../guides/types'
+import type { AiMissionPrompt } from '../../missions/types'
 import type { AiQuestPrompt, AiUsage } from '../types'
 import type { AiQuestProvider } from './types'
 
@@ -45,6 +46,20 @@ export class MockQuestProvider implements AiQuestProvider {
         intro: `${prompt.municipality}の${prompt.name}を紹介します（モックのガイド）。`,
         sections: GUIDE_HEADINGS.map((heading) => ({ heading, body: prompt.facts[heading] ?? '' })),
       },
+      usage: { inputTokens: null, outputTokens: null },
+    }
+  }
+
+  /** 健康ミッションのモック：方針ごとの決まった文（Bedrock と同じ形。数字は入れない） */
+  async generateMission(prompt: AiMissionPrompt): Promise<{ raw: unknown; usage: AiUsage }> {
+    if (this.delayMs > 0) await new Promise((resolve) => setTimeout(resolve, this.delayMs))
+    const messages = {
+      start: 'まずは歩く習慣から始めよう（モック）',
+      increase: '今週は少しだけ遠回りしてみよう（モック）',
+      maintain: 'いまの習慣をこのまま続けよう（モック）',
+    }
+    return {
+      raw: { message: messages[prompt.kind], advice: '疲れた日は無理をせず、休むのも大切です（モックのコツ）。' },
       usage: { inputTokens: null, outputTokens: null },
     }
   }

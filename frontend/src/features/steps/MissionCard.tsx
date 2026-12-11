@@ -9,7 +9,16 @@ import { useSession } from '../../session/sessionContext'
  * 過去 7 日間の歩数から提案する、今週の目標。
  * onAccepted：目標を変えたあとに、ホームの達成率などを読み直すために呼ぶ
  */
-export function MissionCard({ mission, onAccepted }: { mission: WeeklyMission; onAccepted?: () => void }) {
+export function MissionCard({
+  mission,
+  onAccepted,
+  aiPending = false,
+}: {
+  mission: WeeklyMission
+  onAccepted?: () => void
+  /** AI がひとことを作っている途中（いまは規則の文を出している） */
+  aiPending?: boolean
+}) {
   const { session, setSession } = useSession()
   const accept = useAction(async () => {
     setSession(await api.updateProfile({ dailyGoal: mission.targetSteps }))
@@ -20,12 +29,22 @@ export function MissionCard({ mission, onAccepted }: { mission: WeeklyMission; o
 
   return (
     <Card className="bg-leaf-50" tour="mission">
-      <CardTitle aside={<Badge tone={mission.generatedBy === 'mock' ? 'gray' : 'leaf'}>{mission.generatedBy === 'mock' ? 'モック' : 'AI提案'}</Badge>}>
+      <CardTitle
+        aside={
+          aiPending ? (
+            <Badge tone="gray">AIが作成中…</Badge>
+          ) : (
+            <Badge tone={mission.generatedBy === 'mock' ? 'gray' : 'leaf'}>{mission.generatedBy === 'mock' ? 'モック' : 'AI提案'}</Badge>
+          )
+        }
+      >
         今週の健康ミッション
       </CardTitle>
       <p className="font-pixel text-xl text-leaf-700">{mission.message}</p>
+      {mission.advice && <p className="mt-2 rounded-lg bg-white px-3 py-2 text-sm">💡 {mission.advice}</p>}
       <p className="mt-2 text-sm text-ink-soft">
         過去7日間の平均 {mission.average7Days.toLocaleString('ja-JP')} 歩をもとに、無理のない目標（平均の+10%まで）を提案しています。
+        {mission.advice && '目標の歩数は決まった規則で決め、ひとこととコツをAIが書いています。'}
       </p>
       {alreadySet ? (
         <p className="mt-3 rounded-lg bg-white px-3 py-2 text-center text-sm font-bold text-leaf-700">

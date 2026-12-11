@@ -4,6 +4,7 @@ import type { ServerConfig } from '../config'
 import { errorKind, log } from '../log'
 import { QuestError } from '../quests/types'
 import type { GuideService } from '../guides/service'
+import type { MissionService } from '../missions/service'
 import type { QuestService } from '../quests/service'
 import { validateQuestRequest } from '../quests/validateRequest'
 
@@ -44,8 +45,8 @@ function errorBody(status: number, code: string, message: string, remainingToday
   return json(status, { error: { code, message, ...(remainingToday !== undefined ? { remainingToday } : {}) } })
 }
 
-export function createHandler(deps: { config: ServerConfig; service: QuestService; guideService: GuideService }) {
-  const { config, service, guideService } = deps
+export function createHandler(deps: { config: ServerConfig; service: QuestService; guideService: GuideService; missionService: MissionService }) {
+  const { config, service, guideService, missionService } = deps
 
   return async function handle(request: HttpRequest): Promise<HttpResponse> {
     const origin = request.headers.origin
@@ -129,6 +130,31 @@ export function createHandler(deps: { config: ServerConfig; service: QuestServic
       } catch (error) {
         if (error instanceof QuestError) {
           const remaining = error.remainingToday ?? (await guideService.status(request.identity).catch(() => undefined))?.remainingToday
+          return withCors(errorBody(error.status, error.code, error.message, remaining))
+        }
+        log.error('unexpected_error', { kind: errorKind(error), path: request.path })
+        return withCors(errorBody(500, 'server_error', 'サーバーでエラーが起きました。時間をおいて、もう一度お試しください。'))
+      }
+    }
+
+    // ---- 今週の健康ミッション（回数は AI 散策プランと同じ。残りは /api/ai/quests/quota で見る） ----
+    if (request.path === '/api/ai/missions/weekly') {
+      if (request.method !== 'POST') return withCors(errorBody(405, 'method_not_allowed', 'この操作はできません。'))
+      if (!request.headers['content-type']?.toLowerCase().startsWith('application/json')) {
+        return withCors(errorBody(415, 'unsupported_media_type', 'リクエストの形式が正しくありません。'))
+      }
+      let body: unknown
+      try {
+        body = JSON.parse(request.body)
+      } catch {
+        return withCors(errorBody(400, 'invalid_input', 'リクエストの形式が正しくありません。'))
+      }
+      try {
+        // 受け取るのは歩数の数字 2 つだけ（目標はサーバーの規則で決める）
+        return withCors(json(200, await missionService.generate(body, request.identity)))
+      } catch (error) {
+        if (error instanceof QuestError) {
+          const remaining = error.remainingToday ?? (await service.status(request.identity).catch(() => undefined))?.remainingToday
           return withCors(errorBody(error.status, error.code, error.message, remaining))
         }
         log.error('unexpected_error', { kind: errorKind(error), path: request.path })
