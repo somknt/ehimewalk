@@ -3,7 +3,7 @@
 -- 025 のあとに実行する。何回実行してもよい。データは消さない
 --
 -- デイリークエスト（public.daily_missions・public.daily_mission_sets）
--- - 毎日 4 つ：「アプリをひらく」（login。いままでのログインボーナス）＋ ほかの種類（歩数・チェックイン・ガチャ・グローバル）から
+-- - 毎日 4 つ：「アプリをひらく」（login。いままでのログインボーナス）＋ ほかの種類（歩数・チェックイン・ガチャ。グローバルは 027 でなくした）から
 --   3 つ。その日（日本時間）はじめて開いたときにランダムで決め、その日は変えない
 -- - 1 つクリアして受け取るごとに、みかんポイント 10（mikan_point_transactions：reason = 'daily_mission'、ref_key = 日付:ミッション ID）
 -- - 4 つ全部を受け取ると、コイン 50（coin_transactions：reason = 'quest_reward'、ref_key = daily:日付）
@@ -36,8 +36,8 @@ insert into public.daily_missions (mission_id, category, kind, target, sort_orde
   ('steps_5000', 'steps', 'steps', 5000, 3),
   ('checkin_1', 'spot', 'checkins', 1, 4),
   ('checkin_2', 'spot', 'checkins', 2, 5),
-  ('gacha_1', 'gacha', 'gacha', 1, 6),
-  ('global_1', 'global', 'global_claim', 1, 7)
+  ('gacha_1', 'gacha', 'gacha', 1, 6)
+  -- ('global_1', 'global', 'global_claim', 1, 7) は 027 でなくした（1 人ではむずかしいため）
 on conflict (mission_id) do update set
   category = excluded.category, kind = excluded.kind, target = excluded.target, sort_order = excluded.sort_order;
 

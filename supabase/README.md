@@ -216,7 +216,8 @@ select public.admin_grant('XXXX-XXXX', false);  -- やめる
 | `migrations/025_ai_guide_quota.sql` | AI 観光ガイドの利用回数を、AI 散策クエストと別に数える（1 人 1 日 5 回。アプリ全体の上限も別）。予約の記録に `kind`（`quest` / `guide`）を足し、`ai_quota_reserve`・`ai_used_today` はクエストだけを数えるようにした。新しい関数：`ai_guide_quota_reserve`・`ai_guide_quota_status`（service_role 専用）。024 のあとに実行する。**Vercel の AI のサーバーを新しくする前に実行する**（ないと、ガイドだけが使えない） | 手で書いたもの |
 | `tests/025_ai_guide_quota_test.sql` | 025 の動作確認（最後に ROLLBACK）。17 項目 | |
 | `migrations/026_quests_v2.sql` | クエストを「通常クエスト（デイリー・メイン）」「グローバルクエスト」「AIクエスト」にする。デイリークエスト（毎日 4 つ。「アプリをひらく」＋ 種類のちがう 3 つをランダム。1 つでみかんポイント 10、全部でコイン 50）と、メインクエスト（第1章〜第6章・48 こ。章のゴールの大スポットを訪れて次の章へ。報酬はコイン）。ログインボーナス（10 コイン）は「アプリをひらく」になり、`claim_login_bonus` もそれを受け取る。新しいテーブル：`daily_missions`・`daily_mission_sets`・`main_quests`・`main_quest_claims`。`balance_json`・`reset_user_data` も置き換える。025 のあとに実行する（020・012 を実行し直したら、026 も実行し直す。データの削除と残高の関数を 026 が置き換えているため）。値は `frontend/src/domain/dailyMissions.ts`・`mainQuests.ts` と同じ | 手で書いたもの |
-| `tests/026_quests_v2_test.sql` | 026 の動作確認（最後に ROLLBACK）。31 項目 | |
+| `tests/026_quests_v2_test.sql` | 026 と 027 の動作確認（最後に ROLLBACK）。32 項目 | |
+| `migrations/027_daily_without_global.sql` | デイリークエストから「グローバルクエストの報酬を 1 つ受け取る」（`global_1`）をなくす（1 人ではむずかしいため）。これからは「アプリをひらく」＋ 歩数・チェックイン・ガチャから 1 つずつ。今日のミッションに `global_1` が入っている人は、入っていない種類のいちばんやさしいミッションに入れかえる。026 のあとに実行する（026 を実行し直したら、027 も実行し直す） | 手で書いたもの |
 
 - 012（2026-12-04 に本番で実行済み）：実行するまでの歩数はコインでもらい済みなので、みかんポイントはさかのぼって付けない。いままでのコインと、持っている限定アイテムはそのまま。012 のあとに 011 を実行し直すと止まる（チェックインが限定アイテムを無料で配る形に戻るため）
 

@@ -1,10 +1,12 @@
-// デイリークエスト（2026-12-11 決定）。サーバーは supabase/migrations/026_quests_v2.sql（public.daily_missions と同じにする）
-// - 毎日 4 つ：「アプリをひらく」（いままでのログインボーナス）＋ ほかの種類から 3 つ（その日ごとにランダム。日本時間で日が変わると新しくなる）
+// デイリークエスト（2026-12-11 決定）。サーバーは supabase/migrations/026_quests_v2.sql・027（public.daily_missions と同じにする）
+// - 毎日 4 つ：「アプリをひらく」（いままでのログインボーナス）＋ 歩数・チェックイン・ガチャから 1 つずつ（どれも 1 人でできる。
+//   種類の中のどれにするかは、その日ごとにランダム。日本時間で日が変わると新しくなる）
+// - 「グローバルクエストの報酬を 1 つ受け取る」は、1 人ではむずかしいので 027 でなくした
 // - 1 つクリアするごとに、みかんポイント 10。4 つ全部クリアすると、コイン 50
 // - 進み具合は、その日（日本時間）の記録で数える
 
-/** login：アプリをひらく / steps：今日の歩数 / checkins：今日のチェックイン（近くのお店を含む）の回数 / gacha：今日のガチャの回数 / global_claim：今日受け取ったグローバルクエストの報酬の数 */
-export type DailyMissionKind = 'login' | 'steps' | 'checkins' | 'gacha' | 'global_claim'
+/** login：アプリをひらく / steps：今日の歩数 / checkins：今日のチェックイン（近くのお店を含む）の回数 / gacha：今日のガチャの回数 */
+export type DailyMissionKind = 'login' | 'steps' | 'checkins' | 'gacha'
 
 export interface DailyMission {
   missionId: string
@@ -14,7 +16,7 @@ export interface DailyMission {
 
 interface DailyMissionDef extends DailyMission {
   /** 同じ日に、同じ種類は 1 つだけ出す */
-  category: 'login' | 'steps' | 'spot' | 'gacha' | 'global'
+  category: 'login' | 'steps' | 'spot' | 'gacha'
 }
 
 /** 1 つクリアするともらえるみかんポイント */
@@ -33,7 +35,6 @@ export const DAILY_MISSIONS: readonly DailyMissionDef[] = [
   { missionId: 'checkin_1', category: 'spot', kind: 'checkins', target: 1 },
   { missionId: 'checkin_2', category: 'spot', kind: 'checkins', target: 2 },
   { missionId: 'gacha_1', category: 'gacha', kind: 'gacha', target: 1 },
-  { missionId: 'global_1', category: 'global', kind: 'global_claim', target: 1 },
 ]
 
 export const getDailyMission = (missionId: string): DailyMission | undefined => DAILY_MISSIONS.find((m) => m.missionId === missionId)
@@ -48,13 +49,11 @@ export function dailyMissionTitle(mission: DailyMission): string {
       return `スポットで ${mission.target} 回チェックイン（近くのお店でもOK）`
     case 'gacha':
       return `ガチャを ${mission.target} 回ひく`
-    case 'global_claim':
-      return 'グローバルクエストの報酬を 1 つ受け取る'
   }
 }
 
 export function dailyMissionUnit(kind: DailyMissionKind): string {
-  return kind === 'steps' ? '歩' : kind === 'global_claim' ? 'つ' : '回'
+  return kind === 'steps' ? '歩' : '回'
 }
 
 /**

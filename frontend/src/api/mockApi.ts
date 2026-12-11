@@ -1965,7 +1965,9 @@ export class MockGameApi implements GameApi {
 
   /** 今日のミッションを決める（まだなら選んで db に入れる。古い日の記録は消す）。決めたら true */
   private ensureDailyMissionSet(db: MockDb, today: DateKey): boolean {
-    if (db.dailyMissionSets[today]) return false
+    // 今日のミッションに、なくしたミッション（027 の global_1）が入っていたら、選びなおす
+    const current = db.dailyMissionSets[today]
+    if (current && current.every((id) => getDailyMission(id))) return false
     const oldest = addDays(today, -(DAILY_MISSION_KEEP_DAYS - 1))
     for (const date of Object.keys(db.dailyMissionSets)) if (date < oldest) delete db.dailyMissionSets[date]
     db.dailyMissionSets[today] = pickDailyMissions(seededRandom(`${db.profile.userId}:${today}`))
@@ -1981,7 +1983,6 @@ export class MockGameApi implements GameApi {
       steps: db.stepRecords[today]?.steps ?? 0,
       checkins: todayCount('spot_reward'),
       gacha: todayCount('gacha_draw'),
-      global_claim: Object.values(db.questClaims).filter((at) => jstDateOf(at) === today).length,
     }
     const missions = ids.flatMap((id) => {
       const mission = getDailyMission(id)

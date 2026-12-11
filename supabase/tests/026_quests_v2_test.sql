@@ -1,5 +1,5 @@
 -- =============================================================================
--- 026_quests_v2.sql の動作確認。001〜026 を実行したあとに SQL Editor で実行する（最後に ROLLBACK）
+-- 026_quests_v2.sql（と 027）の動作確認。001〜027 を実行したあとに SQL Editor で実行する（最後に ROLLBACK）
 -- 失敗すると「NG: …」で止まる。最後まで通れば成功。本番ではなく、ステージング用のプロジェクトで実行すること
 -- =============================================================================
 begin;
@@ -45,7 +45,8 @@ create table ewq_test26.results (name text primary key, r jsonb);
 grant insert, select, update on ewq_test26.results to authenticated;
 
 -- ---- 設定 ----
-select ewq_test26.ok((select count(*) = 8 from public.daily_missions), 'デイリーのミッションは 8 種類');
+select ewq_test26.ok((select count(*) = 7 from public.daily_missions), 'デイリーのミッションは 7 種類（027 で global_1 をなくした）');
+select ewq_test26.ok((select count(distinct category) = 4 from public.daily_missions), 'デイリーの種類は 4 つ（アプリ・歩数・チェックイン・ガチャ）');
 select ewq_test26.ok((select count(*) = 48 from public.main_quests), 'メインクエストは 48 こ');
 select ewq_test26.ok((select bool_and(s.tier = 'large') from public.main_quests q join public.spots s on s.spot_id = q.spot_id),
                      '章のゴールはどれも大スポット');
