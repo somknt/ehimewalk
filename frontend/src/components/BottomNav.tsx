@@ -1,6 +1,6 @@
 import { NavLink } from 'react-router'
 import { NAV_ICONS } from './icons'
-import { LoginBonusNavBadge, SocialNavBadge } from './NavBadge'
+import { DailyQuestNavBadge, SocialNavBadge } from './NavBadge'
 import { NAV_ITEMS } from './navItems'
 import { PixelArt } from './PixelArt'
 
@@ -39,7 +39,7 @@ export function BottomNav() {
                       style={{ width: 22, height: 22 }}
                     />
                     {item.to === '/global' && <SocialNavBadge />}
-                {item.to === '/mypage' && <LoginBonusNavBadge />}
+                    {item.to === '/adventure' && <DailyQuestNavBadge />}
                   </span>
                   <span>{item.label}</span>
                 </>

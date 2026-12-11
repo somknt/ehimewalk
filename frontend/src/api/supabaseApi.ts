@@ -37,7 +37,10 @@ import {
   type GachaDrawResult,
   type GameApi,
   type InventoryItem,
-  type LoginBonusResult,
+  type DailyMissionBoard,
+  type DailyMissionClaimResult,
+  type MainQuestBoard,
+  type MainQuestClaimResult,
   type OnboardingInput,
   type PointBalance,
   type ProfilePatch,
@@ -311,17 +314,11 @@ export class SupabaseGameApi implements GameApi {
     return withMikan(await this.rpc<PointBalance>('get_point_balance'))
   }
 
-  async claimLoginBonus(): Promise<LoginBonusResult> {
-    const result = await this.rpc<LoginBonusResult>('claim_login_bonus')
-    if (result.granted) this.notifyBalance(result.balance)
-    return result
-  }
-
   // ---- ガチャ・着せ替え ----
 
   async drawGacha(): Promise<GachaDrawResult> {
     const result = await this.rpc<GachaDrawResult>('draw_gacha')
-    // 残高の表示は、ログインボーナスなどの状態も含めて読み直す
+    // 残高の表示は、デイリークエストの「アプリをひらく」などの状態も含めて読み直す
     void this.getPointBalance().then((balance) => this.notifyBalance(balance), () => undefined)
     return {
       itemId: result.itemId,
@@ -568,6 +565,30 @@ export class SupabaseGameApi implements GameApi {
     const result = await this.rpc<QuestClaimResult>('claim_common_quest', { p_quest_id: questId })
     this.notifyBalance(result.balance)
     return result
+  }
+
+  // ---- 通常クエスト（026） ----
+
+  getDailyMissions(): Promise<DailyMissionBoard> {
+    return this.rpc<DailyMissionBoard>('get_daily_missions')
+  }
+
+  async claimDailyMission(missionId: string): Promise<DailyMissionClaimResult> {
+    const result = await this.rpc<DailyMissionClaimResult>('claim_daily_mission', { p_mission_id: missionId })
+    const balance = withMikan(result.balance)
+    this.notifyBalance(balance)
+    return { ...result, balance }
+  }
+
+  getMainQuests(): Promise<MainQuestBoard> {
+    return this.rpc<MainQuestBoard>('get_main_quests')
+  }
+
+  async claimMainQuest(questId: string): Promise<MainQuestClaimResult> {
+    const result = await this.rpc<MainQuestClaimResult>('claim_main_quest', { p_quest_id: questId })
+    const balance = withMikan(result.balance)
+    this.notifyBalance(balance)
+    return { ...result, balance }
   }
 
   async getWeeklyMission(): Promise<WeeklyMission> {

@@ -3,6 +3,14 @@
 // 保存データは読み込むたびに検証し、壊れた項目は初期値に戻す（アプリを止めない）。
 import { isValidLatLng, judgeCheckIn } from '../domain/checkin'
 import { COMMON_QUESTS, getCommonQuest, questClaimKey, type CommonQuest } from '../domain/commonQuests'
+import {
+  DAILY_ALL_CLEAR_COINS,
+  DAILY_MISSION_MIKAN_POINTS,
+  getDailyMission,
+  pickDailyMissions,
+  seededRandom,
+} from '../domain/dailyMissions'
+import { getMainQuest, MAIN_CHAPTERS, MAIN_QUESTS, type MainQuest } from '../domain/mainQuests'
 import { addDays, dateRange, dayOfWeek, isDateKey, startOfMonth, startOfWeek, toJstDateKey } from '../domain/date'
 import { drawItem, secureRandom, type RandomSource } from '../domain/gacha'
 import { proposeWeeklyGoal } from '../domain/mission'
@@ -77,7 +85,10 @@ import {
   type GachaDrawResult,
   type GameApi,
   type InventoryItem,
-  type LoginBonusResult,
+  type DailyMissionBoard,
+  type DailyMissionClaimResult,
+  type MainQuestBoard,
+  type MainQuestClaimResult,
   type OnboardingInput,
   type PointBalance,
   type ProfilePatch,
@@ -134,8 +145,8 @@ const POINT_REASONS: readonly PointReason[] = [
 const OSM_ID_PATTERN = /^(node|way)\/\d{1,12}$/
 /** デモ操作の履歴として残す件数 */
 const MAX_DEMO_HISTORY = 200
-/** ログインボーナスのコイン（1 日 1 回） */
-export const LOGIN_BONUS_POINTS = 10
+/** デイリークエストの記録を残す日数（今日を含む） */
+const DAILY_MISSION_KEEP_DAYS = 7
 /** AI クエスト生成の 1 日の上限回数（AI の利用料金を抑えるため） */
 export const AI_QUEST_DAILY_LIMIT = 5
 /** 覚えておく AI クエストの件数（チェックインを AI 経由と判定するために使う） */
@@ -149,8 +160,9 @@ const RANKING_SCOPES: readonly RankingScope[] = ['all', 'ehime', 'friends']
 const LOAD_LABELS: Record<WalkingLoad, string> = { easy: 'ゆったり', normal: 'ふつう', active: 'しっかり' }
 
 // gacha_duplicate：ガチャで持っているアイテムが出たとき（コインの変換に足して付ける）
-type MikanReason = 'step_reward' | 'item_exchange' | 'demo_grant' | 'gacha_duplicate'
-const MIKAN_REASONS: readonly MikanReason[] = ['step_reward', 'item_exchange', 'demo_grant', 'gacha_duplicate']
+// daily_mission：デイリークエストのミッションをクリアしたとき（refKey は「日付:ミッション ID」）
+type MikanReason = 'step_reward' | 'item_exchange' | 'demo_grant' | 'gacha_duplicate' | 'daily_mission'
+const MIKAN_REASONS: readonly MikanReason[] = ['step_reward', 'item_exchange', 'demo_grant', 'gacha_duplicate', 'daily_mission']
 interface MikanTransaction {
   transactionId: string
   amount: number
@@ -178,7 +190,7 @@ interface MockDb {
   /** stepMikanAwards を付けたときの規則（何歩で 1 ポイントか）。規則が変わったら読み込むときに直す */
   stepsPerMikanPoint: number
   transactions: PointTransaction[]
-  /** 所持コイン（スポット・ログインボーナス・クエスト。ガチャに使う） */
+  /** 所持コイン（スポット・クエスト。ガチャに使う） */
   balance: number
   /** 所持みかんポイント（歩数。限定アイテムの交換に使う） */
   mikanPoints: number
@@ -214,7 +226,10 @@ interface MockDb {
   friendships: Record<string, Friendship>
   /** みんな共通のクエストの報酬を受け取った記録（「クエスト ID:期間」→ 受け取った日時） */
   questClaims: Record<string, string>
-
+  /** 日付ごとの、その日のデイリークエスト（ミッション ID。直近 7 日だけ） */
+  dailyMissionSets: Record<DateKey, string[]>
+  /** メインクエストの報酬を受け取った記録（クエスト ID → 受け取った日時） */
+  mainQuestClaims: Record<string, string>
 }
 
 interface MockReceivedCheer {
@@ -332,6 +347,8 @@ function createInitialDb(now: Date): MockDb {
     activeDates: [],
     friendships: initialFriendships(createdAt),
     questClaims: {},
+    dailyMissionSets: {},
+    mainQuestClaims: {},
   }
 }
 
@@ -660,7 +677,27 @@ export function normalizeDb(raw: unknown, now: Date = new Date()): MockDb | null
     activeDates: normalizeActiveDates(raw.activeDates),
     friendships: normalizeFriendships(raw.friendships, profile.createdAt),
     questClaims: normalizeQuestClaims(raw.questClaims),
+    dailyMissionSets: normalizeDailyMissionSets(raw.dailyMissionSets),
+    mainQuestClaims: normalizeMainQuestClaims(raw.mainQuestClaims),
   }
+}
+
+function normalizeDailyMissionSets(raw: unknown): MockDb['dailyMissionSets'] {
+  const sets: MockDb['dailyMissionSets'] = {}
+  if (!isObject(raw)) return sets
+  for (const [date, ids] of Object.entries(raw)) {
+    if (!isDateKey(date) || !Array.isArray(ids)) continue
+    const valid = ids.filter((id): id is string => isString(id) && Boolean(getDailyMission(id)))
+    if (valid.length > 0) sets[date] = [...new Set(valid)]
+  }
+  return sets
+}
+
+function normalizeMainQuestClaims(raw: unknown): MockDb['mainQuestClaims'] {
+  const claims: MockDb['mainQuestClaims'] = {}
+  if (!isObject(raw)) return claims
+  for (const [questId, claimedAt] of Object.entries(raw)) if (isString(claimedAt) && getMainQuest(questId)) claims[questId] = claimedAt
+  return claims
 }
 
 function normalizeQuestClaims(raw: unknown): MockDb['questClaims'] {
@@ -742,9 +779,21 @@ function validateAppearance(value: Partial<Appearance>): Partial<Appearance> {
 
 // ---- 保存データからの計算 ----
 
-function loginBonusClaimed(db: MockDb, today: DateKey): boolean {
-  return db.transactions.some((t) => t.reason === 'login_bonus' && t.refKey === today)
+/** デイリークエストのミッションの報酬を受け取った記録のキー */
+const dailyMissionRef = (date: DateKey, missionId: string) => `${date}:${missionId}`
+
+function dailyMissionClaimed(db: MockDb, date: DateKey, missionId: string): boolean {
+  const ref = dailyMissionRef(date, missionId)
+  return db.mikanTransactions.some((t) => t.reason === 'daily_mission' && t.refKey === ref)
 }
+
+/** 今日の「アプリをひらく」（いままでのログインボーナス）を受け取ったか */
+function loginBonusClaimed(db: MockDb, today: DateKey): boolean {
+  return dailyMissionClaimed(db, today, 'login')
+}
+
+/** 日本時間の日付（ISO 8601 の日時から） */
+const jstDateOf = (iso: string) => toJstDateKey(new Date(iso))
 
 function gachaDrawCount(db: MockDb): number {
   return db.transactions.filter((t) => t.reason === 'gacha_draw').length
@@ -922,7 +971,7 @@ export class MockGameApi implements GameApi {
       mikanPoints: db.mikanPoints,
       todayStepPoints: db.stepMikanAwards[today] ?? 0,
       loginBonusClaimedToday: loginBonusClaimed(db, today),
-      loginBonusAmount: LOGIN_BONUS_POINTS,
+      loginBonusAmount: DAILY_MISSION_MIKAN_POINTS,
     }
   }
 
@@ -1200,20 +1249,6 @@ export class MockGameApi implements GameApi {
       if (patch.appearance) db.character.appearance = { ...db.character.appearance, ...validateAppearance(patch.appearance) }
       this.saveDb(db)
       return db.character
-    })
-  }
-
-  // ---- ログインボーナス ----
-
-  claimLoginBonus(): Promise<LoginBonusResult> {
-    return this.simulateNetwork(() => {
-      // 読み込みから保存まで await を挟まないので、連打しても 2 回付与されない
-      const db = this.loadDb()
-      const now = this.now()
-      const today = toJstDateKey(now)
-      if (loginBonusClaimed(db, today)) return { granted: false, amount: 0, balance: this.toBalance(db) }
-      addTransaction(db, LOGIN_BONUS_POINTS, 'login_bonus', now.toISOString(), today)
-      return { granted: true, amount: LOGIN_BONUS_POINTS, balance: this.commit(db, true) }
     })
   }
 
@@ -1923,6 +1958,139 @@ export class MockGameApi implements GameApi {
       addTransaction(db, quest.rewardCoins, 'quest_reward', now.toISOString(), key)
       const balance = this.commit(db, true)
       return { reward: quest.rewardCoins, balance, quests: this.commonQuestStatuses(db) }
+    })
+  }
+
+  // ---- 通常クエスト：デイリークエスト ----
+
+  /** 今日のミッションを決める（まだなら選んで db に入れる。古い日の記録は消す）。決めたら true */
+  private ensureDailyMissionSet(db: MockDb, today: DateKey): boolean {
+    if (db.dailyMissionSets[today]) return false
+    const oldest = addDays(today, -(DAILY_MISSION_KEEP_DAYS - 1))
+    for (const date of Object.keys(db.dailyMissionSets)) if (date < oldest) delete db.dailyMissionSets[date]
+    db.dailyMissionSets[today] = pickDailyMissions(seededRandom(`${db.profile.userId}:${today}`))
+    return true
+  }
+
+  private dailyMissionBoard(db: MockDb): DailyMissionBoard {
+    const today = toJstDateKey(this.now())
+    const ids = db.dailyMissionSets[today] ?? []
+    const todayCount = (reason: PointReason) => db.transactions.filter((t) => t.reason === reason && jstDateOf(t.createdAt) === today).length
+    const progressOf = {
+      login: 1,
+      steps: db.stepRecords[today]?.steps ?? 0,
+      checkins: todayCount('spot_reward'),
+      gacha: todayCount('gacha_draw'),
+      global_claim: Object.values(db.questClaims).filter((at) => jstDateOf(at) === today).length,
+    }
+    const missions = ids.flatMap((id) => {
+      const mission = getDailyMission(id)
+      if (!mission) return []
+      const progress = progressOf[mission.kind]
+      return [{ mission, progress, completed: progress >= mission.target, claimed: dailyMissionClaimed(db, today, id) }]
+    })
+    return {
+      date: today,
+      missions,
+      rewardMikanPoints: DAILY_MISSION_MIKAN_POINTS,
+      allClearCoins: DAILY_ALL_CLEAR_COINS,
+      allClearClaimed: db.transactions.some((t) => t.reason === 'quest_reward' && t.refKey === `daily:${today}`),
+      resetsOn: addDays(today, 1),
+    }
+  }
+
+  getDailyMissions(): Promise<DailyMissionBoard> {
+    return this.simulateNetwork(() => {
+      const db = this.loadDb()
+      if (this.ensureDailyMissionSet(db, toJstDateKey(this.now()))) this.saveDb(db)
+      return this.dailyMissionBoard(db)
+    })
+  }
+
+  claimDailyMission(missionId: string): Promise<DailyMissionClaimResult> {
+    return this.simulateNetwork(() => {
+      // 読み込みから保存まで await を挟まないので、連打しても 2 回受け取れない
+      const db = this.loadDb()
+      const now = this.now()
+      const today = toJstDateKey(now)
+      this.ensureDailyMissionSet(db, today)
+      const status = this.dailyMissionBoard(db).missions.find((m) => m.mission.missionId === missionId)
+      if (!status) throw new ApiError('今日のデイリークエストにありません。', { code: 'not_found' })
+      if (!status.completed) throw invalid('まだクリアしていません。')
+      if (status.claimed) throw invalid('この報酬はもう受け取りました。')
+      addMikanTransaction(db, DAILY_MISSION_MIKAN_POINTS, 'daily_mission', now.toISOString(), dailyMissionRef(today, missionId))
+      // 最後の 1 つで全部クリア：コイン
+      let coinReward = 0
+      const board = this.dailyMissionBoard(db)
+      if (board.missions.length > 0 && board.missions.every((m) => m.claimed) && !board.allClearClaimed) {
+        addTransaction(db, DAILY_ALL_CLEAR_COINS, 'quest_reward', now.toISOString(), `daily:${today}`)
+        coinReward = DAILY_ALL_CLEAR_COINS
+      }
+      const balance = this.commit(db, true)
+      return { mikanReward: DAILY_MISSION_MIKAN_POINTS, coinReward, balance, board: this.dailyMissionBoard(db) }
+    })
+  }
+
+  // ---- 通常クエスト：メインクエスト ----
+
+  private mainQuestBoard(db: MockDb): MainQuestBoard {
+    const records = Object.values(db.stepRecords)
+    const visited = Object.keys(db.visits)
+      .map((id) => getSpot(id))
+      .filter((spot) => spot !== undefined)
+    const progressOf = (quest: MainQuest): number => {
+      switch (quest.kind) {
+        case 'total_steps':
+          return records.reduce((sum, r) => sum + r.steps, 0)
+        case 'day_steps':
+          return records.reduce((max, r) => Math.max(max, r.steps), 0)
+        case 'goal_days':
+          return records.filter((r) => r.steps >= (quest.threshold ?? 0)).length
+        case 'visit_large':
+          return visited.filter((s) => s.tier === 'large').length
+        case 'visit_medium':
+          return visited.filter((s) => s.tier === 'medium').length
+        case 'municipalities':
+          return new Set(visited.map((s) => s.municipality)).size
+        case 'small_checkins':
+          return db.transactions.filter((t) => t.reason === 'spot_reward' && t.refKey?.startsWith('small:')).length
+        case 'gacha_draws':
+          return gachaDrawCount(db)
+        case 'item_exchanges':
+          return db.mikanTransactions.filter((t) => t.reason === 'item_exchange').length
+        case 'visit_spot':
+          return quest.spotId && db.visits[quest.spotId] ? 1 : 0
+      }
+    }
+    const quests = MAIN_QUESTS.map((quest) => {
+      const progress = progressOf(quest)
+      return { quest, progress, completed: progress >= quest.target, claimed: Boolean(db.mainQuestClaims[quest.questId]) }
+    })
+    // 前の章を全部クリア（受け取り済み）したら、次の章が開く
+    const cleared = (chapter: number) => quests.filter((s) => s.quest.chapter === chapter).every((s) => s.claimed)
+    const chapters = MAIN_CHAPTERS.map(({ chapter }) => ({ chapter, unlocked: chapter === 1 || cleared(chapter - 1), cleared: cleared(chapter) }))
+    return { chapters, quests }
+  }
+
+  getMainQuests(): Promise<MainQuestBoard> {
+    return this.simulateNetwork(() => this.mainQuestBoard(this.loadDb()))
+  }
+
+  claimMainQuest(questId: string): Promise<MainQuestClaimResult> {
+    return this.simulateNetwork(() => {
+      const quest = getMainQuest(questId)
+      if (!quest) throw new ApiError('クエストが見つかりません。', { code: 'not_found' })
+      const db = this.loadDb()
+      const board = this.mainQuestBoard(db)
+      if (!board.chapters.find((c) => c.chapter === quest.chapter)?.unlocked) throw invalid('この章はまだ開いていません。')
+      const status = board.quests.find((s) => s.quest.questId === questId)
+      if (!status?.completed) throw invalid('まだクエストを達成していません。')
+      if (status.claimed) throw invalid('この報酬はもう受け取りました。')
+      const now = this.now().toISOString()
+      db.mainQuestClaims[questId] = now
+      addTransaction(db, quest.rewardCoins, 'quest_reward', now, `main:${questId}`)
+      const balance = this.commit(db, true)
+      return { reward: quest.rewardCoins, balance, board: this.mainQuestBoard(db) }
     })
   }
 

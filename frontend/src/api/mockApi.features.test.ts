@@ -1,10 +1,11 @@
-// shiomi ブランチから取り込んだ機能（キャラクター作成・ログインボーナス・ランキング・チェックイン・
+// shiomi ブランチから取り込んだ機能（キャラクター作成・ログインボーナス（いまはデイリークエスト）・ランキング・チェックイン・
 // AI クエスト・健康ミッション・データ削除）と、保存データの移行のテスト。
 // 書き方は mockApi.test.ts に合わせる（メモリの保存先・固定の日時・待ち時間なし）。
 import { beforeEach, describe, expect, it } from 'vitest'
 import { toJstDateKey } from '../domain/date'
 import type { DailySteps, DateKey } from '../domain/types'
-import { AI_QUEST_DAILY_LIMIT, LOGIN_BONUS_POINTS, MemoryStorage, MockGameApi, STORAGE_KEY } from './mockApi'
+import { DAILY_MISSION_MIKAN_POINTS } from '../domain/dailyMissions'
+import { AI_QUEST_DAILY_LIMIT, MemoryStorage, MockGameApi, STORAGE_KEY } from './mockApi'
 import type { StepDataProvider } from './stepProviders/types'
 import type { OnboardingInput } from './types'
 
@@ -88,23 +89,24 @@ describe('プロフィール', () => {
   })
 })
 
-describe('ログインボーナス', () => {
+// いままでのログインボーナスは、デイリークエストの「アプリをひらく」（みかんポイント 10）になった
+describe('デイリークエストの「アプリをひらく」', () => {
   it('1日1回だけ受け取れ、残高の変化が通知される', async () => {
     const api = createApi()
     const seen: number[] = []
-    api.onBalanceChange((balance) => seen.push(balance.balance))
-    const first = await api.claimLoginBonus()
-    expect(first).toMatchObject({ granted: true, amount: LOGIN_BONUS_POINTS })
+    api.onBalanceChange((balance) => seen.push(balance.mikanPoints))
+    const first = await api.claimDailyMission('login')
+    expect(first).toMatchObject({ mikanReward: DAILY_MISSION_MIKAN_POINTS, coinReward: 0 })
     expect(first.balance.loginBonusClaimedToday).toBe(true)
-    expect((await api.claimLoginBonus()).granted).toBe(false)
-    expect((await api.getPointBalance()).balance).toBe(LOGIN_BONUS_POINTS)
-    expect(seen).toEqual([LOGIN_BONUS_POINTS])
+    await expect(api.claimDailyMission('login')).rejects.toMatchObject({ code: 'invalid_input' })
+    expect(await api.getPointBalance()).toMatchObject({ balance: 0, mikanPoints: DAILY_MISSION_MIKAN_POINTS })
+    expect(seen).toEqual([DAILY_MISSION_MIKAN_POINTS])
   })
 
   it('連打しても2回付与されない', async () => {
     const api = createApi()
-    await Promise.all([api.claimLoginBonus(), api.claimLoginBonus(), api.claimLoginBonus()])
-    expect((await api.getPointBalance()).balance).toBe(LOGIN_BONUS_POINTS)
+    await Promise.allSettled([api.claimDailyMission('login'), api.claimDailyMission('login'), api.claimDailyMission('login')])
+    expect((await api.getPointBalance()).mikanPoints).toBe(DAILY_MISSION_MIKAN_POINTS)
   })
 })
 
@@ -265,7 +267,7 @@ describe('データ削除', () => {
   it('すべて消え、次に読み込むとキャラクター作成からやり直しになる', async () => {
     const api = createApi()
     await api.completeOnboarding(onboarding)
-    await api.claimLoginBonus()
+    await api.claimDailyMission('login')
     await api.deleteAllData()
     expect(storage.getItem(STORAGE_KEY)).toBeNull()
     const session = await createApi().getSession()
@@ -291,7 +293,7 @@ describe('保存データの移行', () => {
     expect(session.profile).toMatchObject({ userId: 'u-1', username: 'すぎやま', onboarded: true, titleId: 'gacha_debut' })
     expect((await createApi().getPointBalance()).balance).toBe(120)
     // 移行した形は、次に保存したときにバージョン 3 で書き込まれ、作成済みのまま残る
-    await createApi().claimLoginBonus()
+    await createApi().claimDailyMission('login')
     expect(stored().version).toBe(3)
     expect(stored().profile).toMatchObject({ onboarded: true, titleId: 'gacha_debut' })
     expect((await createApi().getSession()).profile.onboarded).toBe(true)
@@ -323,7 +325,7 @@ describe('発表用のデモ用データ', () => {
   it('途中まで遊んだ状態になり、正式ランキングには入らない', async () => {
     const api = createApi()
     await api.completeOnboarding(onboarding)
-    await api.claimLoginBonus()
+    await api.claimDailyMission('login')
     const before = (await api.getSession()).profile
     await api.demo!.prepareShowcase()
 

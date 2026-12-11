@@ -1,14 +1,17 @@
 import { socialBadgeLabel, useSocialBadge } from '../features/friends/socialBadge'
 import { useBalance } from '../hooks/useBalance'
 
-/** マイページのアイコンに付ける点：今日のログインボーナスをまだ受け取っていないとき */
-export function LoginBonusNavBadge() {
+/**
+ * 冒険のアイコンに付ける点：今日のデイリークエスト「アプリをひらく」（いままでのログインボーナス）をまだ受け取っていないとき。
+ * クエストは冒険の画面から開く
+ */
+export function DailyQuestNavBadge() {
   const balanceState = useBalance()
   if (balanceState.status !== 'ready' || balanceState.balance.loginBonusClaimedToday) return null
   return (
     <>
       <span aria-hidden="true" className="absolute -top-0.5 -right-1 size-2.5 rounded-full border-2 border-white bg-mikan-600" />
-      <span className="sr-only">（ログインボーナスを受け取れます）</span>
+      <span className="sr-only">（デイリークエストを受け取れます）</span>
     </>
   )
 }

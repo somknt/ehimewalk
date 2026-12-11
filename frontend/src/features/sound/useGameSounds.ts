@@ -30,7 +30,7 @@ export function useGameSounds() {
     }
     document.addEventListener('click', onClick, true)
 
-    // コインが増えたら鳴らす（歩数・ログインボーナス・報酬・デモ操作など、どこで増えても同じ音）
+    // コインが増えたら鳴らす（報酬・デモ操作など、どこで増えても同じ音）
     let last: number | null = null
     const unsubscribe = balanceStore.subscribe(() => {
       const state = balanceStore.getSnapshot()

@@ -18,7 +18,6 @@ import type { StepRecord, Visit } from '../domain/types'
 import { AppearanceFields } from '../features/character/AppearanceFields'
 import { CharacterAvatar } from '../features/character/CharacterAvatar'
 import { CharacterStage } from '../features/character/CharacterStage'
-import { LoginBonusCard } from '../features/loginBonus/LoginBonusCard'
 import { clearLocationChoice } from '../features/geo/locationChoice'
 import { LocationSettingsCard } from '../features/permissions/LocationSettingsCard'
 import { resetFirstPermissionPrompt } from '../features/permissions/firstPromptStore'
@@ -531,9 +530,6 @@ export function MyPage() {
           <HeaderButton to={SETTINGS_PATH} icon="settings" label="設定" tour="mypage-settings" />
         </nav>
       </div>
-
-      {/* ログインボーナス（1 行。ホームから移した） */}
-      <LoginBonusCard />
 
       {/* 縦に長くしないよう、4 つのページ（タブ。左右のスワイプでも切り替え）に分ける */}
       <Tabs

@@ -31,7 +31,7 @@ select public.admin_grant('XXXX-XXXX', false);  -- やめる
 
 | テーブル | 内容 | クライアントから |
 |---|---|---|
-| `items` `gacha_rates` `spots` `titles` `common_quests` | マスタ | 誰でも読める |
+| `items` `gacha_rates` `spots` `titles` `common_quests` `daily_missions` `main_quests` | マスタ | 誰でも読める |
 | `profiles` | ユーザー名・フレンドコード・目標・称号・デモ用か | 自分の行だけ読める |
 | `characters` `character_equipment` | 見た目・装備（持っていてスロットが合うアイテムしか入らない） | 自分の行だけ |
 | `inventory` | 所持アイテム（重複なし） | 自分の行だけ |
@@ -58,12 +58,14 @@ select public.admin_grant('XXXX-XXXX', false);  -- やめる
 | `update_profile(patch)` / `update_character(patch)` | マイページの変更 |
 | `equip_item(slot, item_id)` | 着せ替え |
 | `sync_steps(source, days)` | 歩数の同期とコインの付与 |
-| `get_point_balance()` / `claim_login_bonus()` | 所持コイン・ログインボーナス |
+| `get_point_balance()` / `claim_login_bonus()` | 所持コイン・ログインボーナス（026 から、デイリークエストの「アプリをひらく」を受け取る） |
 | `draw_gacha()` | ガチャ |
 | `check_in(spot_id, latitude, longitude, accuracy_m, via, quest_id, demo_location)` | GPS チェックイン |
 | `get_ranking(scope, mode)` | ランキング（mode：`web` / `official`） |
 | `get_friends()` / `find_user_by_friend_code(code)` / `send_friend_request(code)` / `respond_friend_request(user_id, accept)` / `remove_friend(user_id)` / `send_cheer(user_id, reaction)` | フレンド |
-| `get_common_quests()` / `claim_common_quest(quest_id)` | みんなのクエスト |
+| `get_common_quests()` / `claim_common_quest(quest_id)` | グローバルクエスト（以前の「みんなのクエスト」） |
+| `get_daily_missions()` / `claim_daily_mission(mission_id)` | デイリークエスト（毎日 4 つ。1 つでみかんポイント 10、全部でコイン 50）。026 |
+| `get_main_quests()` / `claim_main_quest(quest_id)` | メインクエスト（第1章〜第6章。報酬はコイン）。026 |
 | `get_activity_summary()` / `get_ai_quota()` | 利用状況・AI の残り回数 |
 | `delete_my_data()` | データ削除 |
 | `demo_add_coins(amount)` / `demo_add_steps(steps)` / `demo_get_history(limit)` / `demo_prepare_showcase()` | デモ操作（デモ用アカウントだけ） |
@@ -213,6 +215,8 @@ select public.admin_grant('XXXX-XXXX', false);  -- やめる
 | `tests/024_ur_duplicate_100_test.sql` | 024 の動作確認（最後に ROLLBACK）。5 項目 | |
 | `migrations/025_ai_guide_quota.sql` | AI 観光ガイドの利用回数を、AI 散策クエストと別に数える（1 人 1 日 5 回。アプリ全体の上限も別）。予約の記録に `kind`（`quest` / `guide`）を足し、`ai_quota_reserve`・`ai_used_today` はクエストだけを数えるようにした。新しい関数：`ai_guide_quota_reserve`・`ai_guide_quota_status`（service_role 専用）。024 のあとに実行する。**Vercel の AI のサーバーを新しくする前に実行する**（ないと、ガイドだけが使えない） | 手で書いたもの |
 | `tests/025_ai_guide_quota_test.sql` | 025 の動作確認（最後に ROLLBACK）。17 項目 | |
+| `migrations/026_quests_v2.sql` | クエストを「通常クエスト（デイリー・メイン）」「グローバルクエスト」「AIクエスト」にする。デイリークエスト（毎日 4 つ。「アプリをひらく」＋ 種類のちがう 3 つをランダム。1 つでみかんポイント 10、全部でコイン 50）と、メインクエスト（第1章〜第6章・48 こ。章のゴールの大スポットを訪れて次の章へ。報酬はコイン）。ログインボーナス（10 コイン）は「アプリをひらく」になり、`claim_login_bonus` もそれを受け取る。新しいテーブル：`daily_missions`・`daily_mission_sets`・`main_quests`・`main_quest_claims`。`balance_json`・`reset_user_data` も置き換える。025 のあとに実行する（020・012 を実行し直したら、026 も実行し直す。データの削除と残高の関数を 026 が置き換えているため）。値は `frontend/src/domain/dailyMissions.ts`・`mainQuests.ts` と同じ | 手で書いたもの |
+| `tests/026_quests_v2_test.sql` | 026 の動作確認（最後に ROLLBACK）。31 項目 | |
 
 - 012（2026-12-04 に本番で実行済み）：実行するまでの歩数はコインでもらい済みなので、みかんポイントはさかのぼって付けない。いままでのコインと、持っている限定アイテムはそのまま。012 のあとに 011 を実行し直すと止まる（チェックインが限定アイテムを無料で配る形に戻るため）
 

@@ -54,7 +54,7 @@ function QuestRow({ status, onClaim, claiming }: { status: CommonQuestStatus; on
               <li key={spotId}>
                 <Link
                   to={`/adventure/spots/${spotId}`}
-                  state={{ back: { to: '/adventure/quests?tab=common', label: 'クエストへもどる' } }}
+                  state={{ back: { to: '/adventure/quests?tab=global', label: 'クエストへもどる' } }}
                   className={`inline-flex min-h-9 items-center gap-1 rounded-full border-2 px-2.5 text-sm ${visited ? 'border-leaf-600 bg-leaf-100 font-bold' : 'border-ink/30 bg-white'}`}
                 >
                   {visited ? '✓' : '・'} {getSpot(spotId)?.name}
@@ -90,7 +90,7 @@ function QuestRow({ status, onClaim, claiming }: { status: CommonQuestStatus; on
   )
 }
 
-/** みんな共通のクエスト。全員が同じクエストに挑戦する */
+/** グローバルクエスト（2026-12-11 に「みんなのクエスト」から名前を変えた）。全員が同じクエストに挑戦する */
 export function CommonQuests() {
   const { state, reload, update } = useAsyncData(loadQuests)
   const claim = useAction(async (questId: string) => {
@@ -107,7 +107,7 @@ export function CommonQuests() {
   const readyCount = state.data.filter((s) => s.completed && !s.claimed).length
   return (
     <Card>
-      <CardTitle aside={readyCount > 0 ? <Badge tone="mikan">受け取れる報酬 {readyCount}</Badge> : undefined}>みんなのクエスト</CardTitle>
+      <CardTitle aside={readyCount > 0 ? <Badge tone="mikan">受け取れる報酬 {readyCount}</Badge> : undefined}>グローバルクエスト</CardTitle>
       <p className="mb-3 text-sm text-ink-soft">
         アプリを使っている全員が、同じクエストに挑戦しています。達成したら報酬のコインを受け取ろう。
       </p>

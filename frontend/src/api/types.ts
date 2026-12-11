@@ -1,6 +1,8 @@
 // 画面とデータ取得の境界。フェーズ1 は MockGameApi、フェーズ2 で HttpGameApi に切り替える。
 // ポイント・ガチャ・チェックイン判定・アイテム付与など、結果を決める処理はすべて API（サーバー）側で行う。
 import type { CommonQuest } from '../domain/commonQuests'
+import type { DailyMission } from '../domain/dailyMissions'
+import type { MainQuest } from '../domain/mainQuests'
 import type { MissionKind } from '../domain/mission'
 import type { TitleStatus } from '../domain/titles'
 import type {
@@ -28,15 +30,15 @@ export interface StepSyncResult {
 }
 
 export interface PointBalance {
-  /** 所持コイン（スポットの報酬・ログインボーナス・クエストでもらう。ガチャに使う） */
+  /** 所持コイン（スポットの報酬・クエストでもらう。ガチャに使う） */
   balance: number
   /** 所持みかんポイント（歩数でもらう。限定アイテムの交換に使う） */
   mikanPoints: number
   /** 今日の歩数でもらったみかんポイント（1 日の上限は無い） */
   todayStepPoints: number
-  /** 今日のログインボーナスを受け取り済みか */
+  /** 今日のデイリークエスト「アプリをひらく」（いままでのログインボーナス）を受け取り済みか */
   loginBonusClaimedToday: boolean
-  /** ログインボーナスでもらえるコイン */
+  /** 「アプリをひらく」でもらえるみかんポイント */
   loginBonusAmount: number
 }
 
@@ -176,11 +178,6 @@ export interface CharacterPatch {
   appearance?: Partial<Appearance>
 }
 
-export interface LoginBonusResult {
-  granted: boolean
-  amount: number
-  balance: PointBalance
-}
 
 // ---------- ランキング ----------
 
@@ -478,6 +475,58 @@ export interface QuestClaimResult {
   quests: CommonQuestStatus[]
 }
 
+// ---------- 通常クエスト：デイリークエスト・メインクエスト（supabase/migrations/026_quests_v2.sql） ----------
+
+export interface DailyMissionStatus {
+  mission: DailyMission
+  /** 今日の進み具合（歩数・回数） */
+  progress: number
+  completed: boolean
+  /** 報酬（みかんポイント）を受け取り済みか */
+  claimed: boolean
+}
+
+/** 今日のデイリークエスト（4 つ） */
+export interface DailyMissionBoard {
+  date: DateKey
+  missions: DailyMissionStatus[]
+  /** 1 つクリアするともらえるみかんポイント */
+  rewardMikanPoints: number
+  /** 全部クリアするともらえるコイン */
+  allClearCoins: number
+  /** 全部クリアのコインを受け取り済みか */
+  allClearClaimed: boolean
+  /** 次に新しくなる日 */
+  resetsOn: DateKey
+}
+
+export interface DailyMissionClaimResult {
+  mikanReward: number
+  /** 最後の 1 つを受け取って全部クリアになったときのコイン（ほかは 0） */
+  coinReward: number
+  balance: PointBalance
+  board: DailyMissionBoard
+}
+
+export interface MainQuestStatus {
+  quest: MainQuest
+  progress: number
+  completed: boolean
+  claimed: boolean
+}
+
+export interface MainQuestBoard {
+  /** 章ごと：開いているか（前の章を全部クリアした）・全部クリアしたか */
+  chapters: { chapter: number; unlocked: boolean; cleared: boolean }[]
+  quests: MainQuestStatus[]
+}
+
+export interface MainQuestClaimResult {
+  reward: number
+  balance: PointBalance
+  board: MainQuestBoard
+}
+
 // ---------- 管理者ツール（supabase/migrations/017_admin_tools.sql） ----------
 
 /** 管理者の集計（管理者・デモ用アカウントは入れない） */
@@ -584,10 +633,6 @@ export interface GameApi {
   updateProfile(patch: ProfilePatch): Promise<SessionData>
   updateCharacter(patch: CharacterPatch): Promise<Character>
 
-  // ---- ログインボーナス ----
-  /** 1 日 1 回。受け取り済みなら granted: false */
-  claimLoginBonus(): Promise<LoginBonusResult>
-
   // ---- ランキング ----
   getRanking(scope: RankingScope): Promise<RankingResult>
   /** 応援はフレンドにだけ、決まった種類だけ送れる */
@@ -635,6 +680,16 @@ export interface GameApi {
   getCommonQuests(): Promise<CommonQuestStatus[]>
   /** 達成したクエストの報酬を受け取る（期間ごとに 1 回）。達成の判定はサーバー側で行う */
   claimCommonQuest(questId: string): Promise<QuestClaimResult>
+
+  // ---- 通常クエスト ----
+  /** 今日のデイリークエスト（はじめて開いたときに、その日の 4 つが決まる） */
+  getDailyMissions(): Promise<DailyMissionBoard>
+  /** クリアしたミッションの報酬（みかんポイント）を受け取る。4 つ目でコインも。判定はサーバー側で行う */
+  claimDailyMission(missionId: string): Promise<DailyMissionClaimResult>
+  getMainQuests(): Promise<MainQuestBoard>
+  /** クリアしたメインクエストの報酬（コイン）を受け取る（1 回だけ。開いていない章は受け取れない） */
+  claimMainQuest(questId: string): Promise<MainQuestClaimResult>
+
   getWeeklyMission(): Promise<WeeklyMission>
   getActivitySummary(): Promise<ActivitySummary>
 

@@ -165,7 +165,7 @@ export function GachaPage() {
               </button>
               {short > 0 && (
                 <p className="font-bold text-mikan-800">
-                  コインが足りません。あと {short} コインで引けます。コインは、スポットのチェックイン・ログインボーナス・クエストでもらえます。
+                  コインが足りません。あと {short} コインで引けます。コインは、スポットのチェックインとクエスト（デイリークエストを全部クリアすると50コイン）でもらえます。
                 </p>
               )}
             </div>
@@ -239,7 +239,7 @@ export function GachaPage() {
 function Shell({ children }: { children: ReactNode }) {
   return (
     <div className="space-y-4">
-      <PageTitle lead="観光スポットやログインボーナスでもらったコインで、衣装・食べ物・ペットを手に入れよう。食べ物は右手に持てます。">ガチャ・着せ替え</PageTitle>
+      <PageTitle lead="観光スポットやクエストでもらったコインで、衣装・食べ物・ペットを手に入れよう。食べ物は右手に持てます。">ガチャ・着せ替え</PageTitle>
       <GachaTabs />
       {children}
     </div>

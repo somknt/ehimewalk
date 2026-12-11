@@ -120,16 +120,18 @@ select ewq_test.ok((public.sync_steps('device_motion', jsonb_build_array(
 select ewq_test.ok((select verification = 'pending' from public.step_records where step_date = ewq_test.v('today')::date),
                    'センサーの歩数は pending');
 
+-- 026 から、ログインボーナスはデイリークエストの「アプリをひらく」（コインではなく、みかんポイント 10）
 select ewq_test.ok((public.claim_login_bonus() ->> 'granted')::boolean, 'ログインボーナスを受け取れる');
 select ewq_test.ok(not (public.claim_login_bonus() ->> 'granted')::boolean
-                   and (public.get_point_balance() ->> 'balance')::integer = 10, 'ログインボーナスは1日1回');
+                   and (public.get_point_balance() ->> 'balance')::integer = 0
+                   and (public.get_point_balance() ->> 'mikanPoints')::integer = 733, 'ログインボーナスは1日1回（みかんポイント 10）');
 
 select ewq_test.ok((public.claim_common_quest('daily_3000') ->> 'reward')::integer = 20, '今日の一歩の報酬を受け取れる');
 select ewq_test.raises($$select public.claim_common_quest('daily_3000')$$, 'invalid_input', 'クエスト報酬は1回だけ');
 select ewq_test.raises($$select public.claim_common_quest('matsuyama_history')$$, 'invalid_input', '達成していないクエストは受け取れない');
 select ewq_test.raises($$select public.claim_common_quest('nothing')$$, 'not_found', '存在しないクエスト');
 
--- ガチャ（コインを管理者の調整で足して 153 → 103。歩数ではコインが増えないため）
+-- ガチャ（コインを管理者の調整で足して 143 → 93。歩数でもログインボーナスでもコインは増えないため）
 reset role;
 select private.add_coins(ewq_test.id('a'), 123, 'admin_adjustment', null);
 select ewq_test.as_user('a');
