@@ -14,13 +14,48 @@ export function ChoiceGroup<T extends string>({
   value,
   onChange,
   columns = 3,
+  swatchOnly = false,
 }: {
   legend: string
   options: readonly ChoiceOption<T>[]
   value: T
   onChange: (value: T) => void
   columns?: number
+  /** 色だけの丸いボタンにする（色の名前は画面に出さず、読み上げだけ） */
+  swatchOnly?: boolean
 }) {
+  if (swatchOnly) {
+    return (
+      <fieldset>
+        <legend className="mb-2 font-bold">{legend}</legend>
+        <div className="flex flex-wrap gap-1.5">
+          {options.map((option) => {
+            const checked = option.value === value
+            return (
+              <label
+                key={option.value}
+                title={typeof option.label === 'string' ? option.label : undefined}
+                className={`flex size-11 cursor-pointer items-center justify-center rounded-full border-[3px] has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-seto-500 ${
+                  checked ? 'border-ink bg-mikan-100' : 'border-transparent'
+                }`}
+              >
+                <input type="radio" className="sr-only" checked={checked} onChange={() => onChange(option.value)} name={legend} />
+                <span
+                  aria-hidden="true"
+                  className={`rounded-full border-ink ${checked ? 'size-7 border-[3px]' : 'size-8 border-2'}`}
+                  style={{ background: option.swatch }}
+                />
+                <span className="sr-only">
+                  {option.label}
+                  {checked && '（選択中）'}
+                </span>
+              </label>
+            )
+          })}
+        </div>
+      </fieldset>
+    )
+  }
   return (
     <fieldset>
       <legend className="mb-2 font-bold">{legend}</legend>
