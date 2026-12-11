@@ -286,7 +286,7 @@ export const TOUR_STEPS: readonly TourStep[] = [
     target: 'mypage-menu-zukan',
     tap: '「図鑑」をタップ',
     title: '図鑑を開く',
-    body: 'マイページのメニューから、図鑑を開けます。',
+    body: 'マイページの右上の「図鑑」から、訪れたスポットの図鑑を開けます。',
   },
   {
     id: 'zukan',
@@ -299,9 +299,9 @@ export const TOUR_STEPS: readonly TourStep[] = [
     id: 'settings',
     path: '/mypage',
     target: 'mypage-settings',
-    tap: '歯車をタップ',
+    tap: '「設定」をタップ',
     title: '設定',
-    body: '右上の歯車から、音・ランキングへの参加・データの削除などの設定を開きます。',
+    body: '右上の「設定」から、歩数のセンサー・地図の現在地・音・ランキングへの参加・データの削除などを変えられます。ホームの右上の「設定」も、同じ画面を開きます。',
   },
   {
     id: 'mypage',
