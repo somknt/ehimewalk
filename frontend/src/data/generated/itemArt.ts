@@ -1362,6 +1362,54 @@ export const ITEM_ART: Readonly<Record<string, { x: number; y: number; w: number
   "y": 314,
   "w": 81,
   "h": 54
+ },
+ "food_mikan": {
+  "x": 88,
+  "y": 384,
+  "w": 68,
+  "h": 75
+ },
+ "food_jakoten": {
+  "x": 85,
+  "y": 393,
+  "w": 75,
+  "h": 56
+ },
+ "food_imabari_yakitori": {
+  "x": 85,
+  "y": 386,
+  "w": 75,
+  "h": 71
+ },
+ "food_bocchan_dango": {
+  "x": 85,
+  "y": 384,
+  "w": 74,
+  "h": 75
+ },
+ "food_iyo_tart": {
+  "x": 85,
+  "y": 393,
+  "w": 75,
+  "h": 57
+ },
+ "food_mikan_juice": {
+  "x": 89,
+  "y": 384,
+  "w": 65,
+  "h": 75
+ },
+ "food_uwajima_taimeshi": {
+  "x": 85,
+  "y": 384,
+  "w": 75,
+  "h": 75
+ },
+ "food_golden_mikan": {
+  "x": 85,
+  "y": 386,
+  "w": 75,
+  "h": 72
  }
 }
 /** ペットの絵（public/art/pet/ のアイテム ID → 大きさ（px）） */

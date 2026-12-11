@@ -429,6 +429,22 @@ function dropFringe(img: Image): Image {
   return { ...img, rgba }
 }
 
+/**
+ * 背景を抜いていないシート（Gemini などで作った、マゼンタ #FF00FF の背景のままのもの）は、マゼンタに近い色を透明にする。
+ * 透明な点が 1 つでもあるシート（もう背景を抜いたもの）は、そのまま
+ */
+function keyOutMagenta(img: Image): Image {
+  const { rgba } = img
+  for (let i = 3; i < rgba.length; i += 4) if (rgba[i] < 128) return img
+  const out = rgba.slice()
+  for (let i = 0; i < out.length; i += 4) {
+    const r = out[i], g = out[i + 1], b = out[i + 2]
+    const near = Math.abs(r - 255) + g + Math.abs(b - 255) < 120
+    if (near || (r > 150 && b > 150 && g < 110 && Math.abs(r - b) < 90)) out[i + 3] = 0
+  }
+  return { ...img, rgba: out }
+}
+
 const slotOf = (cell: Cell) => (cell.itemId ?? '').split('_')[0]
 
 for (const dir of ['item', 'pet', 'bg']) rmSync(join(publicDir, dir), { recursive: true, force: true })
@@ -439,7 +455,7 @@ for (const sheet of data.sheets) {
     missing++
     continue
   }
-  const img = decodePng(readFileSync(path))
+  const img = keyOutMagenta(decodePng(readFileSync(path)))
   for (const cell of sheet.cells) {
     if (!cell.itemId) continue
     const raw = cellOf(img, cell.index)

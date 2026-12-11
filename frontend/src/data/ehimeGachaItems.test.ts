@@ -56,16 +56,16 @@ describe('ガチャの愛媛のアイテム', () => {
 describe('食べ物を右手に持つ', () => {
   const base = { name: 'テスト', appearance: { gender: 'boy', hairStyle: 'short', hairColor: 'brown', skinTone: 'light', eyeColor: 'brown' } } as const
 
-  it('装備すると、いちばん上に小さく描き、キャラクターの枠からはみ出さない', () => {
+  it('装備すると、いちばん上に、新しい食べ物の絵を右手（左半分）に小さく描き、キャラクターの枠からはみ出さない', () => {
     const scene = buildCharacterScene({ ...base, equipped: { top: 'top_adventure_tee', food: 'food_mikan' } })
     const last = scene.at(-1)!
-    expect(last.kind).toBe('pixels')
-    if (last.kind !== 'pixels') return
-    expect(last.layer).toBe((ITEMS.get('food_mikan')!.visual as { sprite: PixelLayer }).sprite)
-    expect(last.a).toBeLessThan(1)
-    expect(last.e).toBeGreaterThanOrEqual(0)
-    expect(last.e + 8 * last.a).toBeLessThanOrEqual(CHARACTER_WIDTH / 2)
-    expect(last.f + 8 * last.d).toBeLessThanOrEqual(CHARACTER_HEIGHT)
+    expect(last.kind).toBe('image')
+    if (last.kind !== 'image') return
+    expect(last.href).toContain('art/item/food_mikan.png')
+    expect(last.width).toBeLessThan(CHARACTER_WIDTH / 4)
+    expect(last.x).toBeGreaterThanOrEqual(0)
+    expect(last.x + last.width).toBeLessThanOrEqual(CHARACTER_WIDTH / 2)
+    expect(last.y + last.height).toBeLessThanOrEqual(CHARACTER_HEIGHT)
   })
 
   it('食べ物がなければ描かない', () => {
