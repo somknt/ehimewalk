@@ -1,3 +1,4 @@
+import { DEMO_FEATURES_ENABLED } from '../config/demo'
 import { supabase } from '../lib/supabase'
 import { MockGameApi } from './mockApi'
 import { HealthConnectStepProvider, isAndroidApp } from './stepProviders/healthConnectStepProvider'
@@ -18,7 +19,8 @@ function createApi(): GameApi {
   } else if (mode !== 'mock') {
     console.warn(`VITE_API_MODE=${mode} は使えないため、モック API を使用します。`)
   }
-  return new MockGameApi()
+  // お試し版では、デモ操作を止めると管理者の画面（端末の中の集計）も出なくなる（MockGameApi の enableDemoTools）
+  return new MockGameApi({ enableDemoTools: DEMO_FEATURES_ENABLED })
 }
 
 export const api: GameApi = createApi()

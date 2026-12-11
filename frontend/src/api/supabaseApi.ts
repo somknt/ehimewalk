@@ -5,6 +5,7 @@
 // - 初めて使うときは匿名でサインインする（あとからメールアドレスを結び付けられる）
 // - おすすめクエスト・健康ミッション・観光ガイドは、モックと同じ規則でブラウザ内で計算する（ゲームの値ではないため）
 import type { PostgrestError, SupabaseClient } from '@supabase/supabase-js'
+import { DEMO_FEATURES_ENABLED } from '../config/demo'
 import { isValidLatLng } from '../domain/checkin'
 import { addDays, startOfMonth, toJstDateKey } from '../domain/date'
 import { proposeWeeklyGoal } from '../domain/mission'
@@ -163,7 +164,7 @@ export class SupabaseGameApi implements GameApi {
   }
 
   get demo(): DemoTools | null {
-    return this.isAdmin || this.isTester ? this.demoTools : null
+    return DEMO_FEATURES_ENABLED && (this.isAdmin || this.isTester) ? this.demoTools : null
   }
 
   get admin(): AdminApi | null {
