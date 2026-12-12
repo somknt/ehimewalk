@@ -396,10 +396,19 @@ export function AdventurePage() {
     setSheetOpen(false)
     setFocus({ spotId, at: Date.now() })
   }
+  // テスト：着いた。地図のピンがクルンと回ってから（SpotMap が onDemoArrive を呼ぶ）、現地にいるものとしてチェックインする
+  const [demoSpin, setDemoSpin] = useState<{ target: ArrivalTarget; at: number } | null>(null)
   const demoArrive = (spot: SmallSpot) => {
     setSheetOpen(false)
-    setDemoArrival({ tier: 'small', spot })
+    setTapped(null)
+    setDemoSpin({ target: { tier: 'small', spot }, at: Date.now() })
   }
+  const onDemoArrive = useCallback((target: ArrivalTarget) => {
+    // 回し終わった頼みは消す（一覧を開け閉めしても、もう一度回してチェックインしないように）
+    setDemoSpin(null)
+    setTapped(null)
+    setDemoArrival(target)
+  }, [])
 
   if (legacy && LEGACY_TABS[legacy]) return <Navigate to={LEGACY_TABS[legacy]} replace />
 
@@ -424,7 +433,9 @@ export function AdventurePage() {
             onLocationError={location.onError}
             smallSpots={filteredSmall}
             claimedSmallSpotIds={claimedToday}
-            onSmallSpotDemo={demoMode ? demoArrive : undefined}
+            onDemoArrive={demoMode ? onDemoArrive : undefined}
+            // 一覧が閉じて地図が見えてから回す
+            demoSpin={sheetOpen ? null : demoSpin}
             focusPoint={focusPoint}
             onViewChange={setMapView}
             onReach={onReach}
@@ -511,7 +522,8 @@ export function AdventurePage() {
             target={arrival}
             position={demoArrival ? null : position}
             onClose={closeArrival}
-            autoCheckIn={!demoArrival}
+            // 本当に着いたときと同じく、回ったあとすぐチェックインする（テストのときは現地にいるものとして）
+            autoCheckIn
             onCheckedIn={() => {
               reloadSmallStatus()
               // 大・中スポットの訪問を地図と図鑑に反映する（読み込み中の表示には戻さない）

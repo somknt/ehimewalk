@@ -20,6 +20,8 @@ import { playSound } from '../features/sound/sound'
 import { useAction } from '../hooks/useAction'
 import { useAsyncData } from '../hooks/useAsyncData'
 import { NotFoundPage } from './NotFoundPage'
+import { PixelArt } from '../components/PixelArt'
+import { SPOT_OBJECT_SIZE, spotObject } from '../features/map/spotObjects'
 
 const formatKm = (m: number) => (m >= 1000 ? `${(m / 1000).toFixed(1)}km` : `${m}m`)
 
@@ -27,8 +29,15 @@ function CheckInResultMessage({ result, spot }: { result: CheckInResult; spot: T
   if (result.status === 'success') {
     const item = getItem(spot.rewardItemId)
     const label = SPOT_TIERS[result.tier].label
+    // チェックインできたら、スポットの絵がクルンと回る（地図でタップしたときと同じ演出）
+    const art = (
+      <span className="mx-auto mb-2 flex size-16 items-center justify-center rounded-xl border-[3px] border-ink bg-white">
+        <PixelArt width={SPOT_OBJECT_SIZE} height={SPOT_OBJECT_SIZE} layers={[spotObject(spot).layer]} className="spot-spin-once" style={{ width: 44, height: 44 }} />
+      </span>
+    )
     return result.firstVisit ? (
       <div role="status" className="rounded-xl border-[3px] border-leaf-600 bg-leaf-50 p-3">
+        {art}
         <p className="font-pixel text-xl text-leaf-700">{label}に到着！ チェックイン成功！</p>
         <p className="mt-1 font-bold">+{result.rewardCoins}コイン</p>
         {item && (
@@ -40,6 +49,7 @@ function CheckInResultMessage({ result, spot }: { result: CheckInResult; spot: T
       </div>
     ) : (
       <div role="status" className="rounded-xl bg-leaf-50 p-3 font-bold text-leaf-700">
+        {art}
         <p>
           {label}に到着！ また来てくれたね！
           {result.rewardCoins > 0 ? ` 再獲得の +${result.rewardCoins}コインを受け取りました。` : ' 再獲得のコインは、まだ受け取れません。'}

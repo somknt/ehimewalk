@@ -148,12 +148,16 @@
     transform: rotateY(360deg) scale(1);
   }
 }
-.spot-spin .spot-reach {
+.spot-spin .spot-reach,
+.spot-spin > div,
+.spot-spin-once {
   animation: spot-spin 0.7s ease-in-out 1;
 }
 @media (prefers-reduced-motion: reduce) {
   .spot-reach,
-  .spot-spin .spot-reach {
+  .spot-spin .spot-reach,
+  .spot-spin > div,
+  .spot-spin-once {
     animation: none;
   }
 }

@@ -205,6 +205,18 @@ function createMarker(
   return marker
 }
 
+/** ピンをクルンと 1 回転させてから then を呼ぶ（回っている間は二重に押せない） */
+function spinMarker(marker: maplibregl.Marker, then: () => void) {
+  const el = marker.getElement()
+  if (el.classList.contains('spot-spin')) return
+  el.classList.add('spot-spin')
+  playSound('tap')
+  window.setTimeout(() => {
+    el.classList.remove('spot-spin')
+    then()
+  }, SPIN_MS)
+}
+
 function setMarkerIcon(marker: maplibregl.Marker, icon: PinIcon) {
   marker.getElement().innerHTML = icon.html
   marker.setOffset([-icon.anchor[0], -icon.anchor[1]])
@@ -272,7 +284,17 @@ function createPopup(map: maplibregl.Map, content: HTMLElement, offset: number |
 type PointProps = { kind: 'spot'; index: number } | { kind: 'small'; index: number }
 const TIER_RANK: Record<SpotTier, number> = { large: 0, medium: 1, small: 2 }
 
-function spotPopup(spot: TouristSpot, visited: boolean, onOpen: () => void): HTMLElement {
+/** 吹き出しの「テスト：着いたことにする」（テスト用の操作がオンのときだけ） */
+function demoArriveButton(onClick: () => void): HTMLButtonElement {
+  const button = document.createElement('button')
+  button.type = 'button'
+  button.textContent = 'テスト：着いたことにする'
+  button.style.cssText = 'margin-top:8px;min-height:36px;width:100%;border:3px solid #3d2b1f;border-radius:10px;background:#e4f4e5;font-weight:bold;cursor:pointer'
+  button.addEventListener('click', onClick)
+  return button
+}
+
+function spotPopup(spot: TouristSpot, visited: boolean, onOpen: () => void, onDemo?: () => void): HTMLElement {
   const reward = getItem(spot.rewardItemId)
   const large = spot.tier === 'large'
   const popup = document.createElement('div')
@@ -296,6 +318,7 @@ function spotPopup(spot: TouristSpot, visited: boolean, onOpen: () => void): HTM
   button.style.cssText = 'margin-top:8px;min-height:40px;width:100%;border:3px solid #3d2b1f;border-radius:10px;background:#ffd27a;font-weight:bold;cursor:pointer'
   button.addEventListener('click', onOpen)
   popup.appendChild(button)
+  if (onDemo) popup.appendChild(demoArriveButton(onDemo))
   popup.appendChild(directionsAnchor(spot, spot.name))
   return popup
 }
@@ -323,7 +346,8 @@ export function SpotMap({
   spots = SPOTS,
   smallSpots = [],
   claimedSmallSpotIds = [],
-  onSmallSpotDemo,
+  onDemoArrive,
+  demoSpin,
   focusPoint,
   fullScreen = false,
   controlsBottom,
@@ -344,8 +368,13 @@ export function SpotMap({
   smallSpots?: readonly SmallSpot[]
   /** いまは報酬を受け取れない小スポット */
   claimedSmallSpotIds?: readonly string[]
-  /** テスト用の操作がオンのときだけ（管理者）：お店のポップアップから「着いたことにする」 */
-  onSmallSpotDemo?: (spot: SmallSpot) => void
+  /**
+   * テスト用の操作がオンのときだけ：スポットのポップアップの「テスト：着いたことにする」を押したとき、
+   * または demoSpin で頼まれたとき。ピンがクルンと回ったあとに呼ぶ（本当に着いたときと同じ演出）
+   */
+  onDemoArrive?: (target: ArrivalTarget) => void
+  /** 一覧の「テスト：着いた」から：地図をそのスポットに寄せて、ピンを回してから onDemoArrive を呼ぶ */
+  demoSpin?: { target: ArrivalTarget; at: number } | null
   /** 現在地を表示するか（利用者が許可したとき true） */
   trackLocation: boolean
   /** このスポットに地図を寄せて情報を開く（値が変わるたびに動く） */
@@ -364,6 +393,8 @@ export function SpotMap({
   const styleReady = useRef(false)
   const placedMarkers = useRef(new Map<string, maplibregl.Marker>())
   const spotMarkers = useRef(new Map<string, maplibregl.Marker>())
+  /** テストの「着いた」で回しているピンのキー（作り直したピンも回すため） */
+  const spinningKeys = useRef(new Set<string>())
   const openPopups = useRef(new Set<maplibregl.Popup>())
   const renderPins = useRef<() => void>(() => undefined)
   const centeredOnMe = useRef(false)
@@ -373,12 +404,12 @@ export function SpotMap({
   const [mapFailed, setMapFailed] = useState(() => !supportsWebGL())
   const navigate = useNavigate()
   // コールバックは毎回新しくなるため、最新のものを ref に入れて使う
-  const callbacks = useRef({ onPosition, onLocationError, onViewChange, navigate, onSmallSpotDemo, onReach })
+  const callbacks = useRef({ onPosition, onLocationError, onViewChange, navigate, onDemoArrive, onReach })
   const characterRef = useRef(character)
   useEffect(() => {
-    callbacks.current = { onPosition, onLocationError, onViewChange, navigate, onSmallSpotDemo, onReach }
+    callbacks.current = { onPosition, onLocationError, onViewChange, navigate, onDemoArrive, onReach }
     characterRef.current = character
-  }, [onPosition, onLocationError, onViewChange, navigate, onSmallSpotDemo, onReach, character])
+  }, [onPosition, onLocationError, onViewChange, navigate, onDemoArrive, onReach, character])
 
   // 地図（1 回だけ作る）
   useEffect(() => {
@@ -479,15 +510,12 @@ export function SpotMap({
     const claimed = new Set(claimedKey ? claimedKey.split(',') : [])
     const reach = new Set(reachKey ? reachKey.split(',') : [])
     // 円の中のスポットをタップ：クルンと回ってから、チェックインする（回っている間は二重に押せない）
-    const spinThenReach = (marker: maplibregl.Marker, target: ArrivalTarget) => {
-      const el = marker.getElement()
-      if (el.classList.contains('spot-spin')) return
-      el.classList.add('spot-spin')
-      playSound('tap')
-      window.setTimeout(() => {
-        el.classList.remove('spot-spin')
-        callbacks.current.onReach?.(target)
-      }, SPIN_MS)
+    const spinThenReach = (marker: maplibregl.Marker, target: ArrivalTarget) =>
+      spinMarker(marker, () => callbacks.current.onReach?.(target))
+    // テスト：着いたことにする（吹き出しを閉じて、本当に着いたときと同じように回してから知らせる）
+    const spinThenDemo = (marker: maplibregl.Marker, popup: maplibregl.Popup | undefined, target: ArrivalTarget) => {
+      popup?.remove()
+      spinMarker(marker, () => callbacks.current.onDemoArrive?.(target))
     }
     const points: Supercluster.PointFeature<PointProps>[] = [
       ...majorSpots.map((spot, index) => ({
@@ -542,6 +570,8 @@ export function SpotMap({
         wanted.add(key)
         if (placed.has(key)) continue
         const add = (marker: maplibregl.Marker) => {
+          // テストの「着いた」で回している途中に作り直したピンは、続けて回す
+          if (spinningKeys.current.has(key)) marker.getElement().classList.add('spot-spin')
           marker.addTo(m)
           placed.set(key, marker)
           return marker
@@ -575,9 +605,11 @@ export function SpotMap({
               onActivate: () => spinThenReach(marker, { tier: spot.tier as 'large' | 'medium', spot }),
             })
           } else {
+            const target: ArrivalTarget = { tier: spot.tier as 'large' | 'medium', spot }
+            const onDemo = callbacks.current.onDemoArrive ? () => spinThenDemo(marker, marker.getPopup(), target) : undefined
             marker = createMarker(icon, at, { title: spot.name, zIndex: spot.tier === 'large' ? 500 : 200 }).setPopup(
               makePopup(
-                spotPopup(spot, isVisited, () => callbacks.current.navigate(`/adventure/spots/${spot.spotId}`)),
+                spotPopup(spot, isVisited, () => callbacks.current.navigate(`/adventure/spots/${spot.spotId}`), onDemo),
                 icon.popupOffset,
               ),
             )
@@ -594,29 +626,22 @@ export function SpotMap({
           const reachable = reach.has(`m:${spot.osmId}`)
           const icon = smallSpotIcon(isClaimed, reachable)
           const popup = makePopup(content, icon.popupOffset)
-          if (callbacks.current.onSmallSpotDemo && !isClaimed) {
-            const button = document.createElement('button')
-            button.type = 'button'
-            button.textContent = 'テスト：着いたことにする'
-            button.style.cssText = 'margin-top:8px;min-height:36px;width:100%;border:3px solid #3d2b1f;border-radius:10px;background:#e4f4e5;font-weight:bold;cursor:pointer'
-            button.addEventListener('click', () => {
-              popup.remove()
-              callbacks.current.onSmallSpotDemo?.(spot)
-            })
-            content.appendChild(button)
+          const at: LngLat = [spot.longitude, spot.latitude]
+          let marker: maplibregl.Marker
+          if (callbacks.current.onDemoArrive && !isClaimed) {
+            content.appendChild(demoArriveButton(() => spinThenDemo(marker, popup, { tier: 'small', spot })))
           }
           content.appendChild(directionsAnchor(spot, spot.name))
-          const at: LngLat = [spot.longitude, spot.latitude]
           if (reachable) {
-            const marker: maplibregl.Marker = createMarker(icon, at, {
+            marker = createMarker(icon, at, {
               title: `${spot.name}（タップでチェックイン）`,
               zIndex: 1100,
               onActivate: () => spinThenReach(marker, { tier: 'small', spot }),
             })
-            add(marker)
           } else {
-            add(createMarker(icon, at, { title: spot.name, zIndex: 100 }).setPopup(popup))
+            marker = createMarker(icon, at, { title: spot.name, zIndex: 100 }).setPopup(popup)
           }
+          add(marker)
         }
       }
       for (const [key, marker] of placed) {
@@ -689,6 +714,41 @@ export function SpotMap({
     if (marker && !marker.getPopup()?.isOpen()) marker.togglePopup()
     container.current?.scrollIntoView({ block: 'nearest', behavior: 'smooth' })
   }, [focusSpotId])
+
+  // 一覧の「テスト：着いた」：そのスポットに地図を寄せて、ピンをクルンと回してから知らせる（本当に着いたときと同じ演出）
+  useEffect(() => {
+    if (!demoSpin) return
+    const { target } = demoSpin
+    const done = () => callbacks.current.onDemoArrive?.(target)
+    const m = map.current
+    if (!m) {
+      done()
+      return
+    }
+    m.jumpTo({ center: [target.spot.longitude, target.spot.latitude], zoom: toMapZoom(17) })
+    renderPins.current()
+    const key = target.tier === 'small' ? `m:${target.spot.osmId}` : `s:${target.spot.spotId}`
+    if (!placedMarkers.current.has(key)) {
+      done()
+      return
+    }
+    // 地図を動かすと、近くのお店を読み込み直してピンが作り直されることがある。作り直したピンも回るよう、
+    // 回しているピンのキーを覚えておく（render が新しいピンにも spot-spin を付ける）
+    const spinning = spinningKeys.current
+    const placed = placedMarkers.current
+    spinning.add(key)
+    placed.get(key)?.getElement().classList.add('spot-spin')
+    playSound('tap')
+    const timer = window.setTimeout(() => {
+      spinning.delete(key)
+      placed.get(key)?.getElement().classList.remove('spot-spin')
+      done()
+    }, SPIN_MS)
+    return () => {
+      window.clearTimeout(timer)
+      spinning.delete(key)
+    }
+  }, [demoSpin])
 
   const goToMe = () => {
     const position = lastPosition.current

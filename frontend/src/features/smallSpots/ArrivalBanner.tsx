@@ -118,6 +118,7 @@ export function ArrivalBanner({
     <section
       aria-live="assertive"
       aria-label={`${tier.label}に到着`}
+      data-tour={autoCheckIn ? 'arrival-checkin' : undefined}
       className={`overflow-hidden rounded-2xl border-[3px] border-ink bg-white shadow-[0_4px_0_0_var(--color-ink)] motion-safe:animate-[arrive_0.4s_ease-out]`}
     >
       <div className={`flex items-center gap-3 px-4 py-3 text-white ${style.banner}`}>
@@ -156,7 +157,7 @@ export function ArrivalBanner({
           <button
             type="button"
             data-sound="none"
-            data-tour="arrival-checkin"
+            data-tour={autoCheckIn ? undefined : 'arrival-checkin'}
             onClick={() => void checkIn()}
             disabled={pending}
             className={`rpg-button min-h-14 w-full text-xl text-white [text-shadow:1px_1px_0_var(--color-ink)] disabled:opacity-60 ${style.banner}`}
