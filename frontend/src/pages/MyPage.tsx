@@ -11,7 +11,7 @@ import { addDays, formatMonthDay, toJstDateKey, weekdayLabel } from '../domain/d
 import { BODY_LIMITS, STRIDE_PER_HEIGHT, strideFor, weightFor } from '../domain/health'
 import { MAX_DAILY_GOAL, MIN_DAILY_GOAL, summarizeSteps } from '../domain/steps'
 import { DemoModeToggle } from '../features/admin/DemoModeToggle'
-import { demoPanelPath, isTesterOnly, setTestMode } from '../features/admin/testMode'
+import { clearTestMode, demoPanelPath, isTesterOnly, setTestMode } from '../features/admin/testMode'
 import { bodySettings, useBodySettings } from '../features/health/bodySettings'
 import { titleName } from '../domain/titles'
 import type { StepRecord, Visit } from '../domain/types'
@@ -26,6 +26,8 @@ import { aiGuideHistory } from '../features/spots/aiGuideHistory'
 import { StepCounterCard } from '../features/pedometer/StepCounterCard'
 import { pedometer } from '../features/pedometer/pedometer'
 import { aiQuestHistory } from '../features/quests/aiQuestHistory'
+import { clearAiSuggestions } from '../features/quests/aiSuggestions'
+import { tourStore } from '../features/tour/tourStore'
 import { SoundSettingsCard } from '../features/sound/SoundControls'
 import { useAction } from '../hooks/useAction'
 import { useAsyncData } from '../hooks/useAsyncData'
@@ -95,6 +97,13 @@ function ProfileCard() {
       // テスト用のアカウントになった：テスト用の操作を画面に出して、テスト用ツールを開く
       setTestMode(true)
       window.location.assign(`${import.meta.env.BASE_URL}admin`)
+      return
+    }
+    if (wasTester && api.demo === null) {
+      // 名前かユーザー名がデモでなくなった：ふつうのアカウントに戻ったので、デモモードと操作ガイドをやめて読み直す
+      clearTestMode()
+      tourStore.stop()
+      window.location.assign(`${import.meta.env.BASE_URL}mypage`)
       return
     }
     setUsername(next.profile.username)
@@ -461,14 +470,23 @@ function DangerZone() {
     // AI が提案したコース・AI 観光ガイド（最近・お気に入り）も消す
     aiQuestHistory.clear()
     aiGuideHistory.clear()
+    // AI の今週のミッション・おすすめの保存も消す（AI の回数はサーバーで 5 / 5 に戻る）
+    clearAiSuggestions()
     // 現在地を使うかの選択と、はじめての確認も、最初の状態に戻す
     clearLocationChoice()
     resetFirstPermissionPrompt()
+    // デモモードと操作ガイドもやめる（サーバーでも、管理者・テスト用のアカウントをやめている）
+    clearTestMode()
+    tourStore.stop()
     // 保存データを消したので、最初の画面から読み込み直す
     window.location.assign(import.meta.env.BASE_URL)
   })
   const onClick = () => {
-    if (window.confirm('キャラクター、コイン、アイテム、歩数の記録、AIが提案したコース（お気に入りを含む）をすべて削除します。元に戻せません。削除しますか？')) {
+    if (
+      window.confirm(
+        'キャラクター、コイン、アイテム、歩数の記録、AIが提案したコース（お気に入りを含む）をすべて削除して、最初の状態に戻します。AIの今日の回数も戻り、デモモードも終わります。元に戻せません。削除しますか？',
+      )
+    ) {
       void remove.run()
     }
   }

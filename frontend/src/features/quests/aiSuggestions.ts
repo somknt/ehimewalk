@@ -27,6 +27,15 @@ function read(storage: StorageLike | null): Saved {
   }
 }
 
+/** 保存した AI のミッション・おすすめを消す（データの削除のとき） */
+export function clearAiSuggestions(storage = browserStorage()): void {
+  try {
+    storage?.removeItem(AI_SUGGESTIONS_KEY)
+  } catch {
+    // 消せない環境では何もしない
+  }
+}
+
 function write(storage: StorageLike | null, next: Saved) {
   try {
     storage?.setItem(AI_SUGGESTIONS_KEY, JSON.stringify(next))

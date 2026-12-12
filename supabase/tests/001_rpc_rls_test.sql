@@ -306,7 +306,8 @@ select ewq_test.ok((public.get_point_balance() ->> 'balance')::integer = 0
                    and (public.get_session() -> 'profile' ->> 'onboarded')::boolean = false
                    and jsonb_array_length(public.get_friends() -> 'friends') = 0,
                    'データ削除で最初の状態に戻る');
-select ewq_test.ok((public.get_ai_quota() ->> 'remainingToday')::integer = 0, 'データを削除しても AI の回数は戻らない');
+-- 028 から：データを削除すると、AI の回数も戻る
+select ewq_test.ok((public.get_ai_quota() ->> 'remainingToday')::integer = 5, 'データを削除すると AI の回数も戻る（028）');
 reset role;
 
 rollback;

@@ -1,5 +1,5 @@
 -- =============================================================================
--- 018_name_roles.sql の動作確認。001〜018 を実行したあとに SQL Editor で実行する（最後に ROLLBACK）
+-- 018_name_roles.sql（と 028）の動作確認。001〜028 を実行したあとに SQL Editor で実行する（最後に ROLLBACK）
 -- 失敗すると「NG: …」で止まる。最後まで通れば成功。本番ではなく、ステージング用のプロジェクトで実行すること
 -- テストの中で合言葉を作り直すが、最後の ROLLBACK で元に戻る
 -- =============================================================================
@@ -55,10 +55,24 @@ select ewq_test18.ok((public.demo_add_steps(1000) ->> 'todaySteps')::integer = 1
 select ewq_test18.raises('select public.admin_get_dashboard()', 'demo_unavailable', 'テスト用のアカウントは集計を見られない');
 select ewq_test18.raises($$select public.admin_find_user('ABCD-2345')$$, 'demo_unavailable', 'テスト用のアカウントは利用者を調べられない');
 select ewq_test18.raises('select public.admin_take_presenter_code()', 'demo_unavailable', 'テスト用のアカウントは ABCD-2345 を動かせない');
-select public.update_profile('{"username":"みかん"}');
-select ewq_test18.ok((public.get_session() -> 'profile' ->> 'isTester')::boolean, '名前を変えても、テスト用のまま');
 reset role;
 select ewq_test18.ok((select is_demo and not is_admin from ewq_test18.profile('tester')), 'テスト用はランキング・集計に入らない（is_demo）');
+-- 028 から：名前かユーザー名がデモでなくなったら、ふつうのアカウントに戻る
+select ewq_test18.as_user('tester');
+set local role authenticated;
+select ewq_test18.ok(not (public.update_profile('{"username":"みかん"}') -> 'profile' ->> 'isTester')::boolean,
+                     'ユーザー名をデモでなくすと、ふつうのアカウント（028）');
+select ewq_test18.raises('select public.demo_add_coins(500)', 'demo_unavailable', 'ふつうに戻ったらコインを足せない');
+select ewq_test18.ok((public.update_profile('{"username":"デモ","characterName":"デモ"}') -> 'profile' ->> 'isTester')::boolean,
+                     'もう一度、名前とユーザー名をデモにすると、テスト用');
+select public.delete_my_data();
+select ewq_test18.ok(not (public.get_session() -> 'profile' ->> 'isTester')::boolean, 'データを削除すると、テスト用をやめる（028）');
+reset role;
+select ewq_test18.ok((select not is_demo and not is_tester from ewq_test18.profile('tester')), '削除のあとは、ランキングに入るふつうのアカウント');
+select ewq_test18.as_user('tester');
+set local role authenticated;
+select ewq_test18.ok((ewq_test18.onboard('デモ', 'デモ') -> 'profile' ->> 'isTester')::boolean, '削除のあと、デモで作り直せばまたテスト用');
+reset role;
 
 -- ---- 片方だけ demo はふつうのアカウント ----
 select ewq_test18.as_user('half');
@@ -134,4 +148,12 @@ select ewq_test18.ok((select is_admin from ewq_test18.profile('admin')), '合言
 update public.profiles set is_admin = true where user_id = ewq_test18.id('tester');
 select public.admin_grant((select friend_code from ewq_test18.profile('tester')), false);
 select ewq_test18.ok((select not is_admin and is_tester and is_demo from ewq_test18.profile('tester')), '管理者をやめても、テスト用のアカウントはテスト用のまま');
+
+-- ---- 028：管理者もデータを削除すると、ふつうのアカウント ----
+select ewq_test18.as_user('admin');
+set local role authenticated;
+select public.delete_my_data();
+select ewq_test18.ok(not (public.get_session() -> 'profile' ->> 'isAdmin')::boolean, 'データを削除すると、管理者もやめる（028）');
+reset role;
+select ewq_test18.ok((select not is_admin and not is_demo from ewq_test18.profile('admin')), '削除のあとは is_admin も is_demo もない');
 rollback;

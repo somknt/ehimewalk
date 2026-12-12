@@ -25,6 +25,15 @@ export function setTestMode(on: boolean): void {
   }
 }
 
+/** この端末のデモモードの切り替えを、最初の状態に戻す（データの削除・テスト用のアカウントをやめたとき） */
+export function clearTestMode(): void {
+  try {
+    globalThis.localStorage?.removeItem(KEY)
+  } catch {
+    // 消せない環境では何もしない
+  }
+}
+
 /**
  * 画面に出すテスト用の操作。管理者・テスト用のアカウントでない、またはデモモードがオフのときは null（そのときは操作のボタンを出さない）。
  * api.demo は、管理者とテスト用のアカウント（名前とユーザー名が demo / デモ）のときだけある
